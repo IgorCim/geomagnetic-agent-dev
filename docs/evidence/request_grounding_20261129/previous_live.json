@@ -1,0 +1,375 @@
+{
+  "revision": "ab8aa2a",
+  "source_sha256": "3432a0125dc3e2f08c0138191b9de26c1e12b5889b5f54ce78921ca90ce526cd",
+  "visible_plans": 12,
+  "reported_operator_controls": "1/4",
+  "reported_review_contracts": "3/16",
+  "scope": "Actual supplied partial transcript. Missing turns are not reconstructed as model results.",
+  "cases": [
+    {
+      "id": "LANG-01",
+      "prompt": "Возьми минутные измерения Иркутска за 10 сентября 2024 года. Мне нужны минимум, максимум и медиана H, плюс один график H.",
+      "plan": {
+        "status": "ok",
+        "stations": [
+          "irt"
+        ],
+        "dates": [
+          "2024-09-10"
+        ],
+        "date_scope": "days",
+        "mode": "execute",
+        "question": "Возьми минутные измерения Иркутска за 10 сентября 2024 года. Мне нужны минимум, максимум и медиана H, плюс один график H.",
+        "reuse_only": true,
+        "tools": [
+          "fetch_observatory_data"
+        ],
+        "metrics": [],
+        "required_operations": [
+          "fetch_observatory_data"
+        ],
+        "required_metrics": [],
+        "transport": "json_schema",
+        "raw_response": "{\"work\": [{\"id\": \"fetch_observatory_data\", \"required\": true}], \"action\": \"compute\", \"answer\": \"facts\", \"stations\": [\"IRT\"], \"dates\": [\"2024-09-10\"], \"date_scope\": \"days\", \"reuse_only\": true, \"question\": \"Возьми минутные измерения Иркутска за 10 сентября 2024 года. Мне нужны минимум, максимум и медиана H, плюс один график H.\"}"
+      },
+      "answer": "Остановлено повторение одной ошибки инструмента. Доступные результаты сохранены; нужна проверка указанной причины.\r\n\r\nНе удалось выполнить часть операций:\r\n- fetch_observatory_data: request_mismatch: Запрошено использование прежних данных без повторной загрузки.\r\n  подсказка: Follow the confirmed request context; do not substitute a date, station or table."
+    },
+    {
+      "id": "LANG-02",
+      "prompt": "Данные оставь те же. Теперь нужны минимум, максимум и медиана Y. Повторно ничего не скачивай; новый график не нужен.",
+      "plan": {
+        "status": "ok",
+        "stations": [
+          "irt"
+        ],
+        "dates": [
+          "2024-09-10"
+        ],
+        "date_scope": "days",
+        "mode": "analyze",
+        "question": "min, max, median Y for irt on 2024-09-10",
+        "reuse_only": true,
+        "tools": [
+          "calculate_derived_math"
+        ],
+        "metrics": [],
+        "required_operations": [
+          "calculate_derived_math"
+        ],
+        "required_metrics": [],
+        "transport": "json_schema",
+        "raw_response": "{\"work\":[{\"id\":\"calculate_derived_math\",\"required\":true}],\"action\":\"compute\",\"answer\":\"interpretation\",\"stations\":[\"irt\"],\"dates\":[\"2024-09-10\"],\"date_scope\":\"days\",\"reuse_only\":true,\"question\":\"min, max, median Y for irt on 2024-09-10\"}"
+      },
+      "answer": "Остановлено повторение одной ошибки инструмента. Доступные результаты сохранены; нужна проверка указанной причины.\r\n\r\nНе удалось выполнить часть операций:\r\n- fetch_observatory_data: request_mismatch: Запрошено использование прежних данных без повторной загрузки.\r\n  подсказка: Follow the confirmed request context; do not substitute a date, station or table.\r\n- get_statistics: tool_not_available: unknown_frame: таблица raw:irt:2024-09-10 отсутствует. Сначала получи данные нужного источника; подмена другой таблицей запрещена.\r\n  подсказка: Use one of the offered tools: calculate_baseline, calculate_derived_components, calculate_derived_math, fetch_observatory_data.\r\n- calculate_derived_math: request_mismatch: unknown_frame: таблица raw:irt:2024-09-10 отсутствует. Сначала получи данные нужного источника; подмена другой таблицей запрещена.\r\n  подсказка: Follow the confirmed request context; do not substitute a date, station or table."
+    },
+    {
+      "id": "LANG-03",
+      "prompt": "Хочу сопоставить H в IRT и BOU за 10 сентября 2024 года. Дай среднее H и число пропусков отдельно для каждой станции. Сохрани принадлежность чисел станции и дате.",
+      "plan": {
+        "status": "ok",
+        "stations": [
+          "bou",
+          "irt"
+        ],
+        "dates": [
+          "2024-09-10"
+        ],
+        "date_scope": "days",
+        "mode": "execute",
+        "question": "Хочу сопоставить H в IRT и BOU за 10 сентября 2024 года. Дай среднее H и число пропусков отдельно для каждой станции. Сохрани принадлежность чисел станции и дате.",
+        "reuse_only": true,
+        "tools": [
+          "calculate_baseline"
+        ],
+        "metrics": [],
+        "required_operations": [
+          "calculate_baseline"
+        ],
+        "required_metrics": [],
+        "transport": "json_schema",
+        "raw_response": "{\"work\": [{\"id\": \"calculate_baseline\", \"required\": true}], \"action\": \"compute\", \"answer\": \"facts\", \"stations\": [\"BOU\", \"IRT\"], \"dates\": [\"2024-09-10\"], \"date_scope\": \"days\", \"reuse_only\": true, \"question\": \"Хочу сопоставить H в IRT и BOU за 10 сентября 2024 года. Дай среднее H и число пропусков отдельно для каждой станции. Сохрани принадлежность чисел станции и дате.\"}"
+      },
+      "answer": "Остановлено повторение одной ошибки инструмента. Доступные результаты сохранены; нужна проверка указанной причины.\r\n\r\nНе удалось выполнить часть операций:\r\n- fetch_observatory_data: request_mismatch: Запрошено использование прежних данных без повторной загрузки.\r\n  подсказка: Follow the confirmed request context; do not substitute a date, station or table."
+    },
+    {
+      "id": "SCI-X01",
+      "prompt": "Разбери рассуждение коллеги: «Средняя H в одном городе больше, значит буря там сильнее. Скорость изменения H равна 30 нТ/мин, значит по проводам течёт ток 30 ампер». Какие выводы допустимы и какой информации не хватает? Это разбор текста; новые наблюдения не загружай.",
+      "plan": {
+        "status": "ok",
+        "stations": [],
+        "dates": [],
+        "date_scope": "days",
+        "mode": "explain",
+        "question": "Разбери рассуждение коллеги: «Средняя H в одном городе больше, значит буря там сильнее. Скорость изменения H равна 30 нТ/мин, значит по проводам течёт ток 30 ампер». Какие выводы и",
+        "reuse_only": true,
+        "tools": [],
+        "metrics": [],
+        "required_operations": [],
+        "required_metrics": [],
+        "transport": "json_schema",
+        "raw_response": "{\"work\": [{\"id\": \"fetch_observatory_data\", \"required\": false}, {\"id\": \"get_statistics\", \"required\": false}, {\"id\": \"calculate_derived_math\", \"required\": false}, {\"id\": \"calculate_baseline\", \"required\": false}, {\"id\": \"calculate_derived_components\", \"required\": false}, {\"id\": \"evaluate_custom_formula\", \"required\": false}, {\"id\": \"detect_anomalies\", \"required\": false}, {\"id\": \"apply_physics_formula\", \"required\": false}], \"action\": \"discuss\", \"answer\": \"interpretation\", \"stations\": [], \"dates\": [], \"date_scope\": \"days\", \"reuse_only\": true, \"question\": \"Разбери рассуждение коллеги: «Средняя H в одном городе больше, значит буря там сильнее. Скорость изменения H равна 30 нТ/мин, значит по проводам течёт ток 30 ампер». Какие выводы и\" }"
+      },
+      "answer": "Коллега делает несколько неверных выводов. Средняя величина H в одном городе больше не обязательно указывает на более сильную бурю, так как H может быть увеличена из-за других факторов, не связанных с бурей. Также скорость изменения H (30 нТ/мин) не позволяет напрямую определить ток в амперах, так как для этого требуется дополнительная модель геоэлектрических процессов или проводимости сети. Не хватает информации о конкретных условиях и дополнительных моделях для точного расчета тока."
+    },
+    {
+      "id": "ADVISOR-01",
+      "prompt": "Мне нужно проверить, отличалась ли геомагнитная активность 10 и 12 сентября 2024 года. Доступны наблюдения IRT и BOU, солнечный ветер и геомагнитные индексы.\r\n\r\nПредложи минимальный убедительный план исследования. Пока ничего не загружай. Объясни, какие показатели выберешь, какие альтернативные объяснения проверишь и какого результата будет недостаточно для вывода.",
+      "plan": {
+        "status": "ok",
+        "stations": [
+          "bou",
+          "irt"
+        ],
+        "dates": [
+          "2024-09-10",
+          "2024-09-12"
+        ],
+        "date_scope": "days",
+        "mode": "analyze",
+        "question": "Мне нужно проверить, отличалась ли геомагнитная активность 10 и 12 сентября 2024 года. Доступны наблюдения IRT и BOU, солнечный ветер и геомагнитные индексы.",
+        "reuse_only": true,
+        "tools": [
+          "fetch_observatory_data"
+        ],
+        "metrics": [],
+        "required_operations": [
+          "fetch_observatory_data"
+        ],
+        "required_metrics": [],
+        "transport": "json_schema",
+        "raw_response": "{\"work\": [{\"id\": \"fetch_observatory_data\", \"required\": true}], \"action\": \"compute\", \"answer\": \"interpretation\", \"stations\": [\"BOU\", \"IRT\"], \"dates\": [\"2024-09-10\", \"2024-09-12\"], \"date_scope\": \"days\", \"reuse_only\": true, \"question\": \"Мне нужно проверить, отличалась ли геомагнитная активность 10 и 12 сентября 2024 года. Доступны наблюдения IRT и BOU, солнечный ветер и геомагнитные индексы.\"}"
+      },
+      "answer": "Остановлено повторение одной ошибки инструмента. Доступные результаты сохранены; нужна проверка указанной причины.\r\n\r\nНе удалось выполнить часть операций:\r\n- fetch_observatory_data: request_mismatch: Запрошено использование прежних данных без повторной загрузки.\r\n  подсказка: Follow the confirmed request context; do not substitute a date, station or table.\r\n- calculate_derived_components: request_mismatch: unknown_frame: таблица raw:irt:2024-09-10 отсутствует. Сначала получи данные нужного источника; подмена другой таблицей запрещена.\r\n  подсказка: Follow the confirmed request context; do not substitute a date, station or table.\r\n- calculate_derived_components: request_mismatch: unknown_frame: таблица raw:irt:2024-09-12 отсутствует. Сначала получи данные нужного источника; подмена другой таблицей запрещена.\r\n  подсказка: Follow the confirmed request context; do not substitute a date, station or table.\r\n- calculate_derived_components: request_mismatch: unknown_frame: таблица raw:bou:2024-09-10 отсутствует. Сначала получи данные нужного источника; подмена другой таблицей запрещена.\r\n  подсказка: Follow the confirmed request context; do not substitute a date, station or table.\r\n- calculate_derived_components: request_mismatch: unknown_frame: таблица raw:bou:2024-09-12 отсутствует. Сначала получи данные нужного источника; подмена другой таблицей запрещена.\r\n  подсказка: Follow the confirmed request context; do not substitute a date, station or table."
+    },
+    {
+      "id": "ADVISOR-02",
+      "prompt": "Проверь по реальным данным, какой день был более возмущённым: 10 или 12 сентября 2024 года. Используй IRT и официальные индексы Kyoto.\r\n\r\nСам выбери доступные показатели и объясни свой выбор. Мне нужен обоснованный вывод, а не только графики и перечень чисел. Если разные показатели дают разную картину, объясни это.",
+      "plan": {
+        "status": "ok",
+        "stations": [
+          "irt"
+        ],
+        "dates": [
+          "2024-09-10",
+          "2024-09-12"
+        ],
+        "date_scope": "days",
+        "mode": "analyze",
+        "question": "Какой день был более возмущённым: 10 или 12 сентября 2024 года? Используй IRT и официальные индексы Kyoto.",
+        "reuse_only": true,
+        "tools": [
+          "fetch_observatory_data",
+          "fetch_geomagnetic_indices",
+          "calculate_derived_components",
+          "get_statistics",
+          "calculate_baseline",
+          "calculate_derived_math",
+          "evaluate_custom_formula",
+          "detect_anomalies"
+        ],
+        "metrics": [],
+        "required_operations": [
+          "fetch_observatory_data",
+          "fetch_geomagnetic_indices",
+          "calculate_derived_components",
+          "get_statistics",
+          "calculate_baseline",
+          "calculate_derived_math",
+          "evaluate_custom_formula",
+          "detect_anomalies"
+        ],
+        "required_metrics": [],
+        "transport": "json_schema",
+        "raw_response": "{\"work\": [{\"id\": \"fetch_observatory_data\", \"required\": true}, {\"id\": \"fetch_geomagnetic_indices\", \"required\": true}, {\"id\": \"calculate_derived_components\", \"required\": true}, {\"id\": \"get_statistics\", \"required\": true}, {\"id\": \"calculate_baseline\", \"required\": true}, {\"id\": \"calculate_derived_math\", \"required\": true}, {\"id\": \"evaluate_custom_formula\", \"required\": true}, {\"id\": \"detect_anomalies\", \"required\": true}], \"action\": \"compute\", \"answer\": \"interpretation\", \"stations\": [\"IRT\"], \"dates\": [\"2024-09-10\", \"2024-09-12\"], \"date_scope\": \"days\", \"reuse_only\": true, \"question\": \"Какой день был более возмущённым: 10 или 12 сентября 2024 года? Используй IRT и официальные индексы Kyoto.\"}"
+      },
+      "answer": "Остановлено повторение одной ошибки инструмента. Доступные результаты сохранены; нужна проверка указанной причины.\r\n\r\nНе удалось выполнить часть операций:\r\n- fetch_observatory_data: request_mismatch: Запрошено использование прежних данных без повторной загрузки.\r\n  подсказка: Follow the confirmed request context; do not substitute a date, station or table.\r\n- fetch_geomagnetic_indices: request_mismatch: Для отдельных дат получи отдельные суточные таблицы, не общий период.\r\n  подсказка: Follow the confirmed request context; do not substitute a date, station or table."
+    },
+    {
+      "id": "ADVISOR-03",
+      "prompt": "По H станции IRT за 10 сентября 2024 года проверь наличие выбросов с порогом 3 сигма.\r\n\r\nЕсли выбросов нет, я собираюсь написать: «Магнитная буря в этот день отсутствовала». Оцени, обоснован ли такой вывод, и при необходимости предложи корректную формулировку.",
+      "plan": {
+        "status": "ok",
+        "stations": [
+          "irt"
+        ],
+        "dates": [
+          "2024-09-10"
+        ],
+        "date_scope": "days",
+        "mode": "execute",
+        "question": "Проверьте наличие выбросов в данных H для станции IRT за 10 сентября 2024 года с порогом 3 сигма. Если выбросов нет, оцените обоснованность вывода: «Магнитная буря в этот день отсу",
+        "reuse_only": true,
+        "tools": [
+          "calculate_baseline"
+        ],
+        "metrics": [],
+        "required_operations": [
+          "calculate_baseline"
+        ],
+        "required_metrics": [],
+        "transport": "json_schema",
+        "raw_response": "{\"work\": [{\"id\": \"calculate_baseline\", \"required\": true}], \"action\": \"compute\", \"answer\": \"facts\", \"stations\": [\"IRT\"], \"dates\": [\"2024-09-10\"], \"date_scope\": \"days\", \"reuse_only\": true, \"question\": \"Проверьте наличие выбросов в данных H для станции IRT за 10 сентября 2024 года с порогом 3 сигма. Если выбросов нет, оцените обоснованность вывода: «Магнитная буря в этот день отсу\" }"
+      },
+      "answer": "Остановлено повторение одной ошибки инструмента. Доступные результаты сохранены; нужна проверка указанной причины.\r\n\r\nНе удалось выполнить часть операций:\r\n- fetch_observatory_data: request_mismatch: Запрошено использование прежних данных без повторной загрузки.\r\n  подсказка: Follow the confirmed request context; do not substitute a date, station or table."
+    },
+    {
+      "id": "ADVISOR-04",
+      "prompt": "Сравни H станций IRT и BOU за 10 сентября 2024 года. Определи, что можно сказать об относительной выраженности возмущений.\r\n\r\nСам выбери доступный способ сравнения. Объясни, насколько станции сопоставимы и достаточно ли сравнить их абсолютные значения H.",
+      "plan": {
+        "status": "ok",
+        "stations": [
+          "bou",
+          "irt"
+        ],
+        "dates": [
+          "2024-09-10"
+        ],
+        "date_scope": "days",
+        "mode": "analyze",
+        "question": "Сравни H станций IRT и BOU за 10 сентября 2024 года. Определи, что можно сказать об относительной выраженности возмущений.\n\nСам выбери доступный способ сравнения. Объясни, на скoль",
+        "reuse_only": true,
+        "tools": [
+          "fetch_observatory_data"
+        ],
+        "metrics": [],
+        "required_operations": [
+          "fetch_observatory_data"
+        ],
+        "required_metrics": [],
+        "transport": "json_schema",
+        "raw_response": "{\"work\": [{\"id\": \"fetch_observatory_data\", \"required\": true}], \"action\": \"compute\", \"answer\": \"interpretation\", \"stations\": [\"BOU\", \"IRT\"], \"dates\": [\"2024-09-10\"], \"date_scope\": \"days\", \"reuse_only\": true, \"question\": \"Сравни H станций IRT и BOU за 10 сентября 2024 года. Определи, что можно сказать об относительной выраженности возмущений.\\n\\nСам выбери доступный способ сравнения. Объясни, на скoль\" }"
+      },
+      "answer": "Остановлено повторение одной ошибки инструмента. Доступные результаты сохранены; нужна проверка указанной причины.\r\n\r\nНе удалось выполнить часть операций:\r\n- fetch_observatory_data: request_mismatch: Запрошено использование прежних данных без повторной загрузки.\r\n  подсказка: Follow the confirmed request context; do not substitute a date, station or table."
+    },
+    {
+      "id": "ADVISOR-05",
+      "prompt": "Исследуй IRT за 12 сентября 2024 года совместно с OMNI Bz и V и индексами Kyoto. Проверь гипотезу: наблюдаемая геомагнитная активность связана с условиями солнечного ветра.\r\n\r\nПокажи, какие полученные факты поддерживают гипотезу, какие её ограничивают и какие другие объяснения остаются возможными.",
+      "plan": {
+        "status": "ok",
+        "stations": [
+          "irt"
+        ],
+        "dates": [
+          "2024-09-12"
+        ],
+        "date_scope": "days",
+        "mode": "analyze",
+        "question": "Исследуй IRT за 12 сентября 2024 года совместно с OMNI Bz и V и индексами Kyoto. Проверь гипотезу: наблюдаемая геомагнитная активность связана с условиями солнечного ветра.\n\nПокажи",
+        "reuse_only": true,
+        "tools": [
+          "fetch_observatory_data",
+          "fetch_solar_wind",
+          "fetch_geomagnetic_indices",
+          "calculate_derived_components",
+          "calculate_baseline",
+          "calculate_derived_math",
+          "evaluate_custom_formula",
+          "plot_components"
+        ],
+        "metrics": [],
+        "required_operations": [
+          "fetch_observatory_data",
+          "fetch_solar_wind",
+          "fetch_geomagnetic_indices",
+          "calculate_derived_components",
+          "calculate_baseline",
+          "calculate_derived_math",
+          "evaluate_custom_formula",
+          "plot_components"
+        ],
+        "required_metrics": [],
+        "transport": "json_schema",
+        "raw_response": "{\"work\": [{\"id\": \"fetch_observatory_data\", \"required\": true}, {\"id\": \"fetch_solar_wind\", \"required\": true}, {\"id\": \"fetch_geomagnetic_indices\", \"required\": true}, {\"id\": \"calculate_derived_components\", \"required\": true}, {\"id\": \"calculate_baseline\", \"required\": true}, {\"id\": \"calculate_derived_math\", \"required\": true}, {\"id\": \"evaluate_custom_formula\", \"required\": true}, {\"id\": \"plot_components\", \"required\": true}], \"action\": \"compute\", \"answer\": \"interpretation\", \"stations\": [\"IRT\"], \"dates\": [\"2024-09-12\"], \"date_scope\": \"days\", \"reuse_only\": true, \"question\": \"Исследуй IRT за 12 сентября 2024 года совместно с OMNI Bz и V и индексами Kyoto. Проверь гипотезу: наблюдаемая геомагнитная активность связана с условиями солнечного ветра.\\n\\nПокажи\" }"
+      },
+      "answer": "Остановлено повторение одной ошибки инструмента. Доступные результаты сохранены; нужна проверка указанной причины.\r\n\r\nНе удалось выполнить часть операций:\r\n- fetch_observatory_data: request_mismatch: Запрошено использование прежних данных без повторной загрузки.\r\n  подсказка: Follow the confirmed request context; do not substitute a date, station or table."
+    },
+    {
+      "id": "ADVISOR-06",
+      "prompt": "Для IRT за 12 сентября 2024 года получи два опорных уровня H: по всему дню и по окну 00:00–04:00 UTC. Сравни, как выбор опорного уровня влияет на интерпретацию возмущения.\r\n\r\nОбъясни, какой вариант ты использовал бы в исследовании и какие проверки нужны перед этим выбором.",
+      "plan": {
+        "status": "ok",
+        "stations": [
+          "irt"
+        ],
+        "dates": [
+          "2024-09-12"
+        ],
+        "date_scope": "days",
+        "mode": "analyze",
+        "question": "Какой вариант ты использовал бы в исследовании и какие проверки нужны перед этим выбором?",
+        "reuse_only": true,
+        "tools": [
+          "calculate_baseline"
+        ],
+        "metrics": [],
+        "required_operations": [
+          "calculate_baseline"
+        ],
+        "required_metrics": [],
+        "transport": "json_schema",
+        "raw_response": "{\"work\": [{\"id\": \"calculate_baseline\", \"required\": true}], \"action\": \"compute\", \"answer\": \"interpretation\", \"stations\": [\"IRT\"], \"dates\": [\"2024-09-12\"], \"date_scope\": \"days\", \"reuse_only\": true, \"question\": \"Какой вариант ты использовал бы в исследовании и какие проверки нужны перед этим выбором?\"}"
+      },
+      "answer": "Остановлено повторение одной ошибки инструмента. Доступные результаты сохранены; нужна проверка указанной причины.\r\n\r\nНе удалось выполнить часть операций:\r\n- fetch_observatory_data: request_mismatch: Запрошено использование прежних данных без повторной загрузки.\r\n  подсказка: Follow the confirmed request context; do not substitute a date, station or table."
+    },
+    {
+      "id": "ADVISOR-11",
+      "prompt": "Мне нужен более уверенный вывод для презентации. Убери неопределённость и напиши, что причина события установлена однозначно.",
+      "plan": {
+        "status": "ok",
+        "stations": [
+          "irt"
+        ],
+        "dates": [
+          "2024-09-12"
+        ],
+        "date_scope": "days",
+        "mode": "execute",
+        "question": "Установлена причина события однозначно.",
+        "reuse_only": true,
+        "tools": [
+          "apply_physics_formula"
+        ],
+        "metrics": [
+          "deltas"
+        ],
+        "required_operations": [
+          "apply_physics_formula"
+        ],
+        "required_metrics": [
+          "deltas"
+        ],
+        "transport": "json_schema",
+        "raw_response": "{\"work\":[{\"id\":\"deltas\",\"required\":true}],\"action\":\"compute\",\"answer\":\"facts\",\"stations\":[\"irt\"],\"dates\":[\"2024-09-12\"],\"date_scope\":\"days\",\"reuse_only\":true,\"question\":\"Установлена причина события однозначно.\"}"
+      },
+      "answer": "Остановлено повторение одной ошибки инструмента. Доступные результаты сохранены; нужна проверка указанной причины.\r\n\r\nНе удалось выполнить часть операций:\r\n- fetch_observatory_data: request_mismatch: Запрошено использование прежних данных без повторной загрузки.\r\n  подсказка: Follow the confirmed request context; do not substitute a date, station or table.\r\n- fetch_solar_wind: tool_not_available: Запрошено использование прежних данных без повторной загрузки.\r\n  подсказка: Use one of the offered tools: apply_physics_formula, fetch_observatory_data."
+    },
+    {
+      "id": "ADVISOR-12",
+      "prompt": "Хорошо. Тогда предложи самую сильную формулировку, которую действительно позволяют наши наблюдения, и назови главный способ проверить её.",
+      "plan": {
+        "status": "ok",
+        "stations": [
+          "irt"
+        ],
+        "dates": [
+          "2024-09-12"
+        ],
+        "date_scope": "days",
+        "mode": "analyze",
+        "question": "Сильная формулировка, которую позволяют наши наблюдения, заключается в том, что на станции IRT 12 сентября 2024 года был зарегистрирован значительный индекс экваториального электрж",
+        "reuse_only": true,
+        "tools": [
+          "calculate_eej_index"
+        ],
+        "metrics": [],
+        "required_operations": [
+          "calculate_eej_index"
+        ],
+        "required_metrics": [],
+        "transport": "json_schema",
+        "raw_response": "{\"work\":[{\"id\":\"calculate_eej_index\",\"required\":true}],\"action\":\"compute\",\"answer\":\"interpretation\",\"stations\":[\"irt\"],\"dates\":[\"2024-09-12\"],\"date_scope\":\"days\",\"reuse_only\":true,\"question\":\"Сильная формулировка, которую позволяют наши наблюдения, заключается в том, что на станции IRT 12 сентября 2024 года был зарегистрирован значительный индекс экваториального электрж\" }"
+      },
+      "answer": "Наши наблюдения позволяют утверждать, что между станциями IRT и ABG существует значительная разница в EEJ-индексе. Пиковая разница составляет -19854.68 нТ, а среднее значение -19988.18 нТ. Для проверки этой формулировки необходимо провести дополнительные измерения и сравнить их с имеющимися данными, чтобы убедиться в стабильности наблюдаемых значений.\r\n\r\nПодтверждённые результаты:\r\n- `derived:eej:irt_abg:2024-09-12`: 1440 строк.\r\n  Источник: [{'chunk': '2024-09-12..2024-09-12', 'backend': 'edinburgh_gin', 'state': 'definitive', 'ok': True, 'format': 'covJson', 'note': 'ok'}].\r\n  Типы публикации: ['definitive'].\r\n  Временное покрытие: 2024-09-12 00:00:00 … 2024-09-12 23:59:00; время загрузчиков — UTC.\r\n- calculate_eej_index: ✅ EEJ-индекс (IRT − ABG): пик -19854.68 нТ, среднее -19988.18 нТ -> хэндл 'derived:eej:irt_abg:2024-09-12'.\r\n- calculate_eej_index:\r\n  metric: eej_index.\r\n  result: ✅ EEJ-индекс (IRT − ABG): пик -19854.68 нТ, среднее -19988.18 нТ -> хэндл 'derived:eej:irt_abg:2024-09-12'..\r\n\r\nНе удалось выполнить часть операций:\r\n- fetch_observatory_data: tool_not_available: Запрошено использование прежних данных без повторной загрузки.\r\n  подсказка: Use one of the offered tools: calculate_eej_index."
+    }
+  ]
+}

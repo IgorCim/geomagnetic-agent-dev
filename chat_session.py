@@ -200,6 +200,18 @@ class Request:
         return None
 
     def check_call(self, name: str, args: dict, store: Any) -> str | None:
+        # These composite handlers download measurements internally. A ban
+        # applies to effects, not just to tools whose names start with fetch.
+        if self.no_fetch and name in {'calculate_eej_index', 'process_matrix_batch'}:
+            return 'Этот составной инструмент самостоятельно загружает данные; текущий запрос запрещает загрузку.'
+        if self.no_fetch and name == 'plot_overlay':
+            codes=args.get('stations') or []
+            if isinstance(codes,str):codes=[codes]
+            days=args.get('dates') or ([args['date']] if args.get('date') else [])
+            if isinstance(days,str):days=[days]
+            absent=[f'raw:{str(code).lower()}:{day}' for code in codes for day in days
+                    if store.get(f'raw:{str(code).lower()}:{day}') is None]
+            if absent:return 'unknown_frame: нет готовых таблиц ' + ', '.join(absent) + '; автоматическая загрузка запрещена.'
         if self.intent:
             if self.intent['mode'] in ('explain','plan','clarify'):
                 return 'Текущий запрос требует только объяснения/плана без исполнения инструментов.'
@@ -207,6 +219,23 @@ class Request:
                 return 'Используй физическую метрику текущего плана; не подменяй её другой.'
             days = set(self.intent['dates'])
             stations = set(self.intent['stations'])
+            composite={'calculate_eej_index','plot_overlay','fetch_many'}
+            if name in composite:
+                codes=([args.get('equatorial_station'),args.get('reference_station')] if name=='calculate_eej_index'
+                       else args.get('stations', []))
+                if isinstance(codes,str):codes=[codes]
+                if stations and any(str(code).lower() not in stations for code in codes if code):
+                    return 'Станция составного инструмента не относится к текущему запросу.'
+                supplied=args.get('dates') or [args.get('start_date') or args.get('date')]
+                if isinstance(supplied,str):supplied=[supplied]
+                supplied=[str(day)[:10] for day in supplied if day]
+                end=str(args.get('end_date') or (supplied[0] if supplied else ''))[:10]
+                if days and supplied:
+                    outside=(any(day not in days for day in supplied+[end]) if self.intent['date_scope']=='days' else
+                             any(day < min(days) or day > max(days) for day in supplied+[end]))
+                    if outside:return 'Дата составного инструмента не относится к текущему запросу.'
+                    if name in {'calculate_eej_index','fetch_many'} and self.intent['date_scope']=='days' and end != supplied[0]:
+                        return 'Для отдельных дат получи отдельные суточные таблицы, не общий период.'
             if name in FETCH and days:
                 start = str(args.get('start_date',''))[:10]
                 end = str(args.get('end_date', start))[:10]

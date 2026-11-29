@@ -1,0 +1,37 @@
+{
+  "scope": "Engineering validation of request grounding and composite side-effect checks. Not real Qwen language acceptance.",
+  "pytest": {
+    "passed": 1491,
+    "skipped": 0,
+    "deselected": 24,
+    "exit_code": 0
+  },
+  "gradio_http": {
+    "status": "PASS",
+    "checks": 9,
+    "brain": "deterministic fixture"
+  },
+  "previous_live": {
+    "revision": "ab8aa2a",
+    "visible_plans": 12,
+    "ungrounded_reuse_true": 12,
+    "reported_operator_controls": "1/4",
+    "reported_review_contracts": "3/16"
+  },
+  "new_model_route": "NOT_RUN: isolated nine-call real-Qwen probe required before the full execution run.",
+  "model_limits": {
+    "system_chars": 3059,
+    "input_chars_with_schema": 8000,
+    "output_tokens": 360
+  },
+  "original_tracked_files": {
+    "checked": 216,
+    "changed": []
+  },
+  "unchanged_code_modules": {
+    "agent_core.py": true,
+    "physics_engine.py": true,
+    "geomag_math.py": true
+  },
+  "prior_transcript_sha256": "3432a0125dc3e2f08c0138191b9de26c1e12b5889b5f54ce78921ca90ce526cd"
+}

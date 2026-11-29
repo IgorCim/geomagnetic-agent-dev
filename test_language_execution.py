@@ -145,7 +145,7 @@ def test_clarification_asks_for_scientific_targets_not_internal_handles(tmp_path
 def test_plan_schema_is_work_first_and_native_parser_accepts_it():
     import runpy
     check=runpy.run_path(str(Path(__file__).parent/'tools/check_review_grammar.py'))
-    assert next(iter(rp.ARGUMENT_SCHEMA['properties']))=='work'
+    assert next(iter(rp.ARGUMENT_SCHEMA['properties']))=='goal'
     result=check['probe'](rp.ARGUMENT_SCHEMA)
     if result.get('runtime_unavailable'):pytest.skip(result['error'])
     assert result.get('accepted') and result['returncode']==0,result
@@ -210,7 +210,7 @@ def test_separate_station_date_lists_do_not_invent_a_cartesian_task(tmp_path):
 
 def test_semantic_reuse_constraint_covers_natural_wording_without_a_keyword_patch(tmp_path):
     store=store_at(tmp_path);h=seed(store)
-    plan=plan_for(['get_statistics']);plan['reuse_only']=True
+    plan=plan_for(['get_statistics']);plan['reuse_quote']='Повторная загрузка не нужна.'
     query='Продолжи по имеющимся наблюдениям IRT за 2024-09-10: среднее H. Повторная загрузка не нужна.'
     backend=ReviewedBackend(plan,call('fetch_observatory_data',dict(station_code='IRT',start_date='2024-09-10',end_date='2024-09-10')),
                             call('get_statistics',dict(df_descriptor=h,components=['H'])))

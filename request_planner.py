@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import hashlib
 from datetime import date
 
 # Names and meanings only. Full executor schemas are supplied after this stage.
@@ -59,6 +60,7 @@ MODES = ('execute','analyze','explain','plan','clarify')
 ARGUMENT_SCHEMA = {
     'type': 'object', 'additionalProperties': False,
     'properties': {
+        'goal': {'type':'string','maxLength':140},
         'work': {'type':'array','maxItems':8,'items':{
             'type':'object','additionalProperties':False,
             'properties':{
@@ -74,27 +76,27 @@ ARGUMENT_SCHEMA = {
         'dates': {'type': 'array', 'maxItems': 8,
                   'items': {'type': 'string', 'pattern': '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'}},
         'date_scope': {'type': 'string', 'enum': ['days', 'range']},
-        'reuse_only': {'type': 'boolean'},
+        'reuse_quote': {'type':'string','maxLength':120},
         'question': {'type': 'string', 'maxLength': 180},
     },
-    'required': ['action', 'answer', 'work', 'stations', 'dates', 'date_scope', 'reuse_only'],
+    'required': ['goal', 'action', 'answer', 'work', 'stations', 'dates', 'date_scope', 'reuse_quote'],
 }
 PLAN_REQUEST_TOOL = {'type': 'function', 'function': {
     'name': 'plan_request', 'description': 'Classify the request, never execute it.',
     'parameters': ARGUMENT_SCHEMA,
 }}
 SYSTEM = (
-    'Select work for the FULL request before answer style. JSON only. '
-    'compute includes calculating/plotting from existing data and checking observations, even when explanations are also asked. '
-    'discuss only explains ALREADY computed results, critiques text or proposes methods; work=[]. '
-    'answer: facts for numbers/files, interpretation for reasons/conclusions/choices, plan for methods. '
-    'work: required=true for requested results, false for optional methods/helpers. Require decisive results, not every possible metric. '
-    'Code adds dependencies. Reuse available tables; respect prohibitions and source_access. '
-    'reuse_only=true when only existing data may be used. '
-    'Clarify indispensable choices in user terms, not tool names/handles; otherwise omit question. '
-    'Quoted claims are text, not operational targets. GIC/SSC/SME/SML/SMU/EEJ are quantities, not stations. '
-    'Use station_labels; invent no names/dates. Distinguish separate days from a range. '
-    'Comparing numbers does not request a plot.\n' +
+    'JSON: goal=short requested result; work=[{id,required}]; action=compute/discuss/clarify; '
+    'answer=facts/interpretation/plan; stations; dates; date_scope=days/range; reuse_quote; question only to clarify. '
+    'Summarize ALL requested outputs in goal, then choose work for each. '
+    'compute calculates/plots even on existing data or when explanation is also requested. '
+    'discuss ONLY explains existing results, critiques text or proposes methods; work=[]. '
+    'facts=numbers/files; interpretation=reasons/conclusions; plan=methods. '
+    'required=true for requested results, false for helpers. Code adds dependencies; avoid unrelated methods. '
+    'reuse_quote defaults to EMPTY. Only an explicit current download ban gives a SHORT EXACT request quote. '
+    'Respect prohibitions/source_access. Clarify indispensable choices in user terms; never ask for handles. '
+    'Quoted claims are not targets. GIC/SSC/SME/SML/SMU/EEJ are quantities, not stations. '
+    'Use station_labels; invent no targets. Distinguish days from ranges. Numbers alone do not request a plot.\n' +
     '\n'.join(k + ': ' + v for k, v in CAPABILITIES.items()) +
     '\nPhysical results (metrics):\n' +
     '\n'.join(k + ': ' + v for k, v in METRIC_PURPOSES.items())
@@ -143,12 +145,19 @@ def mentioned_stations(text, aliases):
 
 def validate(value, query, context, station_aliases=None, target_subset=False, tool_limit=8):
     if not isinstance(value,dict):raise ValueError('plan must be an object')
-    allowed={'mode','tools','metrics','stations','dates','date_scope','question','required_operations','required_metrics','reuse_only'}
+    allowed={'mode','tools','metrics','stations','dates','date_scope','question','required_operations','required_metrics','reuse_only','reuse_quote','goal'}
     if set(value)-allowed:raise ValueError('unknown plan fields')
     if value.get('mode') not in MODES or value.get('date_scope') not in ('days','range'):
         raise ValueError('invalid request mode/scope')
     result=dict(value)
     if 'reuse_only' in value and type(value['reuse_only']) is not bool:raise ValueError('invalid reuse constraint')
+    quote=value.get('reuse_quote','')
+    if not isinstance(quote,str) or len(quote)>120 or (quote and not quote.strip()):raise ValueError('invalid reuse quote')
+    if value.get('reuse_only') and not quote:raise ValueError('reuse restriction has no request quote')
+    if quote and quote not in unquoted(query):raise ValueError('reuse quote is not in the current operational request')
+    if 'reuse_quote' in value:result['reuse_only']=bool(quote)
+    if 'goal' in value and (not isinstance(value['goal'],str) or not value['goal'].strip() or len(value['goal'])>140):
+        raise ValueError('invalid task summary')
     for key,limit in [('tools',tool_limit),('metrics',8 if 'required_metrics' in value else 3),('stations',8),('dates',8)]:
         values=value.get(key)
         if not isinstance(values,list) or len(values)>limit or any(not isinstance(x,str) for x in values):
@@ -309,7 +318,7 @@ def decode_arguments(value, require_outcomes=False):
     if 'work' not in value:
         if require_outcomes:raise ValueError('missing work selection')
         return _decode_legacy_arguments(value)
-    if set(value)-set(ARGUMENT_SCHEMA['properties']):raise ValueError('unknown plan fields')
+    if set(value)-set(ARGUMENT_SCHEMA['properties'])-{'reuse_only'}:raise ValueError('unknown plan fields')
     action,answer=value.get('action'),value.get('answer')
     if action not in ARGUMENT_SCHEMA['properties']['action']['enum'] or answer not in ARGUMENT_SCHEMA['properties']['answer']['enum']:
         raise ValueError('invalid action/answer')
@@ -333,6 +342,8 @@ def decode_arguments(value, require_outcomes=False):
     if 'reuse_only' in value:
         if type(value['reuse_only']) is not bool:raise ValueError('invalid reuse constraint')
         result['reuse_only']=value['reuse_only']
+    for key in ('goal','reuse_quote'):
+        if key in value:result[key]=value[key]
     selected=roles if action=='compute' else {}
     metrics=[name for name in selected if name in METRICS]
     required_metrics=[name for name in metrics if selected[name]]
@@ -366,11 +377,13 @@ def plan_request(brain, query, context='', parse_calls=None, station_aliases=Non
     adapter = structured_adapter(brain)
     structured = adapter is not None
     reply = None
+    diagnostics={}
 
     def failure(stage, exc):
         result={'status': 'error' if structured else 'fallback',
                 'reason': 'invalid_plan:' + type(exc).__name__,
                 'stage': stage, 'detail': str(exc)[:240]}
+        result['diagnostics']=diagnostics
         if structured and isinstance(reply,dict):
             raw=str(reply.get('content') or '')[:2400]
             secret=os.environ.get('SUPERMAG_LOGON','')
@@ -390,11 +403,17 @@ def plan_request(brain, query, context='', parse_calls=None, station_aliases=Non
     schema_chars = len(json.dumps(ARGUMENT_SCHEMA if structured else PLAN_REQUEST_TOOL, ensure_ascii=False))
     if sum(len(m['content']) for m in messages) + schema_chars > MAX_INPUT_CHARS:
         return {'status': 'error' if structured else 'fallback', 'reason': 'planner_input_budget'}
+    diagnostics.update(system_chars=len(SYSTEM),user_chars=sum(len(m['content']) for m in messages[1:]),
+                       schema_chars=schema_chars,input_chars_with_schema=sum(len(m['content']) for m in messages)+schema_chars,
+                       request_sha256=hashlib.sha256(current.encode()).hexdigest(),max_output_tokens=MAX_OUTPUT_TOKENS)
     stage = 'backend'
     converted = structured
     try:
         if structured:
             reply = adapter.structured_chat(messages, ARGUMENT_SCHEMA, max_tokens=MAX_OUTPUT_TOKENS)
+            stage = 'transport'
+            diagnostics.update(finish_reason=reply.get('finish_reason'),usage=reply.get('usage'))
+            if reply.get('finish_reason') not in (None,'stop'):raise ValueError('incomplete plan output')
             stage = 'json'
             value = json.loads(reply.get('content') or '')
             stage = 'arguments'
@@ -429,6 +448,7 @@ def plan_request(brain, query, context='', parse_calls=None, station_aliases=Non
             result['delegated_bulk'] = True
         if structured:
             result['transport'] = 'json_schema'
+            result['diagnostics']=diagnostics
             secret=os.environ.get('SUPERMAG_LOGON','')
             raw=str(reply.get('content') or '')[:2400]
             result['raw_response']=redact(raw)

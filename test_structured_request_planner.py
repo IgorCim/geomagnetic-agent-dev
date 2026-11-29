@@ -16,7 +16,7 @@ RECORDED = json.loads((ROOT/'tests/fixtures/request_planner_v1_replies.json').re
 def wire(action='discuss', answer='interpretation', tools=None, metrics=None, stations=None, dates=None, required=None, **extra):
     ids=list(dict.fromkeys((tools or [])+(metrics or [])))
     mandatory=set(ids if required is None and action=='compute' else required or [])
-    return dict(action=action,answer=answer,
+    return dict(goal='Выполнить текущий запрос.',reuse_quote='',action=action,answer=answer,
                 work=[{'id':name,'required':name in mandatory} for name in ids],
                 stations=stations or [],dates=dates or [],date_scope='days',**extra)
 
@@ -100,7 +100,8 @@ def test_actual_v1_reply_cannot_trigger_execution_or_keyword_fallback_if_backend
     result=ac.run_agent('Оцени научный абзац.',brain=brain,verbose=False)
     assert not result['ok'] and result['error']=='request_planning_failed'
     assert result['tool_calls']==[] and result['plots']==[]
-    assert result['request_plan']['stage']=='json'
+    finish=RECORDED[key]['response']['choices'][0].get('finish_reason')
+    assert result['request_plan']['stage']==('transport' if finish not in (None,'stop') else 'json')
 
 
 def test_actual_recorded_failure_mechanisms_are_reproduced_by_old_parser():

@@ -4,3 +4,5 @@ docs/evidence/dual_review_5e46603_20261128.txt -text
 
 # Raw user transcript keeps CRLF and original whitespace as evidence.
 docs/evidence/language_execution_20261129/previous_live.txt -text -whitespace
+
+docs/evidence/request_grounding_20261129/previous_live.txt -text -whitespace
