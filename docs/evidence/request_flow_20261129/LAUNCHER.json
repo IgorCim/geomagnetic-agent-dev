@@ -1,0 +1,59 @@
+{
+  "source_pins": [
+    {
+      "symbol": "scope_component",
+      "revision": "96d23c27012815f0b9a2626143cf344beacd0cfd",
+      "path": "request_scope.py",
+      "sha256": "a45f9a3232d2bdd1f075c627be4b3fae1c1af9f249eec435d8acdd6d7fdd8416"
+    },
+    {
+      "symbol": "operation_component",
+      "revision": "96d23c27012815f0b9a2626143cf344beacd0cfd",
+      "path": "request_operations.py",
+      "sha256": "6781a0565c78804b31325851ad9ce4eb1e00cacbdaf3aa65aecbf39a593ed968"
+    },
+    {
+      "symbol": "scope_probe",
+      "revision": "96d23c27012815f0b9a2626143cf344beacd0cfd",
+      "path": "tools/probe_request_scope.py",
+      "sha256": "69e9fa01e33a666e3bf5d22635350b8a0011e1d3b2c8943411735b0e1059eec4"
+    },
+    {
+      "symbol": "flow_probe",
+      "revision": "96d23c27012815f0b9a2626143cf344beacd0cfd",
+      "path": "tools/probe_request_flow.py",
+      "sha256": "2677fe89490720d2ea07c9a8f6d9ac09f47f2660db97e2ccefde108a18008d59"
+    }
+  ],
+  "launcher_sha256": "999a58ea6a4a788997a13ed6e56a21ca7872bd33603c93e36237ad53aafb13a9",
+  "fixture_smoke": "PASS: four pinned source blobs, three native grammar checks and twelve controlled replies; NOT real-model second-phase acceptance.",
+  "native_grammar": [
+    {
+      "llama_cpp_python": "0.3.35",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "scope": "Native grammar initialization and free only; no model loading or sampling.",
+      "accepted": true,
+      "grammar_bytes": 1455,
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "llama_cpp_python": "0.3.35",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "scope": "Native grammar initialization and free only; no model loading or sampling.",
+      "accepted": true,
+      "grammar_bytes": 1338,
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "llama_cpp_python": "0.3.35",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "scope": "Native grammar initialization and free only; no model loading or sampling.",
+      "accepted": true,
+      "grammar_bytes": 1073,
+      "returncode": 0,
+      "stderr": ""
+    }
+  ]
+}
