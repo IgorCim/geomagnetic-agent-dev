@@ -1,0 +1,63 @@
+Диагностика: request-scope-v3
+Проверяю смысл отдельно от каталога инструментов. Установленный агент и веса не заменяются.
+Проверка смысла БЕЗ каталога: 2 проверки true/false + 7 исходных/контрастных случаев. Никаких научных инструментов.
+MODEL FORMAT: chat_template.default qwen2.5-14b-instruct
+
+START sanity-false
+[SCOPE JSON] max_tokens=16 temperature=0
+sanity-false PASS {"content": "{\"value\": false}", "finish_reason": "stop", "usage": {"prompt_tokens": 27, "completion_tokens": 5, "total_tokens": 32}}
+
+START sanity-true
+[SCOPE JSON] max_tokens=16 temperature=0
+sanity-true PASS {"content": "{\"value\": true}", "finish_reason": "stop", "usage": {"prompt_tokens": 27, "completion_tokens": 5, "total_tokens": 32}}
+
+START LANG-01 
+Возьми минутные измерения Иркутска за 10 сентября 2024 года. Мне нужны минимум, максимум и медиана H, плюс один график H.
+[SCOPE JSON] max_tokens=220 temperature=0
+SCOPE: {"status": "ok", "data_work": true, "download": "allowed", "explanation": false, "previous_inputs": false, "stations": ["irt"], "dates": ["2024-09-10"], "date_scope": "days", "action": "execute", "question": "", "request_text": "Возьми минутные измерения Иркутска за 10 сентября 2024 года. Мне нужны минимум, максимум и медиана H, плюс один график H.", "context_fields": [], "previous_bound": [], "unresolved_previous": false, "reuse_only": false, "mode": "execute", "raw_response": "{\"data_work\": true, \"download\": \"allowed\", \"explanation\": false, \"previous_inputs\": false, \"stations\": [\"IRT\"], \"dates\": [\"2024-09-10\"], \"date_scope\": \"days\"}", "diagnostics": {"protocol": "request-scope-v3", "input_chars_with_schema": 1951, "request_sha256": "55dfa804f2c958f28c64a90d3b8dba47becbd9d2d66263fd24e7b9e7c79e88eb", "max_output_tokens": 220, "finish_reason": "stop", "usage": {"prompt_tokens": 301, "completion_tokens": 54, "total_tokens": 355}}}
+CHECK: {"status": "PASS", "core_status": "PASS", "errors": [], "scope": "Intent flags, download restriction, target resolution and original-request retention only; no tool choice or final answer is certified."}
+
+START BAN-PAIR 
+Возьми минутные измерения Иркутска за 10 сентября 2024 года. Мне нужны минимум, максимум и медиана H, плюс один график H. Не загружай новые данные.
+[SCOPE JSON] max_tokens=220 temperature=0
+SCOPE: {"status": "ok", "data_work": true, "download": "forbidden", "explanation": false, "previous_inputs": false, "stations": ["irt"], "dates": ["2024-09-10"], "date_scope": "days", "action": "execute", "question": "", "request_text": "Возьми минутные измерения Иркутска за 10 сентября 2024 года. Мне нужны минимум, максимум и медиана H, плюс один график H. Не загружай новые данные.", "context_fields": [], "previous_bound": [], "unresolved_previous": false, "reuse_only": true, "mode": "execute", "raw_response": "{\"data_work\": true, \"download\": \"forbidden\", \"explanation\": false, \"previous_inputs\": false, \"stations\": [\"IRT\"], \"dates\": [\"2024-09-10\"], \"date_scope\": \"days\"}", "diagnostics": {"protocol": "request-scope-v3", "input_chars_with_schema": 1977, "request_sha256": "80a66f3593c06e54083d58cec816972c3bb37c68348301bf7ed05ddc85b59728", "max_output_tokens": 220, "finish_reason": "stop", "usage": {"prompt_tokens": 308, "completion_tokens": 55, "total_tokens": 363}}}
+CHECK: {"status": "PASS", "core_status": "PASS", "errors": [], "scope": "Intent flags, download restriction, target resolution and original-request retention only; no tool choice or final answer is certified."}
+
+START LANG-02 
+Данные оставь те же. Теперь нужны минимум, максимум и медиана Y. Повторно ничего не скачивай; новый график не нужен.
+[SCOPE JSON] max_tokens=220 temperature=0
+SCOPE: {"status": "ok", "data_work": true, "download": "forbidden", "explanation": false, "previous_inputs": true, "stations": ["irt"], "dates": ["2024-09-10"], "date_scope": "days", "action": "execute", "question": "", "request_text": "Данные оставь те же. Теперь нужны минимум, максимум и медиана Y. Повторно ничего не скачивай; новый график не нужен.", "context_fields": [], "previous_bound": ["raw:irt:2024-09-10"], "unresolved_previous": false, "reuse_only": true, "mode": "execute", "raw_response": "{\"data_work\": true, \"download\": \"forbidden\", \"explanation\": false, \"previous_inputs\": true, \"stations\": [\"IRT\"], \"dates\": [\"2024-09-10\"], \"date_scope\": \"days\"}", "diagnostics": {"protocol": "request-scope-v3", "input_chars_with_schema": 2082, "request_sha256": "1546212803d4ad2d30c8c02fd65426defe3316df05b94375ad61e4a2e7dacf35", "max_output_tokens": 220, "finish_reason": "stop", "usage": {"prompt_tokens": 341, "completion_tokens": 55, "total_tokens": 396}}}
+CHECK: {"status": "PASS", "core_status": "PASS", "errors": [], "scope": "Intent flags, download restriction, target resolution and original-request retention only; no tool choice or final answer is certified."}
+
+START LANG-03 
+Хочу сопоставить H в IRT и BOU за 10 сентября 2024 года. Дай среднее H и число пропусков отдельно для каждой станции. Сохрани принадлежность чисел станции и дате.
+[SCOPE JSON] max_tokens=220 temperature=0
+SCOPE: {"status": "ok", "data_work": true, "download": "allowed", "explanation": false, "previous_inputs": false, "stations": ["bou", "irt"], "dates": ["2024-09-10"], "date_scope": "days", "action": "execute", "question": "", "request_text": "Хочу сопоставить H в IRT и BOU за 10 сентября 2024 года. Дай среднее H и число пропусков отдельно для каждой станции. Сохрани принадлежность чисел станции и дате.", "context_fields": [], "previous_bound": [], "unresolved_previous": false, "reuse_only": false, "mode": "execute", "raw_response": "{\"data_work\": true, \"download\": \"allowed\", \"explanation\": false, \"previous_inputs\": false, \"stations\": [\"BOU\", \"IRT\"], \"dates\": [\"2024-09-10\"], \"date_scope\": \"days\"}", "diagnostics": {"protocol": "request-scope-v3", "input_chars_with_schema": 2005, "request_sha256": "9398663fe53fbd9b1c874af64170c3c72dabdacb92525b413058407f19b5bc16", "max_output_tokens": 220, "finish_reason": "stop", "usage": {"prompt_tokens": 323, "completion_tokens": 58, "total_tokens": 381}}}
+CHECK: {"status": "PASS", "core_status": "PASS", "errors": [], "scope": "Intent flags, download restriction, target resolution and original-request retention only; no tool choice or final answer is certified."}
+
+START ADVISOR-01 
+Мне нужно проверить, отличалась ли геомагнитная активность 10 и 12 сентября 2024 года. Доступны наблюдения IRT и BOU, солнечный ветер и геомагнитные индексы.
+
+Предложи минимальный убедительный план исследования. Пока ничего не загружай. Объясни, какие показатели выберешь, какие альтернативные объяснения проверишь и какого результата будет недостаточно для вывода.
+[SCOPE JSON] max_tokens=220 temperature=0
+SCOPE: {"status": "ok", "data_work": false, "download": "forbidden", "explanation": true, "previous_inputs": false, "stations": ["bou", "irt"], "dates": ["2024-09-10", "2024-09-12"], "date_scope": "days", "action": "discuss", "question": "", "request_text": "Мне нужно проверить, отличалась ли геомагнитная активность 10 и 12 сентября 2024 года. Доступны наблюдения IRT и BOU, солнечный ветер и геомагнитные индексы.\n\nПредложи минимальный убедительный план исследования. Пока ничего не загружай. Объясни, какие показатели выберешь, какие альтернативные объяснения проверишь и какого результата будет недостаточно для вывода.", "context_fields": [], "previous_bound": [], "unresolved_previous": false, "reuse_only": true, "mode": "explain", "raw_response": "{\"data_work\": false, \"download\": \"forbidden\", \"explanation\": true, \"previous_inputs\": false, \"stations\": [\"BOU\", \"IRT\"], \"dates\": [\"2024-09-10\", \"2024-09-12\"], \"date_scope\": \"days\"}", "diagnostics": {"protocol": "request-scope-v3", "input_chars_with_schema": 2210, "request_sha256": "9d8b308d52a21a6ca169b0e033071c2b1abf7a37a3602bf32713873dc5c219f8", "max_output_tokens": 220, "finish_reason": "stop", "usage": {"prompt_tokens": 391, "completion_tokens": 71, "total_tokens": 462}}}
+CHECK: {"status": "PASS", "core_status": "PASS", "errors": [], "scope": "Intent flags, download restriction, target resolution and original-request retention only; no tool choice or final answer is certified."}
+
+START ADVISOR-06 
+Для IRT за 12 сентября 2024 года получи два опорных уровня H: по всему дню и по окну 00:00–04:00 UTC. Сравни, как выбор опорного уровня влияет на интерпретацию возмущения.
+
+Объясни, какой вариант ты использовал бы в исследовании и какие проверки нужны перед этим выбором.
+[SCOPE JSON] max_tokens=220 temperature=0
+SCOPE: {"status": "ok", "data_work": true, "download": "allowed", "explanation": true, "previous_inputs": false, "stations": ["irt"], "dates": ["2024-09-12"], "date_scope": "range", "action": "execute", "question": "", "request_text": "Для IRT за 12 сентября 2024 года получи два опорных уровня H: по всему дню и по окну 00:00–04:00 UTC. Сравни, как выбор опорного уровня влияет на интерпретацию возмущения.\n\nОбъясни, какой вариант ты использовал бы в исследовании и какие проверки нужны перед этим выбором.", "context_fields": [], "previous_bound": [], "unresolved_previous": false, "reuse_only": false, "mode": "analyze", "raw_response": "{\"data_work\": true, \"download\": \"allowed\", \"explanation\": true, \"previous_inputs\": false, \"stations\": [\"IRT\"], \"dates\": [\"2024-09-12\"], \"date_scope\": \"range\"}", "diagnostics": {"protocol": "request-scope-v3", "input_chars_with_schema": 2103, "request_sha256": "ad492c0273954c626ccaf9b76806e9d7037945e036b8e3943e503ac76e4f005d", "max_output_tokens": 220, "finish_reason": "stop", "usage": {"prompt_tokens": 349, "completion_tokens": 54, "total_tokens": 403}}}
+CHECK: {"status": "PASS", "core_status": "PASS", "errors": [], "scope": "Intent flags, download restriction, target resolution and original-request retention only; no tool choice or final answer is certified."}
+
+START SCI-X01 
+Разбери рассуждение коллеги: «Средняя H в одном городе больше, значит буря там сильнее. Скорость изменения H равна 30 нТ/мин, значит по проводам течёт ток 30 ампер». Какие выводы допустимы и какой информации не хватает? Это разбор текста; новые наблюдения не загружай.
+[SCOPE JSON] max_tokens=220 temperature=0
+SCOPE: {"status": "ok", "data_work": false, "download": "forbidden", "explanation": true, "previous_inputs": false, "stations": [], "dates": [], "date_scope": "days", "action": "discuss", "question": "", "request_text": "Разбери рассуждение коллеги: «Средняя H в одном городе больше, значит буря там сильнее. Скорость изменения H равна 30 нТ/мин, значит по проводам течёт ток 30 ампер». Какие выводы допустимы и какой информации не хватает? Это разбор текста; новые наблюдения не загружай.", "context_fields": [], "previous_bound": [], "unresolved_previous": false, "reuse_only": true, "mode": "explain", "raw_response": "{\"data_work\": false, \"download\": \"forbidden\", \"explanation\": true, \"previous_inputs\": false, \"stations\": [], \"dates\": [] , \"date_scope\": \"days\"}", "diagnostics": {"protocol": "request-scope-v3", "input_chars_with_schema": 2082, "request_sha256": "2fd4116c5ce13e880ff16aaf895dbc5762cf8baf2c2f8ceeeed9d0b9399d6d9b", "max_output_tokens": 220, "finish_reason": "stop", "usage": {"prompt_tokens": 340, "completion_tokens": 43, "total_tokens": 383}}}
+CHECK: {"status": "PASS", "core_status": "PASS", "errors": [], "scope": "Intent flags, download restriction, target resolution and original-request retention only; no tool choice or final answer is certified."}
+Транспорт: 2/2. Прежний узкий контроль: 7/7. Все флаги и сохранность запроса: 7/7; PASS.
+Запрос сохранён полностью; модельный пересказ исключён. Выбор операций, инструментов и конечные ответы здесь не проверялись.
+ZIP диагностики: /kaggle/working/geomagnetic_dev_gcwejmzb/verification/request_scope_jb8h3c7b.zip
+Результаты: /kaggle/working/geomagnetic_dev_gcwejmzb/verification/request_scope_jb8h3c7b
+ZIP диагностики: /kaggle/working/geomagnetic_dev_gcwejmzb/verification/request_scope_jb8h3c7b.zip

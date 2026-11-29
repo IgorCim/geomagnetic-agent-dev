@@ -1,0 +1,36 @@
+{
+  "scope": "Offline engineering acceptance of isolated two-phase orchestration; NOT real-model second-phase or user-task acceptance.",
+  "pytest": {
+    "passed": 1550,
+    "skipped": 0,
+    "deselected": 24,
+    "exit_code": 0,
+    "targeted_tests": 59,
+    "second_phase_tests": 20
+  },
+  "first_phase_real_model": {
+    "protocol": "request-scope-v3",
+    "transport_passed": 2,
+    "flags_passed": 7,
+    "total": 7,
+    "source_sha256": "867338c65215c4e1ae3296b89b8eb3c9ab269c927b61d031f0281d10500231ff",
+    "scope": "Limited intent flags only, manually reviewed."
+  },
+  "two_phase_real_model": "NOT_RUN",
+  "production_integration": false,
+  "protected_original": {
+    "files_checked": 216,
+    "changed": []
+  },
+  "unchanged_modules": [
+    "agent_core.py",
+    "request_planner.py",
+    "chat_session.py",
+    "physics_engine.py",
+    "geomag_math.py",
+    "gradio_app.py",
+    "request_scope.py"
+  ],
+  "fixtures": "Twelve controlled backend replies test the two-step mechanism and expected missing-input refusal; not a Qwen understanding PASS.",
+  "next": "Run same seven original/contrast requests on existing real brain through both steps; then integrate and verify actual execution."
+}

@@ -12,3 +12,5 @@ docs/evidence/request_scope_20261129/previous_probe.txt -text -whitespace
 docs/evidence/request_scope_v2_20261129/previous_probe.txt -text -whitespace
 
 docs/evidence/request_scope_v3_20261129/previous_probe.txt -text -whitespace
+
+docs/evidence/request_scope_v3_pass_20261129/live_probe.txt -text -whitespace
