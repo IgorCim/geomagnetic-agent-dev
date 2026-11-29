@@ -12,7 +12,7 @@ PROBE=runpy.run_path(str(ROOT/'tools/probe_request_scope.py'))
 
 
 def reply(action='execute',download='allowed',answer='facts',reference='specified',stations=None,dates=None,**extra):
-    value=dict(action=action,download=download,answer=answer,reference=reference,stations=stations or [],dates=dates or [],
+    value=dict(data_work=action=='execute',download=download,answer=answer,reference=reference,stations=stations or [],dates=dates or [],
                date_scope='days',outputs=['Результат запроса.'])
     value.update(extra);return value
 
@@ -68,8 +68,8 @@ def test_an_explicit_current_target_cannot_be_overwritten_by_previous_context(ch
 
 
 @pytest.mark.parametrize('change',[
- dict(action='compute'),dict(download=True),dict(download='true'),dict(reference='guess'),dict(stations=['SML']),
- dict(dates=['1900-01-01']),dict(outputs=[]),dict(outputs=['x'*97]),dict(tools=['fetch_observatory_data'])])
+ dict(action='compute'),dict(data_work=1),dict(data_work='true'),dict(download=True),dict(download='true'),dict(reference='guess'),dict(stations=['SML']),
+ dict(dates=['1900-01-01']),dict(outputs=[]),dict(outputs=['x'*(scope.MAX_OUTPUT_ITEM_CHARS+1)]),dict(tools=['fetch_observatory_data'])])
 def test_bad_scope_fields_cannot_become_an_accepted_intent(change):
     value=reply();value.update(change)
     with pytest.raises(ValueError):scope.validate(value,'Получить H IRT за 2024-09-10.')
@@ -150,3 +150,42 @@ def test_only_current_and_previous_station_labels_are_sent_to_the_model():
     assert result['status']=='ok'
     payload=json.loads(backend.calls[0]['messages'][1]['content'])
     assert payload['station_labels']=={'IRT':'Иркутск'}
+
+
+def test_native_schema_cannot_force_mid_word_cuts_in_requested_outputs():
+    recorded=json.loads((ROOT/'tests/fixtures/request_scope_v2_previous.json').read_text(encoding='utf-8'))
+    old=next(r['decision'] for r in recorded['cases'] if r['id']=='LANG-01')['outputs'][0]
+    assert len(old)==96 and old.endswith('один ')
+    assert scope.SCHEMA['properties']['outputs']['items']=={'type':'string'}
+    assert 'question' not in scope.SCHEMA['properties'] and 'action' not in scope.SCHEMA['properties']
+    complete=old+'график H.'
+    result=scope.validate(reply(stations=['IRT'],dates=['2024-09-10'],outputs=[complete]),'IRT 2024-09-10: статистика H и график H.')
+    assert result['outputs']==[complete]
+
+
+def test_outputs_can_describe_statistics_plus_a_graph_without_losing_the_fifth_result():
+    value=reply(stations=['IRT'],dates=['2024-09-10'],outputs=['Измерения H','Минимум H','Максимум H','Медиана H','График H'])
+    assert len(scope.validate(value,'IRT за 2024-09-10: статистика и график.')['outputs'])==5
+
+
+def test_unavailable_data_does_not_change_requested_computation_into_discussion():
+    value=reply(download='forbidden',stations=['IRT'],dates=['2024-09-10'])
+    result=scope.validate(value,'IRT 2024-09-10: среднее H. Не загружай.',context='No session tables exist.')
+    assert result['action']=='execute' and result['reuse_only'] and result['data_work']
+
+
+@pytest.mark.parametrize('data_work,expected',[(False,'discuss'),(True,'execute')])
+def test_controller_preserves_the_model_work_decision_without_forcing_success(data_work,expected):
+    value=reply(data_work=data_work,answer='interpretation')
+    result=scope.validate(value,'Обсуди способ сравнения.')
+    assert result['data_work'] is data_work and result['action']==expected
+
+
+def test_raw_control_characters_and_token_exhaustion_are_rejected_not_repaired():
+    for raw,finish in [('{"data_work":true,"outputs":["bad\nline"]}','stop'),(json.dumps(reply()),'length')]:
+        class RawBackend:
+            def create_chat_completion(self,**kwargs):
+                return {'choices':[{'message':{'content':raw},'finish_reason':finish}]}
+        result=scope.understand(ac.LlamaBrain(RawBackend()),'Получить H.')
+        assert result['status']=='error'
+        assert result['raw_response']==raw

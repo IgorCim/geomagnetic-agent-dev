@@ -10,27 +10,29 @@ import request_planner as entities
 
 MAX_INPUT_CHARS=6000
 MAX_OUTPUT_TOKENS=220
+MAX_OUTPUT_ITEM_CHARS=240
 SCHEMA={'type':'object','additionalProperties':False,'properties':{
- 'action':{'type':'string','enum':['execute','discuss','clarify']},
+ 'data_work':{'type':'boolean'},
  'download':{'type':'string','enum':['allowed','forbidden']},
  'answer':{'type':'string','enum':['facts','interpretation','plan']},
  'reference':{'type':'string','enum':['specified','previous','session','none']},
  'stations':{'type':'array','maxItems':8,'items':{'type':'string','pattern':'^[A-Za-z]{3}$'}},
  'dates':{'type':'array','maxItems':8,'items':{'type':'string','pattern':'^[0-9]{4}-[0-9]{2}-[0-9]{2}$'}},
  'date_scope':{'type':'string','enum':['days','range']},
- 'outputs':{'type':'array','maxItems':4,'items':{'type':'string','maxLength':96}},
- 'question':{'type':'string','maxLength':160}},
- 'required':['action','download','answer','reference','stations','dates','date_scope','outputs']}
+ 'outputs':{'type':'array','maxItems':6,'items':{'type':'string'}}},
+ 'required':['data_work','download','answer','reference','stations','dates','date_scope','outputs']}
 SYSTEM=(
- 'Read the WHOLE current request. Identify what is requested NOW, not a future research aim. No tools or research execution. JSON only. '
- 'action=execute for requested calculations/files, discuss for explanation, text critique or a proposed method, clarify for indispensable missing choices. '
- '"Propose steps, do not run them" means discuss/plan; "calculate then explain" means execute/interpretation. '
- 'download=forbidden if retrieval is prohibited or only existing data may be used; otherwise allowed. Check the final sentences too. '
- 'answer=facts for numbers/files, interpretation for reasons/conclusions, plan for methods. '
- 'reference=previous for the same earlier inputs, session for existing session data, specified for named targets, none for text without data. '
- 'Use verified station_labels and previous_handles, never guess. GIC/SML/SME/SMU/SSC are quantities, not stations. '
+ 'Extract the results the user requests NOW. JSON only; do not answer the request or formulate questions. '
+ 'data_work=true when actual retrieval, calculation or files/plots are requested. It stays true when data is absent or explanation is also requested. '
+ 'data_work=false ONLY for explaining already obtained results, text critique, ordinary conversation, or proposing a future method without doing it. '
+ '"Calculate and explain" means true/interpretation. "Propose how to calculate, do not run it" means false/plan. '
+ 'Availability and missing inputs are checked later by code; they do not change what was requested. '
+ 'download=forbidden if retrieval is prohibited or only existing data may be used; otherwise allowed. Read final instructions too. '
+ 'answer=facts for numbers/files, interpretation for reasons, plan for methods. '
+ 'reference=previous/session for earlier inputs; specified for named targets; none for text without data. '
+ 'Use verified station_labels and previous_handles; never invent targets. GIC/SML/SME/SMU/SSC are quantities, not stations. '
  'date_scope=days for separate dates, range for a continuous interval. '
- 'outputs lists all requested results briefly in the user language, not tool names. question only for clarification; do not copy the user question.'
+ 'outputs: short descriptions of ALL requested results, not their answers. Group statistics of one component together; keep plots and requested explanations. Do not repeat background or setup.'
 )
 
 
@@ -42,22 +44,21 @@ def _clean(text,private=()):
 
 def validate(value,query,context='',aliases=None,previous_handles=()):
     if not isinstance(value,dict) or set(value)-set(SCHEMA['properties']):raise ValueError('invalid scope fields')
-    for key in ('action','download','answer','reference','date_scope'):
+    if type(value.get('data_work')) is not bool:raise ValueError('invalid requested data work')
+    for key in ('download','answer','reference','date_scope'):
         if value.get(key) not in SCHEMA['properties'][key]['enum']:raise ValueError('invalid '+key)
     result=dict(value)
+    result['action']='execute' if value['data_work'] else 'discuss'
+    result['question']=''
     for key in ('stations','dates','outputs'):
         data=value.get(key)
-        limit=4 if key=='outputs' else 8
+        limit=6 if key=='outputs' else 8
         if not isinstance(data,list) or len(data)>limit or any(not isinstance(x,str) for x in data):raise ValueError('invalid '+key)
         result[key]=list(dict.fromkeys(data))
-    if any(not x.strip() or len(x)>96 for x in result['outputs']):raise ValueError('invalid requested output')
+    if any(not x.strip() or len(x)>MAX_OUTPUT_ITEM_CHARS for x in result['outputs']):raise ValueError('invalid requested output')
     if result['action']=='execute' and not result['outputs']:raise ValueError('execution has no requested output')
     result['stations']=[s.lower() for s in result['stations']]
     if any(not re.fullmatch('[a-z]{3}',s) or s.upper() in entities.NON_STATION_CODES for s in result['stations']):raise ValueError('invalid station entity')
-    question=value.get('question','')
-    if not isinstance(question,str) or len(question)>160:raise ValueError('invalid question')
-    if result['action']=='clarify' and not question.strip():raise ValueError('missing clarification')
-    result['question']=question
     operational=entities.unquoted(query)
     explicit_days=entities.explicit_dates(operational)
     explicit_codes={x.lower() for x in re.findall(r'\b[A-Z]{3}\b',operational) if x not in entities.NON_STATION_CODES}

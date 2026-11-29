@@ -1,0 +1,45 @@
+{
+  "scope": "Engineering regression of isolated intent extraction, not live Qwen acceptance or scientific validation.",
+  "pytest": {
+    "passed": 1523,
+    "skipped": 0,
+    "deselected": 24,
+    "exit_code": 0,
+    "targeted_scope_tests": 32
+  },
+  "previous_real_model_probe": {
+    "transport_passed": 2,
+    "transport_total": 2,
+    "scope_passed": 4,
+    "scope_total": 7,
+    "status": "FAIL",
+    "not_relabelled": true,
+    "output_description_review": "Incomplete: native string caps cut LANG-01 and ADVISOR-01; BAN-PAIR graph also omitted."
+  },
+  "production_integration": false,
+  "new_scope_real_model": "NOT_RUN",
+  "protected_original": {
+    "files_checked": 216,
+    "changed": []
+  },
+  "unchanged_production_modules": {
+    "agent_core.py": true,
+    "request_planner.py": true,
+    "chat_session.py": true,
+    "physics_engine.py": true,
+    "geomag_math.py": true,
+    "gradio_app.py": true
+  },
+  "previous_transcript_sha256": "6f291af4a03adcceaa07ab778f9d27a943984c82755201842be6fd00f068f0d0",
+  "raw_transcript_exact": true,
+  "scope_limits": {
+    "system_chars": 1300,
+    "input_chars_with_schema": 6000,
+    "output_tokens": 220,
+    "output_items": 6,
+    "runtime_item_chars": 240,
+    "native_string_length_cap": false
+  },
+  "model_not_available_locally": "No real Qwen weights or GPU; fixture replies test mechanisms only.",
+  "follow_up": "Repeat the same 2 transport and 7 scope cases on the existing real brain; manually review descriptions. Tool mapping/execution remain later steps."
+}

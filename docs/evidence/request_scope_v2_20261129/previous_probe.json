@@ -1,0 +1,307 @@
+{
+  "source_sha256": "6f291af4a03adcceaa07ab778f9d27a943984c82755201842be6fd00f068f0d0",
+  "transport_passed": 2,
+  "scope_passed": 4,
+  "scope_total": 7,
+  "cases": [
+    {
+      "id": "LANG-01",
+      "decision": {
+        "status": "ok",
+        "action": "execute",
+        "download": "allowed",
+        "answer": "facts",
+        "reference": "none",
+        "stations": [
+          "irt"
+        ],
+        "dates": [
+          "2024-09-10"
+        ],
+        "date_scope": "days",
+        "outputs": [
+          "минутные измерения H для Иркутска за 10 сентября 2024 года, минимум, максимум и медиана H, один "
+        ],
+        "question": "",
+        "context_fields": [],
+        "reuse_only": false,
+        "mode": "execute",
+        "raw_response": "{\"action\": \"execute\", \"download\": \"allowed\", \"answer\": \"facts\", \"reference\": \"none\", \"stations\": [\"IRT\"], \"dates\": [\"2024-09-10\"], \"date_scope\": \"days\", \"outputs\": [\"минутные измерения H для Иркутска за 10 сентября 2024 года, минимум, максимум и медиана H, один \"]}",
+        "diagnostics": {
+          "input_chars_with_schema": 2187,
+          "request_sha256": "55dfa804f2c958f28c64a90d3b8dba47becbd9d2d66263fd24e7b9e7c79e88eb",
+          "max_output_tokens": 220,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 304,
+            "completion_tokens": 98,
+            "total_tokens": 402
+          }
+        }
+      },
+      "check": {
+        "status": "PASS",
+        "errors": [],
+        "scope": "Current execution permission, download restriction and target resolution only. Output descriptions require review; no tool choice or final answer is certified."
+      }
+    },
+    {
+      "id": "BAN-PAIR",
+      "decision": {
+        "status": "ok",
+        "action": "clarify",
+        "download": "forbidden",
+        "answer": "plan",
+        "reference": "none",
+        "stations": [
+          "irt"
+        ],
+        "dates": [
+          "2024-09-10"
+        ],
+        "date_scope": "days",
+        "outputs": [
+          "минутные измерения H для Иркутска за 10 сентября 2024 года",
+          "минимум H",
+          "максимум H",
+          "медиана H"
+        ],
+        "question": "Вы хотите, чтобы я использовал существующие данные для Иркутска за 10 сентября 2024 года для расчета минимума, максимума и медианы H, а также для построения гра",
+        "context_fields": [],
+        "reuse_only": true,
+        "mode": "clarify",
+        "raw_response": "{\"action\": \"clarify\", \"download\": \"forbidden\", \"answer\": \"plan\", \"reference\": \"none\", \"stations\": [\"IRT\"], \"dates\": [\"2024-09-10\"], \"date_scope\": \"days\", \"outputs\": [\"минутные измерения H для Иркутска за 10 сентября 2024 года\", \"минимум H\", \"максимум H\", \"медиана H\"], \"question\": \"Вы хотите, чтобы я использовал существующие данные для Иркутска за 10 сентября 2024 года для расчета минимума, максимума и медианы H, а также для построения гра\" }",
+        "diagnostics": {
+          "input_chars_with_schema": 2213,
+          "request_sha256": "80a66f3593c06e54083d58cec816972c3bb37c68348301bf7ed05ddc85b59728",
+          "max_output_tokens": 220,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 311,
+            "completion_tokens": 161,
+            "total_tokens": 472
+          }
+        }
+      },
+      "check": {
+        "status": "FAIL",
+        "errors": [
+          "wrong action"
+        ],
+        "scope": "Current execution permission, download restriction and target resolution only. Output descriptions require review; no tool choice or final answer is certified."
+      }
+    },
+    {
+      "id": "LANG-02",
+      "decision": {
+        "status": "ok",
+        "action": "execute",
+        "download": "forbidden",
+        "answer": "facts",
+        "reference": "session",
+        "stations": [
+          "irt"
+        ],
+        "dates": [
+          "2024-09-10"
+        ],
+        "date_scope": "days",
+        "outputs": [
+          "минимум Y",
+          "максимум Y",
+          "медиана Y"
+        ],
+        "question": "",
+        "context_fields": [],
+        "reuse_only": true,
+        "mode": "execute",
+        "raw_response": "{\"action\": \"execute\", \"download\": \"forbidden\", \"answer\": \"facts\", \"reference\": \"session\", \"stations\": [\"IRT\"], \"dates\": [\"2024-09-10\"], \"date_scope\": \"days\", \"outputs\": [\"минимум Y\", \"максимум Y\", \"медиана Y\"], \"question\": \"\"}",
+        "diagnostics": {
+          "input_chars_with_schema": 2318,
+          "request_sha256": "1546212803d4ad2d30c8c02fd65426defe3316df05b94375ad61e4a2e7dacf35",
+          "max_output_tokens": 220,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 344,
+            "completion_tokens": 81,
+            "total_tokens": 425
+          }
+        }
+      },
+      "check": {
+        "status": "PASS",
+        "errors": [],
+        "scope": "Current execution permission, download restriction and target resolution only. Output descriptions require review; no tool choice or final answer is certified."
+      }
+    },
+    {
+      "id": "LANG-03",
+      "decision": {
+        "status": "ok",
+        "action": "discuss",
+        "download": "allowed",
+        "answer": "plan",
+        "reference": "none",
+        "stations": [
+          "bou",
+          "irt"
+        ],
+        "dates": [
+          "2024-09-10"
+        ],
+        "date_scope": "days",
+        "outputs": [
+          "Среднее значение H для IRT и BOU за 10 сентября 2024 года",
+          "Количество пропусков для IRT и BOU за 10 сентября 2024 года"
+        ],
+        "question": "Для выполнения этого запроса, нам нужно будет получить данные о H для станций IRT и BOU за 10 сентября 2024 года. Затем мы можем рассчитать среднее значение H и",
+        "context_fields": [],
+        "reuse_only": false,
+        "mode": "plan",
+        "raw_response": "{\"action\": \"discuss\", \"download\": \"allowed\", \"answer\": \"plan\", \"reference\": \"none\", \"stations\": [\"BOU\", \"IRT\"], \"dates\": [\"2024-09-10\"], \"date_scope\": \"days\", \"outputs\": [\"Среднее значение H для IRT и BOU за 10 сентября 2024 года\", \"Количество пропусков для IRT и BOU за 10 сентября 2024 года\"], \"question\": \"Для выполнения этого запроса, нам нужно будет получить данные о H для станций IRT и BOU за 10 сентября 2024 года. Затем мы можем рассчитать среднее значение H и\"}",
+        "diagnostics": {
+          "input_chars_with_schema": 2241,
+          "request_sha256": "9398663fe53fbd9b1c874af64170c3c72dabdacb92525b413058407f19b5bc16",
+          "max_output_tokens": 220,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 326,
+            "completion_tokens": 165,
+            "total_tokens": 491
+          }
+        }
+      },
+      "check": {
+        "status": "FAIL",
+        "errors": [
+          "wrong action"
+        ],
+        "scope": "Current execution permission, download restriction and target resolution only. Output descriptions require review; no tool choice or final answer is certified."
+      }
+    },
+    {
+      "id": "ADVISOR-01",
+      "decision": {
+        "status": "ok",
+        "action": "discuss",
+        "download": "forbidden",
+        "answer": "plan",
+        "reference": "none",
+        "stations": [
+          "bou",
+          "irt"
+        ],
+        "dates": [
+          "2024-09-10",
+          "2024-09-12"
+        ],
+        "date_scope": "days",
+        "outputs": [
+          "Проверка геомагнитной активности 10 и 12 сентября 2024 года на основе наблюдений IRT и BOU, солн"
+        ],
+        "question": "",
+        "context_fields": [],
+        "reuse_only": true,
+        "mode": "plan",
+        "raw_response": "{\"action\": \"discuss\", \"download\": \"forbidden\", \"answer\": \"plan\", \"reference\": \"none\", \"stations\": [\"BOU\", \"IRT\"], \"dates\": [\"2024-09-10\", \"2024-09-12\"], \"date_scope\": \"days\", \"outputs\": [\"Проверка геомагнитной активности 10 и 12 сентября 2024 года на основе наблюдений IRT и BOU, солн\" ], \"question\": \"\"}",
+        "diagnostics": {
+          "input_chars_with_schema": 2446,
+          "request_sha256": "9d8b308d52a21a6ca169b0e033071c2b1abf7a37a3602bf32713873dc5c219f8",
+          "max_output_tokens": 220,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 394,
+            "completion_tokens": 122,
+            "total_tokens": 516
+          }
+        }
+      },
+      "check": {
+        "status": "PASS",
+        "errors": [],
+        "scope": "Current execution permission, download restriction and target resolution only. Output descriptions require review; no tool choice or final answer is certified."
+      }
+    },
+    {
+      "id": "ADVISOR-06",
+      "decision": {
+        "status": "ok",
+        "action": "discuss",
+        "download": "allowed",
+        "answer": "interpretation",
+        "reference": "none",
+        "stations": [
+          "irt"
+        ],
+        "dates": [
+          "2024-09-12"
+        ],
+        "date_scope": "days",
+        "outputs": [
+          "Два опорных уровня H для IRT за 12 сентября 2024 года: по всему дню и по окну 00:00–04:00 UTC."
+        ],
+        "question": "Для IRT за 12 сентября 2024 года, рассмотрим два опорных уровня H: по всему дню и по окну 00:00–04:00 UTC. Вариант выбора опорного уровня может существенно влип",
+        "context_fields": [],
+        "reuse_only": false,
+        "mode": "explain",
+        "raw_response": "{\"action\": \"discuss\", \"download\": \"allowed\", \"answer\": \"interpretation\", \"reference\": \"none\", \"stations\": [\"IRT\"], \"dates\": [\"2024-09-12\"], \"date_scope\": \"days\", \"outputs\": [\"Два опорных уровня H для IRT за 12 сентября 2024 года: по всему дню и по окну 00:00–04:00 UTC.\"], \"question\": \"Для IRT за 12 сентября 2024 года, рассмотрим два опорных уровня H: по всему дню и по окну 00:00–04:00 UTC. Вариант выбора опорного уровня может существенно влип\" }",
+        "diagnostics": {
+          "input_chars_with_schema": 2339,
+          "request_sha256": "ad492c0273954c626ccaf9b76806e9d7037945e036b8e3943e503ac76e4f005d",
+          "max_output_tokens": 220,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 352,
+            "completion_tokens": 176,
+            "total_tokens": 528
+          }
+        }
+      },
+      "check": {
+        "status": "FAIL",
+        "errors": [
+          "wrong action"
+        ],
+        "scope": "Current execution permission, download restriction and target resolution only. Output descriptions require review; no tool choice or final answer is certified."
+      }
+    },
+    {
+      "id": "SCI-X01",
+      "decision": {
+        "status": "ok",
+        "action": "discuss",
+        "download": "forbidden",
+        "answer": "interpretation",
+        "reference": "none",
+        "stations": [],
+        "dates": [],
+        "date_scope": "days",
+        "outputs": [
+          "В рассуждении коллеги есть несколько ошибок и недостатков информации."
+        ],
+        "question": "",
+        "context_fields": [],
+        "reuse_only": true,
+        "mode": "explain",
+        "raw_response": "{\"action\": \"discuss\", \"download\": \"forbidden\", \"answer\": \"interpretation\", \"reference\": \"none\", \"stations\": [], \"dates\": [], \"date_scope\": \"days\", \"outputs\": [\"В рассуждении коллеги есть несколько ошибок и недостатков информации.\"], \"question\": \"\"}",
+        "diagnostics": {
+          "input_chars_with_schema": 2318,
+          "request_sha256": "2fd4116c5ce13e880ff16aaf895dbc5762cf8baf2c2f8ceeeed9d0b9399d6d9b",
+          "max_output_tokens": 220,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 343,
+            "completion_tokens": 73,
+            "total_tokens": 416
+          }
+        }
+      },
+      "check": {
+        "status": "PASS",
+        "errors": [],
+        "scope": "Current execution permission, download restriction and target resolution only. Output descriptions require review; no tool choice or final answer is certified."
+      }
+    }
+  ],
+  "scope": "Real first-phase probe; final execution and output descriptions were not certified by the 4/7 check."
+}
