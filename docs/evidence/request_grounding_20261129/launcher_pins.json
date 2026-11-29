@@ -1,0 +1,22 @@
+{
+  "scope": "Static compilation and SHA256 validation of all three immutable Git source pins; not model inference.",
+  "launcher_sha256": "e60b7f67b4c141e003089b4f1fc9a9ed4203f202d7dbfa0898d1174adb464531",
+  "pins": [
+    {
+      "revision": "ab8aa2ac7ec3cb1672aebcaa6d10ab79d3b9ac07",
+      "path": "request_planner.py",
+      "sha256": "5bdf89be422db98c5a79890e09c154956999bb806cf45afa2d02306ca036582f"
+    },
+    {
+      "revision": "0d448329105f9dc181ae5b845bf8349304fd6baa",
+      "path": "request_planner.py",
+      "sha256": "9a28a188de8ae5981ef149eb30be79128ed1bcdb0ffcb99649ce8c7ceff9a51d"
+    },
+    {
+      "revision": "0d448329105f9dc181ae5b845bf8349304fd6baa",
+      "path": "tools/probe_request_grounding.py",
+      "sha256": "23f67fd5db9e03bfde27799f8d9e3d903d8fe20f2fa5b316412693772804ac0e"
+    }
+  ],
+  "status": "PASS"
+}
