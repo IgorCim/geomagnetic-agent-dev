@@ -56,7 +56,7 @@ def assess(case, intent_check, operations, selector):
     snapshot = operations.get('intent', {})
     for name in ('download', 'explanation', 'previous_inputs'):
         if snapshot.get(name) != case[name]:
-            errors.append('first-phase boundary changed: ' + name)
+            errors.append('request constraint not respected: ' + name)
     if snapshot.get('request_text') != case['prompt']:
         errors.append('original request changed')
     for name in ('stations', 'dates'):

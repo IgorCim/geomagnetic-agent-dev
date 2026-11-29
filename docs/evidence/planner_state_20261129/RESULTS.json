@@ -1,0 +1,39 @@
+{
+  "scope": "Engineering checks of a diagnostic measurement. No real-model planner repair or acceptance.",
+  "pytest": {
+    "passed": 1555,
+    "skipped": 0,
+    "deselected": 24,
+    "exit_code": 0,
+    "targeted_tests": 64
+  },
+  "actual_planner_result": {
+    "first_phase_passed": 6,
+    "both_phases_passed": 2,
+    "total": 7,
+    "status": "FAIL",
+    "not_relabelled": true
+  },
+  "real_state_measurement": "NOT_RUN",
+  "runtime_planner_changes": false,
+  "prompt_changes": false,
+  "catalogue_changes": false,
+  "acceptance_criteria_changes": false,
+  "diagnostic_message_change": "Renamed one attribution label; all predicates and prior verdicts remain identical.",
+  "protected_original": {
+    "files_checked": 216,
+    "changed": []
+  },
+  "unchanged_modules": [
+    "agent_core.py",
+    "request_scope.py",
+    "request_operations.py",
+    "request_planner.py",
+    "chat_session.py",
+    "gradio_app.py",
+    "physics_engine.py",
+    "geomag_math.py"
+  ],
+  "fixture_scope": "Eight repeated recorded failures remain failures, never acceptance; cache policy restoration and interrupted-run evidence tested.",
+  "next": "Measure identical call arguments with warm vs reset prefix on the real existing brain; do not infer a root cause from the single previous discrepancy."
+}

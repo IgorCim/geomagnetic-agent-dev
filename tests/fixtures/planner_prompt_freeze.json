@@ -1,0 +1,16 @@
+{
+  "base_revision": "7655ef46c432f8f6c903692b17e9cdf58282cacf",
+  "source_git_sha256": {
+    "agent_core.py": "91d8e6b0d2cfce2962225a10efe027b2c47009091bb9d6db9def8e3aa163f1d2",
+    "request_scope.py": "a45f9a3232d2bdd1f075c627be4b3fae1c1af9f249eec435d8acdd6d7fdd8416",
+    "request_operations.py": "6781a0565c78804b31325851ad9ce4eb1e00cacbdaf3aa65aecbf39a593ed968",
+    "request_planner.py": "9a28a188de8ae5981ef149eb30be79128ed1bcdb0ffcb99649ce8c7ceff9a51d"
+  },
+  "prompt_sha256": {
+    "main": "579a3f739c089ea89ed7259a796ee568e11a35a0d5ed700a103662c28b73d3a3",
+    "scope": "a5e2bad6d28417d9657444ef3ab98ba4028cc8d8b722a98951aacda20e09db54",
+    "operations": "ef7f08570b01795adc8081c7633b874208e2ebaef35dca6471aaf5e12edc7b20"
+  },
+  "catalogue_sha256": "02a6309949fd8336a5fd1a146b30d1ed7abc6bbb78e1fcdcad1eb90f62cb8e15",
+  "policy": "No prompt, catalogue meaning, test prompt, acceptance criterion, model parameter, weight or runtime planner edit in this diagnostic step."
+}
