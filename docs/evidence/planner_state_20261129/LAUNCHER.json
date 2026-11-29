@@ -1,0 +1,62 @@
+{
+  "source_pins": [
+    {
+      "symbol": "scope_component",
+      "revision": "a9848449fb74de5f7c76c26e39b49f8fd81423fe",
+      "path": "request_scope.py",
+      "sha256": "a45f9a3232d2bdd1f075c627be4b3fae1c1af9f249eec435d8acdd6d7fdd8416"
+    },
+    {
+      "symbol": "operation_component",
+      "revision": "a9848449fb74de5f7c76c26e39b49f8fd81423fe",
+      "path": "request_operations.py",
+      "sha256": "6781a0565c78804b31325851ad9ce4eb1e00cacbdaf3aa65aecbf39a593ed968"
+    },
+    {
+      "symbol": "scope_probe",
+      "revision": "a9848449fb74de5f7c76c26e39b49f8fd81423fe",
+      "path": "tools/probe_request_scope.py",
+      "sha256": "69e9fa01e33a666e3bf5d22635350b8a0011e1d3b2c8943411735b0e1059eec4"
+    },
+    {
+      "symbol": "flow_probe",
+      "revision": "a9848449fb74de5f7c76c26e39b49f8fd81423fe",
+      "path": "tools/probe_request_flow.py",
+      "sha256": "22b6ffdc048cde8528d10fbb8bf6b02c69641cac2a872690469da76a5b2c9954"
+    },
+    {
+      "symbol": "state_probe",
+      "revision": "a9848449fb74de5f7c76c26e39b49f8fd81423fe",
+      "path": "tools/probe_planner_state.py",
+      "sha256": "35069c076416aed5a50c590f482b26d8626dbec9621cffe6cc36cbcffc8adc9a"
+    },
+    {
+      "revision": "a9848449fb74de5f7c76c26e39b49f8fd81423fe",
+      "path": "docs/evidence/request_flow_failure_20261129/live_probe.json",
+      "sha256": "a92045b2dd6d97f380daf837df746179d7021365483d9b647ad4c1a8f9c35898"
+    }
+  ],
+  "launcher_sha256": "409109958a278145a6db3fe652a264f1f06e8232ade03615a5acf26c767a9977",
+  "fixture_smoke": "Engineering checks passed: six pinned files and eight recorded failing replies; no inference success or acceptance claimed.",
+  "native_grammar": [
+    {
+      "llama_cpp_python": "0.3.35",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "scope": "Native grammar initialization and free only; no model loading or sampling.",
+      "accepted": true,
+      "grammar_bytes": 1455,
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "llama_cpp_python": "0.3.35",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "scope": "Native grammar initialization and free only; no model loading or sampling.",
+      "accepted": true,
+      "grammar_bytes": 1338,
+      "returncode": 0,
+      "stderr": ""
+    }
+  ],
+  "frozen_prompts_verified": true
+}
