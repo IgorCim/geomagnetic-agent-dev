@@ -1,4 +1,4 @@
-# Isolated intent-only probe on the existing brain; do not rerun setup.
+# Isolated requested-work probe on the existing brain; do not rerun setup.
 import hashlib
 from types import SimpleNamespace
 from urllib.request import urlopen
@@ -18,8 +18,8 @@ def _scope_load(revision, filename, expected):
     return SimpleNamespace(**namespace)
 
 
-scope_component = _scope_load('14db63faa5e86edc261a8119da71ec5a4ae3bfb4', 'request_scope.py', '3d3ea92f53902af7fc9162a6a5ffc8954b5938f35aa91d8d0edb5041fa954a6c')
-scope_probe = _scope_load('14db63faa5e86edc261a8119da71ec5a4ae3bfb4', 'tools/probe_request_scope.py', 'e01703801e92d120e687ed56635da66a9f5ae17906a751f29af3b7543ada44fb')
+scope_component = _scope_load('ade151654e0da9b7f4f0ded6d2d70037dbbad7d9', 'request_scope.py', '091da18166bb90461a6d1d8b72af80b3c64a20f9db9bf3a5749c6958d4821d32')
+scope_probe = _scope_load('ade151654e0da9b7f4f0ded6d2d70037dbbad7d9', 'tools/probe_request_scope.py', 'e01703801e92d120e687ed56635da66a9f5ae17906a751f29af3b7543ada44fb')
 
 for scope_ui_name in ('demo', 'qa_download'):
     scope_ui = globals().get(scope_ui_name)

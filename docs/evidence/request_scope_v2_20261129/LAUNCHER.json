@@ -1,0 +1,25 @@
+{
+  "source_pins": [
+    {
+      "revision": "ade151654e0da9b7f4f0ded6d2d70037dbbad7d9",
+      "path": "request_scope.py",
+      "sha256": "091da18166bb90461a6d1d8b72af80b3c64a20f9db9bf3a5749c6958d4821d32"
+    },
+    {
+      "revision": "ade151654e0da9b7f4f0ded6d2d70037dbbad7d9",
+      "path": "tools/probe_request_scope.py",
+      "sha256": "e01703801e92d120e687ed56635da66a9f5ae17906a751f29af3b7543ada44fb"
+    }
+  ],
+  "launcher_sha256": "07d0cc9dc843413a8a798fc0a94756b1c3d12c6e75116b2d0edcf6fe05d59b91",
+  "launcher_fixture_smoke": "PASS: two pinned Git blobs and nine controlled replies; NOT real Qwen understanding.",
+  "native_grammar": {
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 1898,
+    "returncode": 0,
+    "stderr": ""
+  }
+}
