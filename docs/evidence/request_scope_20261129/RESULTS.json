@@ -1,0 +1,35 @@
+{
+  "scope": "Engineering tests of an isolated first phase; no live Qwen acceptance.",
+  "pytest": {
+    "passed": 1515,
+    "skipped": 0,
+    "deselected": 24,
+    "exit_code": 0
+  },
+  "previous_real_model_probe": {
+    "candidate_passed": 2,
+    "candidate_total": 7,
+    "status": "FAIL",
+    "not_relabelled": true
+  },
+  "production_integration": false,
+  "new_scope_real_model": "NOT_RUN",
+  "unchanged_production_modules": {
+    "agent_core.py": true,
+    "request_planner.py": true,
+    "chat_session.py": true,
+    "physics_engine.py": true,
+    "geomag_math.py": true
+  },
+  "protected_original": {
+    "files_checked": 216,
+    "changed": []
+  },
+  "model_scope_limits": {
+    "system_chars": 1083,
+    "input_chars_with_schema": 6000,
+    "output_tokens": 220
+  },
+  "fixture_probe": "9 fixture calls and interrupted-run persistence tested; these are not live inference results.",
+  "prior_transcript_sha256": "c02a14c6b476873ab1d2d334fe9c602a9bb99217968ad94abcbaf15426c82caf"
+}

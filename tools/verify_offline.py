@@ -30,9 +30,9 @@ def main() -> int:
     files += [root / name for name in [
         'tools/run_chat_acceptance.py', 'tools/kaggle_chat_acceptance.py', 'docs/LONG_CHAT.md',
         'tools/run_full_evidence.py', 'tools/run_request_planner_review.py', 'tools/probe_request_planner.py',
-        'tools/run_dual_stage_review.py', 'tools/run_language_acceptance.py', 'tools/probe_request_grounding.py',
+        'tools/run_dual_stage_review.py', 'tools/run_language_acceptance.py', 'tools/probe_request_grounding.py', 'tools/probe_request_scope.py',
         'tests/fixtures/request_planner_v1_replies.json', 'tests/fixtures/request_planner_v2_replies.json',
-        'tests/fixtures/planner_grounding_ab8aa2a.json', 'tests/fixtures/planner_required_failure_1e716a1.json', 'tests/fixtures/dual_stage_5e46603.json',
+        'tests/fixtures/planner_grounding_ab8aa2a.json', 'tests/fixtures/request_scope_previous_probe.json', 'tests/fixtures/planner_required_failure_1e716a1.json', 'tests/fixtures/dual_stage_5e46603.json',
         'tools/check_review_grammar.py', 'tests/fixtures/review_schema_3168e77.json',
         'tests/fixtures/station_registry_snapshot.json',
         'docs/qa/SCIENTIFIC_ADVISOR_CASES.json', 'docs/evidence/scientific_advisor_before.txt',
