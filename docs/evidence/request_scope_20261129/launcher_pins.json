@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "scope": "Static compilation and immutable Git source SHA256 checks; no real model inference.",
+  "launcher_sha256": "f02492bd2a7ee433bbea4505d6364ed342ddbdb2baa566ece228ff9a22f9d0ea",
+  "pins": [
+    {
+      "revision": "14db63faa5e86edc261a8119da71ec5a4ae3bfb4",
+      "path": "request_scope.py",
+      "sha256": "3d3ea92f53902af7fc9162a6a5ffc8954b5938f35aa91d8d0edb5041fa954a6c"
+    },
+    {
+      "revision": "14db63faa5e86edc261a8119da71ec5a4ae3bfb4",
+      "path": "tools/probe_request_scope.py",
+      "sha256": "e01703801e92d120e687ed56635da66a9f5ae17906a751f29af3b7543ada44fb"
+    }
+  ]
+}
