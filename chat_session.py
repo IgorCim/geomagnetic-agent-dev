@@ -124,6 +124,7 @@ class Request:
     def apply_intent(self, intent: dict) -> None:
         """Apply a validated semantic decision; keep explicit prohibitions/handles."""
         self.intent = intent
+        self.no_fetch = self.no_fetch or intent.get('reuse_only', False)
         self.station = intent['stations'][0] if len(intent['stations']) == 1 else None
         self.date = self.fetch_date = intent['dates'][0] if len(intent['dates']) == 1 else None
         if intent['mode'] in ('explain', 'plan', 'clarify'):
@@ -146,10 +147,11 @@ class Request:
 
     def should_use_facts(self, log: list[dict]) -> bool:
         if self.intent and self.intent['mode'] in ('analyze','explain','plan'):return False
+        interpretation = re.search(r"проанализ|объясн|интерпрет|почему|\b(?:interpret|explain|analy[sz])", self.query, re.I)
+        if interpretation:return False
         if self.routine or self.calculation_tools or self.required_operations:
             return True
-        interpretation = re.search(r"проанализ|объясн|интерпрет|почему|\b(?:interpret|explain|analy[sz])", self.query, re.I)
-        return not interpretation and any(
+        return any(
             e.get("tool") in CALCULATION_TOOLS or e.get("tool") == "get_statistics" for e in log)
 
     def observe_result(self, name: str, args: dict, payload: Any, store: Any = None) -> None:
@@ -396,6 +398,23 @@ class Request:
             if not stats or (self.components and not set(c.casefold() for c in self.components) <= done):
                 missing.append("получить статистику через get_statistics, components="
                                + (repr(list(self.components)) if self.components else "запрошенные компоненты"))
+        # One station's successful statistics cannot fulfill a request for
+        # several stations/days. Count the actual bound input, never model prose.
+        if self.wants_stats and self.intent and self.intent.get('date_scope') == 'days':
+            stations, days = self.intent.get('stations', []), self.intent.get('dates', [])
+            # Independent lists do not establish a Cartesian product. In a
+            # request "IRT on day A, BOU on day B", never invent two more pairs.
+            targets = ([(s, d) for s in stations for d in days] if len(stations) == 1 or len(days) == 1 else
+                       [(s, None) for s in stations] + [(None, d) for d in days])
+            for station, day in targets:
+                bound = [e for e in stats if any(
+                    len(parts := source.get('handle', '').split(':')) == 3
+                    and (station is None or parts[1] == station) and (day is None or parts[2] == day)
+                    for source in e.get('input_provenance', []))]
+                done = {c.casefold() for e in bound for c in e['statistics']}
+                if not bound or (self.components and not set(c.casefold() for c in self.components) <= done):
+                    target = (station.upper() if station else 'запрошенных станций') + (' за ' + day if day else ' за запрошенные даты')
+                    missing.append(f'получить статистику {target} для запрошенных компонент')
         if self.wants_plot and not any(e.get("ok") and e.get("plot") and Path(e["plot"]).is_file() for e in log):
             missing.append("построить запрошенный график")
         return missing
@@ -456,7 +475,9 @@ class Request:
                     ("min", "минимум"), ("max", "максимум"), ("mean", "среднее"),
                     ("median", "медиана"), ("std", "стандартное отклонение"),
                     ("count", "число значений"), ("missing", "пропуски")) if k in values)
-                lines.append(f"- {component}: {facts}; единицы: {values.get('unit') or 'не указаны'}.")
+                sources = ', '.join(source.get('handle', '') for source in entry.get('input_provenance', []) if source.get('handle'))
+                identity = f'; таблица: {sources}' if sources else ''
+                lines.append(f"- {component}: {facts}; единицы: {values.get('unit') or 'не указаны'}{identity}.")
             if entry.get("plot") and Path(entry["plot"]).is_file():
                 lines.append(f"- График: `{Path(entry['plot']).name}`.")
         return "\n".join(lines) if len(lines) > 1 else "Подтверждённых результатов для этого запроса нет."
@@ -574,19 +595,19 @@ class SessionMemory:
             request.query += f"\nПодтверждённая дата первого дня: {days[0]}; исходная таблица {anchor}."
         elif same and not days and self.last_good:
             if len(self.last_inputs) > 1 and not explicit:
-                request.clarification = "Предыдущая операция использовала несколько таблиц. Укажите точный handle для продолжения."
+                request.clarification = "Предыдущая операция использовала несколько таблиц. Уточните станцию и дату для продолжения."
                 return request
             explicit = explicit or [self.last_good]
             request.query += f"\nПодтверждённая таблица предыдущей успешной операции: {self.last_good}."
         elif correct and not explicit:
             if len(self.last_inputs) > 1:
-                request.clarification = "Есть несколько таблиц предыдущей успешной операции. Укажите точный корректный handle."
+                request.clarification = "Есть несколько таблиц предыдущей успешной операции. Уточните нужную станцию и дату."
                 return request
             if self.last_good and store.get(self.last_good) is not None:
                 explicit = [self.last_good]
                 request.query += f"\nПоследний подтверждённый handle: {self.last_good}."
             else:
-                request.clarification = "Укажите точный корректный handle: успешной таблицы в этой сессии нет."
+                request.clarification = "Успешной таблицы в этой сессии нет. Укажите станцию и дату нужных измерений."
                 return request
         # A single explicit table is a binding reference, not a hint to guess a sibling.
         if len(explicit) == 1:

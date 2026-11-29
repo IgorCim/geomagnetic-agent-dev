@@ -163,7 +163,7 @@ def test_required_physical_result_cannot_be_waived_as_an_optional_method():
 def test_invalid_review_cannot_become_a_successful_final_answer(tmp_path,bad):
     store=context(tmp_path);h=seed(store)
     value=reviewed();value.update(bad)
-    plan=wire('compute','facts',['get_statistics'],stations=['IRT'],dates=['2024-09-10'])
+    plan=wire('compute','interpretation',['get_statistics'],stations=['IRT'],dates=['2024-09-10'])
     backend=ReviewedBackend(plan,call('get_statistics',dict(df_descriptor=h,components=['H'])),review=value)
     result=ac.run_agent('Получить статистику H IRT 2024-09-10.',brain=ac.LlamaBrain(backend),store=store,verbose=False)
     assert not result['ok'] and result['error']=='response_review_failed'
@@ -347,7 +347,7 @@ def test_malformed_or_truncated_review_preserves_results_without_false_success(t
                 return {'choices':[{'message':{'content':raw},'finish_reason':finish}]}
             return super().create_chat_completion(**kwargs)
     store=context(tmp_path);h=seed(store)
-    backend=BrokenReview(wire('compute','facts',['get_statistics'],stations=['IRT'],dates=['2024-09-10']),
+    backend=BrokenReview(wire('compute','interpretation',['get_statistics'],stations=['IRT'],dates=['2024-09-10']),
                         call('get_statistics',dict(df_descriptor=h,components=['H'])))
     result=ac.run_agent('Получи статистику H IRT 2024-09-10.',brain=ac.LlamaBrain(backend),store=store,verbose=False)
     assert not result['ok'] and result['error']=='response_review_failed'

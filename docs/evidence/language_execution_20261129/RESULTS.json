@@ -1,0 +1,39 @@
+{
+  "scope": "Engineering regression for language-first execution; not a live Qwen acceptance.",
+  "pytest": {
+    "passed": 1460,
+    "skipped": 0,
+    "deselected": 24,
+    "exit_code": 0,
+    "source": "pytest.xml"
+  },
+  "gradio_http": {
+    "checks": 9,
+    "status": "PASS",
+    "scope": "Deterministic brain/loader; real HTTP queue and downloads."
+  },
+  "protected_original": {
+    "tracked_files_checked": 216,
+    "changed": []
+  },
+  "unchanged_code_invariants": {
+    "SYSTEM_PROMPT": true,
+    "MODEL_REPO": true,
+    "MODEL_STEM": true,
+    "MAX_TOKENS": true,
+    "N_CTX": true,
+    "LlamaBrain": true,
+    "select_tools_for_query": true,
+    "load_brain": true
+  },
+  "prior_real_qwen": {
+    "revision": "e9d2252",
+    "operator_controls_passed": 2,
+    "operator_controls_total": 4,
+    "accepted_review_contracts": 6,
+    "review_contracts_total": 16,
+    "transcript_sha256": "c4b1daa7de2ab3cfabfdfdb87bb94aa7e4d8beaa6c7bf3eb26ef6eba8d05e636"
+  },
+  "new_real_qwen_language_acceptance": "NOT_RUN: requires loaded Qwen in a fresh Kaggle/Colab session.",
+  "scientific_advisor": "DEFERRED: only evaluate after language acceptance; known interpretation-review failures are not claimed fixed."
+}

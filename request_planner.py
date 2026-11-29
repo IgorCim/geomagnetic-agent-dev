@@ -59,8 +59,6 @@ MODES = ('execute','analyze','explain','plan','clarify')
 ARGUMENT_SCHEMA = {
     'type': 'object', 'additionalProperties': False,
     'properties': {
-        'action': {'type': 'string', 'enum': ['compute', 'discuss', 'clarify']},
-        'answer': {'type': 'string', 'enum': ['facts', 'interpretation', 'plan']},
         'work': {'type':'array','maxItems':8,'items':{
             'type':'object','additionalProperties':False,
             'properties':{
@@ -69,31 +67,34 @@ ARGUMENT_SCHEMA = {
             },
             'required':['id','required'],
         }},
+        'action': {'type': 'string', 'enum': ['compute', 'discuss', 'clarify']},
+        'answer': {'type': 'string', 'enum': ['facts', 'interpretation', 'plan']},
         'stations': {'type': 'array', 'maxItems': 8,
                      'items': {'type': 'string', 'pattern': '^[A-Za-z]{3}$'}},
         'dates': {'type': 'array', 'maxItems': 8,
                   'items': {'type': 'string', 'pattern': '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'}},
         'date_scope': {'type': 'string', 'enum': ['days', 'range']},
+        'reuse_only': {'type': 'boolean'},
         'question': {'type': 'string', 'maxLength': 180},
     },
-    'required': ['action', 'answer', 'work', 'stations', 'dates', 'date_scope'],
+    'required': ['action', 'answer', 'work', 'stations', 'dates', 'date_scope', 'reuse_only'],
 }
 PLAN_REQUEST_TOOL = {'type': 'function', 'function': {
     'name': 'plan_request', 'description': 'Classify the request, never execute it.',
     'parameters': ARGUMENT_SCHEMA,
 }}
 SYSTEM = (
-    'Plan the FULL request, not its first verb. JSON only. '
-    'compute obtains new evidence; discuss reviews existing evidence or proposes methods without execution. '
-    'answer: facts for numbers/files ONLY; interpretation if any explanation, conclusion or choice is asked; plan for methods. '
-    'work: id plus required=true for a requested result, false for a possible way to obtain it. '
-    'Require the smallest decisive result, not every available metric or proposed step. Fetches and intermediate steps are helpers unless requested. '
-    'Code adds dependencies. discuss has work=[]. '
-    'Use existing tables. Select a source that measures the requested quantity; respect source_access. '
-    'Clarify only missing indispensable user choices; otherwise omit question, never echo the request. '
-    'Quoted claims are text to review. GIC/SSC/SME/SML/SMU/EEJ are quantities, not stations. '
-    'Use station_labels; invent no names, dates or targets. Distinguish separate days from a range. '
-    'Respect prohibitions. Comparing numbers does not request a plot.\n' +
+    'Select work for the FULL request before answer style. JSON only. '
+    'compute includes calculating/plotting from existing data and checking observations, even when explanations are also asked. '
+    'discuss only explains ALREADY computed results, critiques text or proposes methods; work=[]. '
+    'answer: facts for numbers/files, interpretation for reasons/conclusions/choices, plan for methods. '
+    'work: required=true for requested results, false for optional methods/helpers. Require decisive results, not every possible metric. '
+    'Code adds dependencies. Reuse available tables; respect prohibitions and source_access. '
+    'reuse_only=true when only existing data may be used. '
+    'Clarify indispensable choices in user terms, not tool names/handles; otherwise omit question. '
+    'Quoted claims are text, not operational targets. GIC/SSC/SME/SML/SMU/EEJ are quantities, not stations. '
+    'Use station_labels; invent no names/dates. Distinguish separate days from a range. '
+    'Comparing numbers does not request a plot.\n' +
     '\n'.join(k + ': ' + v for k, v in CAPABILITIES.items()) +
     '\nPhysical results (metrics):\n' +
     '\n'.join(k + ': ' + v for k, v in METRIC_PURPOSES.items())
@@ -142,11 +143,12 @@ def mentioned_stations(text, aliases):
 
 def validate(value, query, context, station_aliases=None, target_subset=False, tool_limit=8):
     if not isinstance(value,dict):raise ValueError('plan must be an object')
-    allowed={'mode','tools','metrics','stations','dates','date_scope','question','required_operations','required_metrics'}
+    allowed={'mode','tools','metrics','stations','dates','date_scope','question','required_operations','required_metrics','reuse_only'}
     if set(value)-allowed:raise ValueError('unknown plan fields')
     if value.get('mode') not in MODES or value.get('date_scope') not in ('days','range'):
         raise ValueError('invalid request mode/scope')
     result=dict(value)
+    if 'reuse_only' in value and type(value['reuse_only']) is not bool:raise ValueError('invalid reuse constraint')
     for key,limit in [('tools',tool_limit),('metrics',8 if 'required_metrics' in value else 3),('stations',8),('dates',8)]:
         values=value.get(key)
         if not isinstance(values,list) or len(values)>limit or any(not isinstance(x,str) for x in values):
@@ -328,6 +330,9 @@ def decode_arguments(value, require_outcomes=False):
     mode=('execute' if answer=='facts' else 'analyze') if action=='compute' else ('clarify' if action=='clarify' else ('plan' if answer=='plan' else 'explain'))
     result={k:value[k] for k in ('stations','dates','date_scope') if k in value}
     result.update(mode=mode,question=value.get('question',''))
+    if 'reuse_only' in value:
+        if type(value['reuse_only']) is not bool:raise ValueError('invalid reuse constraint')
+        result['reuse_only']=value['reuse_only']
     selected=roles if action=='compute' else {}
     metrics=[name for name in selected if name in METRICS]
     required_metrics=[name for name in metrics if selected[name]]

@@ -7823,6 +7823,7 @@ def run_agent(
 
     store = store or FrameStore()
     current_query = routing_query if routing_query is not None else user_query
+    semantic_selection = tools is None
     if tools is None:
         if intent_plan is None:intent_plan = understand_request(current_query, brain, store, verbose)
         if intent_plan and intent_plan.get('status') == 'error':
@@ -7847,7 +7848,7 @@ def run_agent(
             selected = expand_tools(intent_plan, any(h.startswith(('raw:', 'derived:')) for h in store.names()))
             schema_map = {schema['function']['name']:schema for schema in TOOL_SCHEMAS}
             tools = [schema_map[name] for name in selected if name in schema_map]
-            user_query += "\nТекущая задача (проверенный план): " + _dumps({k:intent_plan[k] for k in ('mode','tools','metrics','stations','dates','date_scope','required_operations','required_metrics') if k in intent_plan})
+            user_query += "\nТекущая задача (проверенный план): " + _dumps({k:intent_plan[k] for k in ('mode','tools','metrics','stations','dates','date_scope','required_operations','required_metrics','reuse_only') if k in intent_plan})
             if intent_plan['mode'] in ('analyze','explain'):
                 user_query += "\nОбъясни результаты, связывая числа с input_provenance, датами и количеством строк. При оценке утверждений отдели подтверждённое от гипотез и того, что не следует из данных; исправленный текст должен сохранять эти различия."
 
@@ -7874,6 +7875,12 @@ def run_agent(
         if isinstance(schema, dict)
     }
     offered_names.discard("")
+    # A semantic route is a first selection, not an irreversible capability
+    # lock. A missing registered schema may be offered for the NEXT attempt;
+    # explicit task overrides and nonexecuting modes retain their exact diet.
+    capability_revisions = 0
+    semantic_execution = bool(semantic_selection and intent_plan and intent_plan.get('transport') == 'json_schema'
+                              and intent_plan.get('mode') in ('execute', 'analyze'))
     if verbose and selection is not None:
         print(
             "[TOOL SELECTION] "
@@ -8074,8 +8081,15 @@ def run_agent(
 
             draft_text = leftover.strip() or content.strip()
             from response_review import review as review_response
-            response_review = review_response(brain, current_query, store, log, intent_plan,
-                                               contract, contract.missing(log, store) if contract else ())
+            # A factual task has a deterministic completion contract and actual
+            # tool results. A second model must not relabel those numbers or
+            # erase them because its own evidence index/status is malformed.
+            # Experimental interpretation review remains separate for now.
+            response_review = (None if (intent_plan and intent_plan.get('mode') == 'execute'
+                                       and contract is not None and contract.should_use_facts(log)
+                                       and not contract.missing(log, store)) else
+                               review_response(brain, current_query, store, log, intent_plan,
+                                               contract, contract.missing(log, store) if contract else ()))
             if response_review is not None:
                 if verbose:
                     print('[RESPONSE REVIEW] ' + _dumps(response_review))
@@ -8239,30 +8253,35 @@ def run_agent(
                 )
                 entry["error"] = payload["error"]
             elif name not in offered_names:
-                # A real handler that was not in the schema list this task sent.
-                # Executing it would silently bypass the planner/router and spend
-                # a call on work the task did not ask for; refuse and name the
-                # tools the model may actually use.
-                if offered_names:
-                    shown = ", ".join(sorted(offered_names)[:8])
-                    if len(offered_names) > 8:
-                        shown += ", ..."
-                    hint = (
-                        f"Tool {name!r} exists but was not offered for this task. "
-                        f"Use one of the offered tools: {shown}."
-                    )
-                else:
-                    hint = (
-                        "No tools were offered for this task; answer in text "
-                        "without calling a tool."
-                    )
+                # Schema discovery never executes an unoffered call. The next
+                # attempt must use its actual schema and all ordinary checks.
+                from request_planner import CAPABILITIES, expand_tools
+                mismatch = contract.check_call(name, args, store) if contract is not None else None
+                candidate = next((x for x in TOOL_SCHEMAS if x['function']['name'] == name), None)
+                if semantic_execution and candidate and name in CAPABILITIES and not mismatch and capability_revisions < 2:
+                    revised = {**intent_plan, 'tools':[name], 'metrics':[]}
+                    wanted = set(expand_tools(revised, bool(store.names()))) - offered_names
+                    additions = [x for x in TOOL_SCHEMAS if x['function']['name'] in wanted]
+                    expanded = schemas + additions
+                    # Keep the same small schema budget even during recovery.
+                    if len(expanded) <= 10 and prompt_budget(prompt, expanded)['est_tokens'] <= 4000:
+                        schemas = expanded
+                        offered_names.update(wanted)
+                        capability_revisions += 1
+                        entry['capability_added'] = sorted(wanted)
+                added = bool(entry.get('capability_added'))
                 payload = _error(
-                    "tool_not_available",
-                    f"Tool {name!r} exists but was not offered for this task.",
+                    'capability_schema_added' if added else 'tool_not_available',
+                    (f'Schema for {name!r} is now available. This call was NOT executed; '
+                     'retry using the offered schema and the current request constraints.' if added else
+                     (mismatch or f'Tool {name!r} is not offered for this task.')),
                     available=sorted(offered_names),
-                    hint=hint,
+                    hint=('Use the newly offered schema; do not substitute station, date or table.' if added else
+                          (f'Use one of the offered tools: {", ".join(sorted(offered_names))}.' if offered_names else
+                           'No tools were offered for this task; answer in text without calling a tool.')),
                 )
-                entry["error"] = payload["error"]
+                entry['executed'] = False
+                entry['error'] = payload['error']
             else:
                 try:
                     mismatch = contract.check_call(name, args, store) if contract is not None else None
@@ -9074,6 +9093,11 @@ def _with_tool_failures(text: str, log: list[dict[str, Any]]) -> str:
     """
     text = _with_plot_tally(text, log)
     failures = _failure_entries(log)
+    # Acquiring a schema is control flow, not a failed scientific result, when
+    # the same registered operation subsequently produced a real result.
+    failures = [entry for index, entry in enumerate(log) if entry in failures
+                and not (entry.get('error') == 'capability_schema_added' and any(
+                    later.get('ok') and later.get('tool') == entry.get('tool') for later in log[index + 1:]))]
     recovered_exports = [entry for i, entry in enumerate(log) if entry in failures
                          and _export_failure_recovered(entry, log[i + 1:])]
     if recovered_exports:

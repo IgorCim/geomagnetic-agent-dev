@@ -30,7 +30,7 @@ def main() -> int:
     files += [root / name for name in [
         'tools/run_chat_acceptance.py', 'tools/kaggle_chat_acceptance.py', 'docs/LONG_CHAT.md',
         'tools/run_full_evidence.py', 'tools/run_request_planner_review.py', 'tools/probe_request_planner.py',
-        'tools/run_dual_stage_review.py',
+        'tools/run_dual_stage_review.py', 'tools/run_language_acceptance.py',
         'tests/fixtures/request_planner_v1_replies.json', 'tests/fixtures/request_planner_v2_replies.json',
         'tests/fixtures/planner_required_failure_1e716a1.json', 'tests/fixtures/dual_stage_5e46603.json',
         'tools/check_review_grammar.py', 'tests/fixtures/review_schema_3168e77.json',
