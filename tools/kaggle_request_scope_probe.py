@@ -18,8 +18,10 @@ def _scope_load(revision, filename, expected):
     return SimpleNamespace(**namespace)
 
 
-scope_component = _scope_load('ade151654e0da9b7f4f0ded6d2d70037dbbad7d9', 'request_scope.py', '091da18166bb90461a6d1d8b72af80b3c64a20f9db9bf3a5749c6958d4821d32')
-scope_probe = _scope_load('ade151654e0da9b7f4f0ded6d2d70037dbbad7d9', 'tools/probe_request_scope.py', 'e01703801e92d120e687ed56635da66a9f5ae17906a751f29af3b7543ada44fb')
+scope_component = _scope_load('86d2ed813330c2e866403765e4252fdd9447f63b', 'request_scope.py', 'a45f9a3232d2bdd1f075c627be4b3fae1c1af9f249eec435d8acdd6d7fdd8416')
+scope_probe = _scope_load('86d2ed813330c2e866403765e4252fdd9447f63b', 'tools/probe_request_scope.py', '69e9fa01e33a666e3bf5d22635350b8a0011e1d3b2c8943411735b0e1059eec4')
+
+print('Диагностика:', scope_component.PROTOCOL, flush=True)
 
 for scope_ui_name in ('demo', 'qa_download'):
     scope_ui = globals().get(scope_ui_name)

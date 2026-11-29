@@ -1,0 +1,25 @@
+{
+  "source_pins": [
+    {
+      "revision": "86d2ed813330c2e866403765e4252fdd9447f63b",
+      "path": "request_scope.py",
+      "sha256": "a45f9a3232d2bdd1f075c627be4b3fae1c1af9f249eec435d8acdd6d7fdd8416"
+    },
+    {
+      "revision": "86d2ed813330c2e866403765e4252fdd9447f63b",
+      "path": "tools/probe_request_scope.py",
+      "sha256": "69e9fa01e33a666e3bf5d22635350b8a0011e1d3b2c8943411735b0e1059eec4"
+    }
+  ],
+  "launcher_sha256": "99162b8787053bcbd2f8738d97c912cbc973e16c8c6fb10bfa5850951c6584ee",
+  "launcher_fixture_smoke": "PASS: pinned source retrieval, native grammar, nine controlled replies; NOT real Qwen understanding.",
+  "native_grammar": {
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 1455,
+    "returncode": 0,
+    "stderr": ""
+  }
+}
