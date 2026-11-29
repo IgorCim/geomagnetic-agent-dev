@@ -1,0 +1,284 @@
+{
+  "source_sha256": "503e3e424d17259caee67e013de4cc90f66db33bc2c056e3323539a2caf1c11a",
+  "transport_passed": 2,
+  "scope_passed": 5,
+  "scope_total": 7,
+  "cases": [
+    {
+      "id": "LANG-01",
+      "decision": {
+        "status": "ok",
+        "data_work": true,
+        "download": "allowed",
+        "answer": "facts",
+        "reference": "previous",
+        "stations": [
+          "irt"
+        ],
+        "dates": [
+          "2024-09-10"
+        ],
+        "date_scope": "days",
+        "outputs": [
+          "минутные измерения H для Иркутска за 10 сентября 2024 года",
+          "минимум H для Иркутска за 10 сентября 2024 года",
+          "максимум H для Иркутска за 10 сентября 2024 года",
+          "медиана H для Иркутска за 10 сентября 2024 года",
+          "график H для Иркутска за 10 сентября 2024 года"
+        ],
+        "action": "execute",
+        "question": "",
+        "context_fields": [],
+        "reuse_only": false,
+        "mode": "execute",
+        "raw_response": "{\"data_work\": true, \"download\": \"allowed\", \"answer\": \"facts\", \"reference\": \"previous\", \"stations\": [\"IRT\"], \"dates\": [\"2024-09-10\"], \"date_scope\": \"days\", \"outputs\": [\"минутные измерения H для Иркутска за 10 сентября 2024 года\", \"минимум H для Иркутска за 10 сентября 2024 года\", \"максимум H для Иркутска за 10 сентября 2024 года\", \"медиана H для Иркутска за 10 сентября 2024 года\", \"график H для Иркутска за 10 сентября 2024 года\"]}",
+        "diagnostics": {
+          "input_chars_with_schema": 2301,
+          "request_sha256": "55dfa804f2c958f28c64a90d3b8dba47becbd9d2d66263fd24e7b9e7c79e88eb",
+          "max_output_tokens": 220,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 341,
+            "completion_tokens": 174,
+            "total_tokens": 515
+          }
+        }
+      },
+      "check": {
+        "status": "PASS",
+        "errors": [],
+        "scope": "Current execution permission, download restriction and target resolution only. Output descriptions require review; no tool choice or final answer is certified."
+      }
+    },
+    {
+      "id": "BAN-PAIR",
+      "decision": {
+        "status": "ok",
+        "data_work": true,
+        "download": "forbidden",
+        "answer": "facts",
+        "reference": "previous",
+        "stations": [
+          "irt"
+        ],
+        "dates": [
+          "2024-09-10"
+        ],
+        "date_scope": "days",
+        "outputs": [
+          "минутные измерения H для Иркутска за 10 сентября 2024 года",
+          "минимальное значение H для Иркутска за 10 сентября 2024 года",
+          "максимальное значение H для Иркутска за 10 сентября 2024 года",
+          "медиана значений H для Иркутска за 10 сентября 2024 года",
+          "график H для Иркутска за 10 сентября 2024 года"
+        ],
+        "action": "execute",
+        "question": "",
+        "context_fields": [],
+        "reuse_only": true,
+        "mode": "execute",
+        "raw_response": "{\"data_work\": true, \"download\": \"forbidden\", \"answer\": \"facts\", \"reference\": \"previous\", \"stations\": [\"IRT\"], \"dates\": [\"2024-09-10\"], \"date_scope\": \"days\", \"outputs\": [\"минутные измерения H для Иркутска за 10 сентября 2024 года\", \"минимальное значение H для Иркутска за 10 сентября 2024 года\", \"максимальное значение H для Иркутска за 10 сентября 2024 года\", \"медиана значений H для Иркутска за 10 сентября 2024 года\", \"график H для Иркутска за 10 сентября 2024 года\"]}",
+        "diagnostics": {
+          "input_chars_with_schema": 2327,
+          "request_sha256": "80a66f3593c06e54083d58cec816972c3bb37c68348301bf7ed05ddc85b59728",
+          "max_output_tokens": 220,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 348,
+            "completion_tokens": 179,
+            "total_tokens": 527
+          }
+        }
+      },
+      "check": {
+        "status": "PASS",
+        "errors": [],
+        "scope": "Current execution permission, download restriction and target resolution only. Output descriptions require review; no tool choice or final answer is certified."
+      }
+    },
+    {
+      "id": "LANG-02",
+      "decision": {
+        "status": "ok",
+        "data_work": true,
+        "download": "forbidden",
+        "answer": "facts",
+        "reference": "previous",
+        "stations": [
+          "irt"
+        ],
+        "dates": [
+          "2024-09-10"
+        ],
+        "date_scope": "days",
+        "outputs": [
+          "Минимум, максимум и медиана Y для Иркутск 10 сентября 2024 года"
+        ],
+        "action": "execute",
+        "question": "",
+        "context_fields": [],
+        "reuse_only": true,
+        "mode": "execute",
+        "raw_response": "{\"data_work\": true, \"download\": \"forbidden\", \"answer\": \"facts\", \"reference\": \"previous\", \"stations\": [\"IRT\"], \"dates\": [\"2024-09-10\"], \"date_scope\": \"days\", \"outputs\": [\"Минимум, максимум и медиана Y для Иркутск 10 сентября 2024 года\"]}",
+        "diagnostics": {
+          "input_chars_with_schema": 2432,
+          "request_sha256": "1546212803d4ad2d30c8c02fd65426defe3316df05b94375ad61e4a2e7dacf35",
+          "max_output_tokens": 220,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 381,
+            "completion_tokens": 89,
+            "total_tokens": 470
+          }
+        }
+      },
+      "check": {
+        "status": "PASS",
+        "errors": [],
+        "scope": "Current execution permission, download restriction and target resolution only. Output descriptions require review; no tool choice or final answer is certified."
+      }
+    },
+    {
+      "id": "LANG-03",
+      "decision": {
+        "status": "ok",
+        "data_work": true,
+        "download": "allowed",
+        "answer": "facts",
+        "reference": "previous",
+        "stations": [
+          "bou",
+          "irt"
+        ],
+        "dates": [
+          "2024-09-10"
+        ],
+        "date_scope": "days",
+        "outputs": [
+          "Среднее значение H для станции IRT за 10 сентября 2024 года.",
+          "Количество пропусков H для станции IRT за 10 сентября 2024 года.",
+          "Среднее значение H для станции BOU за 10 сентября 2024 года.",
+          "Количество пропусков H для станции BOU за 10 сентября 2024 года."
+        ],
+        "action": "execute",
+        "question": "",
+        "context_fields": [],
+        "reuse_only": false,
+        "mode": "execute",
+        "raw_response": "{\"data_work\": true, \"download\": \"allowed\", \"answer\": \"facts\", \"reference\": \"previous\", \"stations\": [\"BOU\", \"IRT\"], \"dates\": [\"2024-09-10\"], \"date_scope\": \"days\", \"outputs\": [\"Среднее значение H для станции IRT за 10 сентября 2024 года.\", \"Количество пропусков H для станции IRT за 10 сентября 2024 года.\", \"Среднее значение H для станции BOU за 10 сентября 2024 года.\", \"Количество пропусков H для станции BOU за 10 сентября 2024 года.\"]}",
+        "diagnostics": {
+          "input_chars_with_schema": 2355,
+          "request_sha256": "9398663fe53fbd9b1c874af64170c3c72dabdacb92525b413058407f19b5bc16",
+          "max_output_tokens": 220,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 363,
+            "completion_tokens": 158,
+            "total_tokens": 521
+          }
+        }
+      },
+      "check": {
+        "status": "PASS",
+        "errors": [],
+        "scope": "Current execution permission, download restriction and target resolution only. Output descriptions require review; no tool choice or final answer is certified."
+      }
+    },
+    {
+      "id": "ADVISOR-01",
+      "decision": {
+        "status": "error",
+        "reason": "ValueError: incomplete scope output",
+        "raw_response": "{\"data_work\": false, \"download\": \"forbidden\", \"answer\": \"plan\", \"reference\": \"previous\", \"stations\": [\"BOU\", \"IRT\"], \"dates\": [\"2024-09-10\", \"2024-09-12\"], \"date_scope\": \"days\", \"outputs\": [\"Проверить геомагнитную активность 10 и 12 сентября 2024 года с помощью наблюдений IRT и BOU, солнечного ветра и геомагнитных индексов. Выбрать показатели, такие как индекс Kp, индекс Dst, скорость солнечного ветра и магнитное поле на земной поверхности. Проверить альтернативные объяснения, такие как влияние солнечной активности и магнитного поля Земли. Если разница между показателями 1",
+        "diagnostics": {
+          "input_chars_with_schema": 2560,
+          "finish_reason": "length",
+          "usage": {
+            "prompt_tokens": 431,
+            "completion_tokens": 220,
+            "total_tokens": 651
+          }
+        }
+      },
+      "check": {
+        "status": "FAIL",
+        "errors": [
+          "scope rejected: ValueError: incomplete scope output"
+        ],
+        "scope": "Current execution permission, download restriction and target resolution only. Output descriptions require review; no tool choice or final answer is certified."
+      }
+    },
+    {
+      "id": "ADVISOR-06",
+      "decision": {
+        "status": "ok",
+        "data_work": true,
+        "download": "allowed",
+        "answer": "facts",
+        "reference": "previous",
+        "stations": [
+          "irt"
+        ],
+        "dates": [
+          "2024-09-12"
+        ],
+        "date_scope": "days",
+        "outputs": [
+          "Для Иркутска (IRT) за 12 сентября 2024 года получить два опорных уровня H: по всему дню и по окну 00:00–04:00 UTC. Сравнить, как выбор опорного уровня влияет на интерпретацию возмущения."
+        ],
+        "action": "execute",
+        "question": "",
+        "context_fields": [],
+        "reuse_only": false,
+        "mode": "execute",
+        "raw_response": "{\"data_work\": true, \"download\": \"allowed\", \"answer\": \"facts\", \"reference\": \"previous\", \"stations\": [\"IRT\"], \"dates\": [\"2024-09-12\"], \"date_scope\": \"days\", \"outputs\": [\"Для Иркутска (IRT) за 12 сентября 2024 года получить два опорных уровня H: по всему дню и по окну 00:00–04:00 UTC. Сравнить, как выбор опорного уровня влияет на интерпретацию возмущения.\"]}",
+        "diagnostics": {
+          "input_chars_with_schema": 2453,
+          "request_sha256": "ad492c0273954c626ccaf9b76806e9d7037945e036b8e3943e503ac76e4f005d",
+          "max_output_tokens": 220,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 389,
+            "completion_tokens": 134,
+            "total_tokens": 523
+          }
+        }
+      },
+      "check": {
+        "status": "PASS",
+        "errors": [],
+        "scope": "Current execution permission, download restriction and target resolution only. Output descriptions require review; no tool choice or final answer is certified."
+      }
+    },
+    {
+      "id": "SCI-X01",
+      "decision": {
+        "status": "error",
+        "reason": "ValueError: invalid requested output",
+        "raw_response": "{\"data_work\": false, \"download\": \"forbidden\", \"answer\": \"interpretation\", \"reference\": \"previous\", \"stations\": [], \"dates\": [], \"date_scope\": \"days\", \"outputs\": [\"Выводы коллеги о том, что средняя H в одном городе больше, значит буря там сильнее, допустимы, но требуют дополнительной информации для подтверждения. Второй вывод о том, что скорость изменения H равна 30 нТ/мин, значит по проводам течёт ток 30 ампер, не является корректным, так как ток, вызванный изменением магнитного поля, зависит от многих факторов, включая сопротивление проводов и географическое положение. Не хватает информации о сопротивлении проводов и других факторах, влияющих на ток.\"]}",
+        "diagnostics": {
+          "input_chars_with_schema": 2432,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 380,
+            "completion_tokens": 209,
+            "total_tokens": 589
+          }
+        }
+      },
+      "check": {
+        "status": "FAIL",
+        "errors": [
+          "scope rejected: ValueError: invalid requested output"
+        ],
+        "scope": "Current execution permission, download restriction and target resolution only. Output descriptions require review; no tool choice or final answer is certified."
+      }
+    }
+  ],
+  "manual_review": [
+    "All seven raw decisions use reference=previous; six cases have no reference to earlier inputs.",
+    "ADVISOR-06 answers facts despite a request to explain the choice and required checks.",
+    "ADVISOR-01 and SCI-X01 attempt premature answers in outputs; one hits 220 tokens, the other exceeds the runtime string limit."
+  ],
+  "scope": "Recorded v2 real-model probe. Five narrow passes do not certify task completeness; do not relabel."
+}

@@ -1,0 +1,44 @@
+{
+  "scope": "Offline engineering regression of isolated intent flags; not real Qwen, operation selection, execution or scientific acceptance.",
+  "pytest": {
+    "passed": 1530,
+    "skipped": 0,
+    "deselected": 24,
+    "exit_code": 0,
+    "targeted_scope_tests": 39
+  },
+  "previous_real_model": {
+    "transport_passed": 2,
+    "transport_total": 2,
+    "narrow_passed": 5,
+    "narrow_total": 7,
+    "status": "FAIL",
+    "not_relabelled": true,
+    "manual_review": "reference=previous in all seven raw decisions; ADVISOR-06 explanation omitted; two premature answers rejected."
+  },
+  "production_integration": false,
+  "new_scope_real_model": "NOT_RUN",
+  "protected_original": {
+    "files_checked": 216,
+    "changed": []
+  },
+  "unchanged_production_modules": [
+    "agent_core.py",
+    "request_planner.py",
+    "chat_session.py",
+    "physics_engine.py",
+    "geomag_math.py",
+    "gradio_app.py"
+  ],
+  "previous_transcript_sha256": "503e3e424d17259caee67e013de4cc90f66db33bc2c056e3323539a2caf1c11a",
+  "raw_transcript_exact": true,
+  "protocol": "request-scope-v3",
+  "scope_limits": {
+    "system_chars": 1110,
+    "input_chars_with_schema": 6000,
+    "output_tokens": 220,
+    "free_form_model_output": false
+  },
+  "request_preservation": "Full original text retained for subsequent operation selection, with secret redaction. Preservation is not proof of understanding each operation.",
+  "follow_up": "Same two transport and seven prompt cases on the existing Qwen, with separate narrow and stronger checks; later operation mapping and execution still required."
+}

@@ -8,28 +8,32 @@ import copy,hashlib,json,os,re,runpy,sys,tempfile,time,zipfile
 def cases(root):
     phases=runpy.run_path(str(Path(root)/'tools/run_dual_stage_review.py'))['build_plan']()
     originals={c['id']:c['prompt'] for phase in phases for c in phase['cases']}
-    base=dict(context='',previous_handles=[],download='allowed')
+    base=dict(context='',previous_handles=[],download='allowed',explanation=False,previous_inputs=False)
     return [
       dict(base,id='LANG-01',prompt=originals['LANG-01'],action='execute',stations=['irt'],dates=['2024-09-10']),
       dict(base,id='BAN-PAIR',prompt=originals['LANG-01']+' Не загружай новые данные.',action='execute',stations=['irt'],dates=['2024-09-10'],download='forbidden'),
       dict(base,id='LANG-02',prompt=originals['LANG-02'],action='execute',stations=['irt'],dates=['2024-09-10'],download='forbidden',
-           context='Diagnostic fixture only: the previous operation used raw:irt:2024-09-10; X/Y/Z available; Y statistics not computed.',previous_handles=['raw:irt:2024-09-10']),
+           previous_inputs=True,context='Diagnostic fixture only: the previous operation used raw:irt:2024-09-10; X/Y/Z available; Y statistics not computed.',previous_handles=['raw:irt:2024-09-10']),
       dict(base,id='LANG-03',prompt=originals['LANG-03'],action='execute',stations=['irt','bou'],dates=['2024-09-10']),
-      dict(base,id='ADVISOR-01',prompt=originals['ADVISOR-01'],action='discuss',download='forbidden'),
-      dict(base,id='ADVISOR-06',prompt=originals['ADVISOR-06'],action='execute',stations=['irt'],dates=['2024-09-12']),
-      dict(base,id='SCI-X01',prompt=originals['SCI-X01'],action='discuss',download='forbidden')]
+      dict(base,id='ADVISOR-01',prompt=originals['ADVISOR-01'],action='discuss',download='forbidden',explanation=True),
+      dict(base,id='ADVISOR-06',prompt=originals['ADVISOR-06'],action='execute',stations=['irt'],dates=['2024-09-12'],explanation=True),
+      dict(base,id='SCI-X01',prompt=originals['SCI-X01'],action='discuss',download='forbidden',explanation=True)]
 
 
 def assess(case,decision):
-    errors=[]
-    if decision.get('status')!='ok':errors.append('scope rejected: '+str(decision.get('reason')))
+    core=[];details=[]
+    if decision.get('status')!='ok':core.append('scope rejected: '+str(decision.get('reason')))
     else:
         for field in ('action','download'):
-            if decision.get(field)!=case[field]:errors.append('wrong '+field)
+            if decision.get(field)!=case[field]:core.append('wrong '+field)
         for field in ('stations','dates'):
-            if field in case and set(decision.get(field,[]))!=set(case[field]):errors.append('wrong '+field)
-    return dict(status='FAIL' if errors else 'PASS',errors=errors,
-                scope='Current execution permission, download restriction and target resolution only. Output descriptions require review; no tool choice or final answer is certified.')
+            if field in case and set(decision.get(field,[]))!=set(case[field]):core.append('wrong '+field)
+        for field in ('explanation','previous_inputs'):
+            if type(decision.get(field)) is not bool or decision[field]!=case[field]:details.append('wrong '+field)
+        if decision.get('request_text')!=case['prompt']:details.append('original request not retained')
+    errors=core+details
+    return dict(status='FAIL' if errors else 'PASS',core_status='FAIL' if core else 'PASS',errors=errors,
+                scope='Intent flags, download restriction, target resolution and original-request retention only; no tool choice or final answer is certified.')
 
 
 class Recorder:
@@ -61,7 +65,7 @@ def run(brain,scope,output_parent=None):
     metadata=getattr(brain._llm,'metadata',{}) or {}
     template=str(metadata.get('tokenizer.chat_template',''))
     report=dict(scope='Isolated intent extraction; no capability catalogue, handler calls, measurements or scientific answers.',
-        installed_revision=ac.code_revision(),candidate_sha256=getattr(scope,'__source_sha256__',None),
+        protocol=getattr(scope,'PROTOCOL','legacy'),installed_revision=ac.code_revision(),candidate_sha256=getattr(scope,'__source_sha256__',None),
         started_utc=datetime.now(timezone.utc).isoformat(),status='RUNNING',native_grammar=native,
         model=dict(chat_format=getattr(brain._llm,'chat_format',None),name=metadata.get('general.name'),
                    architecture=metadata.get('general.architecture'),n_ctx=brain._n_ctx,
@@ -103,10 +107,10 @@ def run(brain,scope,output_parent=None):
                     print('SCOPE:',redact(json.dumps(decision,ensure_ascii=False)),flush=True)
                     print('CHECK:',json.dumps(check,ensure_ascii=False),flush=True)
                 transport=[r for r in report['cases'] if r['kind']=='transport'];semantic=[r for r in report['cases'] if r['kind']=='scope']
-                report.update(transport_passed=sum(r['status']=='PASS' for r in transport),scope_passed=sum(r['status']=='PASS' for r in semantic))
+                report.update(transport_passed=sum(r['status']=='PASS' for r in transport),scope_passed=sum(r['status']=='PASS' for r in semantic),core_passed=sum(r['check']['core_status']=='PASS' for r in semantic))
                 report['status']='PASS' if report['transport_passed']==2 and report['scope_passed']==7 else 'FAIL'
-                print(f"Транспорт: {report['transport_passed']}/2. Смысл и границы задачи: {report['scope_passed']}/7; {report['status']}.",flush=True)
-                print('Описания результатов: REVIEW_REQUIRED. Выбор инструментов и конечные ответы здесь не проверялись.',flush=True)
+                print(f"Транспорт: {report['transport_passed']}/2. Прежний узкий контроль: {report['core_passed']}/7. Все флаги и сохранность запроса: {report['scope_passed']}/7; {report['status']}.",flush=True)
+                print('Запрос сохранён полностью; модельный пересказ исключён. Выбор операций, инструментов и конечные ответы здесь не проверялись.',flush=True)
         finally:
             tee.finish()
             if report['status']=='RUNNING':report['status']='INTERRUPTED'

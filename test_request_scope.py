@@ -11,9 +11,9 @@ ROOT=Path(__file__).parent
 PROBE=runpy.run_path(str(ROOT/'tools/probe_request_scope.py'))
 
 
-def reply(action='execute',download='allowed',answer='facts',reference='specified',stations=None,dates=None,**extra):
-    value=dict(data_work=action=='execute',download=download,answer=answer,reference=reference,stations=stations or [],dates=dates or [],
-               date_scope='days',outputs=['Результат запроса.'])
+def reply(action='execute',download='allowed',explanation=False,previous_inputs=False,stations=None,dates=None,**extra):
+    value=dict(data_work=action=='execute',download=download,explanation=explanation,previous_inputs=previous_inputs,
+               stations=stations or [],dates=dates or [],date_scope='days')
     value.update(extra);return value
 
 
@@ -41,35 +41,39 @@ def test_scope_call_contains_no_tool_catalogue_and_preserves_model_settings():
     assert (brain._llm,brain._temperature,brain._max_tokens,brain._n_ctx)==before
 
 
-@pytest.mark.parametrize('reference',['previous','session'])
-def test_same_data_resolves_from_the_single_actual_previous_handle(reference):
-    value=reply(reference=reference,download='forbidden')
+@pytest.mark.parametrize('use_previous',[True,False])
+def test_previous_binding_only_occurs_when_the_model_identifies_a_reference_back(use_previous):
+    value=reply(previous_inputs=use_previous,download='forbidden')
     result=scope.validate(value,'Нужна медиана Y по тем же данным.','',previous_handles=['raw:irt:2024-09-10'])
-    assert result['stations']==['irt'] and result['dates']==['2024-09-10']
-    assert result['context_fields']==['dates','stations'] and result['reuse_only']
+    assert result['stations']==(['irt'] if use_previous else [])
+    assert result['dates']==(['2024-09-10'] if use_previous else [])
+    assert result['context_fields']==(['dates','stations'] if use_previous else [])
+    assert result['previous_bound']==(['raw:irt:2024-09-10'] if use_previous else [])
+    assert result['reuse_only']
 
 
 def test_previous_user_targets_are_not_a_substitute_for_an_actual_input_handle():
-    result=scope.validate(reply(reference='previous',download='forbidden'),'Нужна медиана Y по тем же данным.',
+    result=scope.validate(reply(previous_inputs=True,download='forbidden'),'Нужна медиана Y по тем же данным.',
                           context='Earlier user wanted IRT 2024-09-10, but no download succeeded.')
     assert result['stations']==result['dates']==result['context_fields']==[]
 
 
 def test_ambiguous_previous_inputs_trigger_a_user_facing_clarification():
-    result=scope.validate(reply(reference='previous'),'Используй те же данные.',previous_handles=['raw:irt:2024-09-10','raw:bou:2024-09-10'])
+    result=scope.validate(reply(previous_inputs=True),'Используй те же данные.',previous_handles=['raw:irt:2024-09-10','raw:bou:2024-09-10'])
     assert result['action']=='clarify' and 'handle' not in result['question']
     assert 'станцию' in result['question'] and 'дату' in result['question']
 
 
 @pytest.mark.parametrize('change',[dict(stations=['BOU']),dict(dates=['2024-09-11'])])
 def test_an_explicit_current_target_cannot_be_overwritten_by_previous_context(change):
-    value=reply(reference='previous',stations=['IRT'],dates=['2024-09-10']);value.update(change)
+    value=reply(previous_inputs=True,stations=['IRT'],dates=['2024-09-10']);value.update(change)
     with pytest.raises(ValueError):scope.validate(value,'IRT 2024-09-10: статистика.','BOU 2024-09-11',previous_handles=['raw:bou:2024-09-11'])
 
 
 @pytest.mark.parametrize('change',[
- dict(action='compute'),dict(data_work=1),dict(data_work='true'),dict(download=True),dict(download='true'),dict(reference='guess'),dict(stations=['SML']),
- dict(dates=['1900-01-01']),dict(outputs=[]),dict(outputs=['x'*(scope.MAX_OUTPUT_ITEM_CHARS+1)]),dict(tools=['fetch_observatory_data'])])
+ dict(action='compute'),dict(data_work=1),dict(data_work='true'),dict(explanation='true'),dict(previous_inputs='false'),
+ dict(download=True),dict(download='true'),dict(reference='guess'),dict(stations=['SML']),dict(dates=['1900-01-01']),
+ dict(outputs=['an attempted answer']),dict(stations=['IRT']*9),dict(tools=['fetch_observatory_data'])])
 def test_bad_scope_fields_cannot_become_an_accepted_intent(change):
     value=reply();value.update(change)
     with pytest.raises(ValueError):scope.validate(value,'Получить H IRT за 2024-09-10.')
@@ -78,9 +82,9 @@ def test_bad_scope_fields_cannot_become_an_accepted_intent(change):
 def test_scope_extraction_does_not_invoke_either_selector_or_handler(monkeypatch):
     monkeypatch.setattr(ac,'select_tools_for_query',lambda *_:pytest.fail('Old keyword selector called'))
     for name in ac.HANDLERS:monkeypatch.setitem(ac.HANDLERS,name,lambda *_:pytest.fail('Scientific handler called'))
-    result=scope.understand(ac.LlamaBrain(Backend(reply(action='discuss',answer='plan',download='forbidden',reference='none'))),
+    result=scope.understand(ac.LlamaBrain(Backend(reply(action='discuss',explanation=True,download='forbidden'))),
                            'Расскажи, как будем проверять гипотезу. Пока ничего не загружай.')
-    assert result['status']=='ok' and result['mode']=='plan' and result['reuse_only']
+    assert result['status']=='ok' and result['mode']=='explain' and result['reuse_only']
 
 
 def test_scope_input_budget_stops_before_model_call():
@@ -91,7 +95,7 @@ def test_scope_input_budget_stops_before_model_call():
 
 def test_scope_logs_redact_environment_and_session_secrets(monkeypatch):
     monkeypatch.setenv('SUPERMAG_LOGON','env-secret')
-    value=reply(action='discuss',reference='none',outputs=['session-secret env-secret'])
+    value=reply(action='discuss',explanation=True)
     backend=Backend(value)
     result=scope.understand(ac.LlamaBrain(backend),'Объясни env-secret и session-secret.',private_values=['session-secret'])
     assert 'env-secret' not in json.dumps(result) and 'session-secret' not in json.dumps(result)
@@ -111,8 +115,7 @@ def fixture_replies():
     values=[{'value':False},{'value':True}]
     for case in PROBE['cases'](ROOT):
         previous=case['id']=='LANG-02'
-        values.append(reply(action=case['action'],download=case['download'],answer=('plan' if case['id']=='ADVISOR-01' else 'facts'),
-                            reference='previous' if previous else 'specified',stations=[] if previous else case.get('stations',[]),dates=[] if previous else case.get('dates',[])))
+        values.append(reply(action=case['action'],download=case['download'],explanation=case['explanation'],previous_inputs=case['previous_inputs'],stations=[] if previous else case.get('stations',[]),dates=[] if previous else case.get('dates',[])))
     return values
 
 
@@ -145,27 +148,27 @@ def test_native_parser_accepts_scope_schema_without_weights():
 
 
 def test_only_current_and_previous_station_labels_are_sent_to_the_model():
-    backend=Backend(reply(reference='previous',download='forbidden'))
+    backend=Backend(reply(previous_inputs=True,download='forbidden'))
     result=scope.understand(ac.LlamaBrain(backend),'Медиана Y из тех же измерений.',aliases={'IRT':'Иркутск','BOU':'Боулдер','MOS':'Москва'},previous_handles=['raw:irt:2024-09-10'])
     assert result['status']=='ok'
     payload=json.loads(backend.calls[0]['messages'][1]['content'])
     assert payload['station_labels']=={'IRT':'Иркутск'}
 
 
-def test_native_schema_cannot_force_mid_word_cuts_in_requested_outputs():
+def test_original_request_is_retained_instead_of_a_model_paraphrase():
     recorded=json.loads((ROOT/'tests/fixtures/request_scope_v2_previous.json').read_text(encoding='utf-8'))
     old=next(r['decision'] for r in recorded['cases'] if r['id']=='LANG-01')['outputs'][0]
     assert len(old)==96 and old.endswith('один ')
-    assert scope.SCHEMA['properties']['outputs']['items']=={'type':'string'}
-    assert 'question' not in scope.SCHEMA['properties'] and 'action' not in scope.SCHEMA['properties']
+    assert set(scope.SCHEMA['properties'])=={'data_work','download','explanation','previous_inputs','stations','dates','date_scope'}
     complete=old+'график H.'
-    result=scope.validate(reply(stations=['IRT'],dates=['2024-09-10'],outputs=[complete]),'IRT 2024-09-10: статистика H и график H.')
-    assert result['outputs']==[complete]
+    result=scope.validate(reply(stations=['IRT'],dates=['2024-09-10']),complete,aliases={'IRT':'Иркутск'})
+    assert result['request_text']==complete and 'outputs' not in result
 
 
-def test_outputs_can_describe_statistics_plus_a_graph_without_losing_the_fifth_result():
-    value=reply(stations=['IRT'],dates=['2024-09-10'],outputs=['Измерения H','Минимум H','Максимум H','Медиана H','График H'])
-    assert len(scope.validate(value,'IRT за 2024-09-10: статистика и график.')['outputs'])==5
+def test_preservation_keeps_every_line_and_requirement_not_a_fixed_number_of_output_slots():
+    prompt='IRT 2024-09-10.\n  Минимум, максимум, медиана H; график H.\nОбъясни результат и необходимые проверки.\n'
+    result=scope.validate(reply(stations=['IRT'],dates=['2024-09-10'],explanation=True),prompt)
+    assert result['request_text']==prompt and result['mode']=='analyze'
 
 
 def test_unavailable_data_does_not_change_requested_computation_into_discussion():
@@ -176,7 +179,7 @@ def test_unavailable_data_does_not_change_requested_computation_into_discussion(
 
 @pytest.mark.parametrize('data_work,expected',[(False,'discuss'),(True,'execute')])
 def test_controller_preserves_the_model_work_decision_without_forcing_success(data_work,expected):
-    value=reply(data_work=data_work,answer='interpretation')
+    value=reply(data_work=data_work,explanation=True)
     result=scope.validate(value,'Обсуди способ сравнения.')
     assert result['data_work'] is data_work and result['action']==expected
 
@@ -189,3 +192,43 @@ def test_raw_control_characters_and_token_exhaustion_are_rejected_not_repaired()
         result=scope.understand(ac.LlamaBrain(RawBackend()),'Получить H.')
         assert result['status']=='error'
         assert result['raw_response']==raw
+
+
+@pytest.mark.parametrize('key',['LANG-01','ADVISOR-06'])
+def test_stronger_checks_detect_errors_hidden_by_the_previous_five_of_seven(key):
+    recorded=json.loads((ROOT/'tests/fixtures/request_scope_v3_previous.json').read_text(encoding='utf-8'))
+    old=next(r['decision'] for r in recorded['cases'] if r['id']==key)
+    case=next(c for c in PROBE['cases'](ROOT) if c['id']==key)
+    # Project the old raw labels for this regression test only. No such
+    # conversion or expected-answer lookup exists in the production prototype.
+    projected=dict(status='ok',action=old['action'],download=old['download'],stations=old['stations'],dates=old['dates'],
+                   explanation=old['answer']=='interpretation',previous_inputs=old['reference']=='previous',request_text=case['prompt'])
+    check=PROBE['assess'](case,projected)
+    assert check['core_status']=='PASS' and check['status']=='FAIL'
+    assert 'wrong previous_inputs' in check['errors']
+    if key=='ADVISOR-06':assert 'wrong explanation' in check['errors']
+
+
+def test_a_new_target_does_not_acquire_a_previous_table_from_another_station():
+    old=['raw:irt:2024-09-10']
+    prompt='BOU 2024-09-10: нужна статистика H.'
+    value=reply(stations=['BOU'],dates=['2024-09-10'])
+    result=scope.validate(value,prompt,previous_handles=old)
+    assert result['previous_bound']==[] and result['stations']==['bou']
+    with pytest.raises(ValueError,match='previous input does not match'):
+        scope.validate(dict(value,previous_inputs=True),prompt,previous_handles=old)
+
+
+def test_no_verified_previous_input_does_not_invent_a_binding_or_download_permission():
+    result=scope.validate(reply(previous_inputs=True,download='forbidden'),'Из тех же данных получи медиану Y.')
+    assert result['unresolved_previous'] and result['previous_bound']==[]
+    assert result['stations']==result['dates']==[] and result['reuse_only']
+
+
+def test_matching_flags_cannot_hide_a_shortened_user_request():
+    case=PROBE['cases'](ROOT)[0]
+    decision=dict(status='ok',action='execute',download='allowed',stations=['irt'],dates=['2024-09-10'],
+                  explanation=False,previous_inputs=False,request_text='Статистика H без графика.')
+    check=PROBE['assess'](case,decision)
+    assert check['core_status']=='PASS' and check['status']=='FAIL'
+    assert 'original request not retained' in check['errors']
