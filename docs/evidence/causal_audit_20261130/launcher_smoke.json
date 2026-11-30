@@ -1,0 +1,8 @@
+{
+  "scope": "LOCAL LAUNCHER SMOKE WITH EXPLICIT TEST FIXTURE BACKEND, SOURCE FETCH AND COORDINATES. Not Qwen or network validation.",
+  "status": "PASS",
+  "source_revision": "0ad053a00a609e4ff181b758e46be52d3480e9c9",
+  "cases_recorded": 9,
+  "brain_object_preserved": true,
+  "report_dir": "C:\\Users\\User\\Desktop\\geomagnetic_agent — копия (2)\\verification\\causal_executor_h6giggwy"
+}
