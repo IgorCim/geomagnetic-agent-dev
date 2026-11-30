@@ -1,0 +1,35 @@
+{
+  "stage": "Historical paired comparison infrastructure; not an agent fix",
+  "offline": {
+    "passed": 1657,
+    "new_checks": 31,
+    "deselected": 24,
+    "real_qwen": "NOT_RUN",
+    "external_network": "BLOCKED"
+  },
+  "corpus": {
+    "canonical_lf_sha256": "32d7c2f2b281724d4b4d04388eb6fd703796990de3a00b2116b676490e138986",
+    "windows_worktree_sha256": "47676ca89f3b510f2e166a8a1ff03b28835658a446fe28664474e6db80eea94b",
+    "original_prompts_unchanged": true
+  },
+  "protected_original_files": 216,
+  "production_sources_unchanged": [
+    "agent_core.py",
+    "chat_session.py",
+    "gradio_app.py",
+    "native_request_flow.py",
+    "project_store.py",
+    "geomag_plotter.py",
+    "request_planner.py",
+    "request_runtime.py",
+    "request_policy.py",
+    "response_review.py",
+    "geomag_math.py",
+    "physics_engine.py"
+  ],
+  "accepted_revision": "9a9e21193cbdf9403e6526003effa17ff7b370a6",
+  "failed_native_revision": "9526cbffc2a368d657216af89f13345b239c9488",
+  "live_56_message_comparison": "PENDING_KAGGLE",
+  "full_previous_suites_and_stress": "PENDING_FOR_FUTURE_CANDIDATE",
+  "scope": "Both complete historical sources tested in separate child processes using one explicitly controlled fixture backend; no real Qwen task completion claimed."
+}

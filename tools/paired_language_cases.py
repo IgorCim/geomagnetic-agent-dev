@@ -6,12 +6,13 @@ import math
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-CORPUS_SHA256 = '47676ca89f3b510f2e166a8a1ff03b28835658a446fe28664474e6db80eea94b'
+CORPUS_SHA256 = '32d7c2f2b281724d4b4d04388eb6fd703796990de3a00b2116b676490e138986'
 
 
 def corpus(root=ROOT):
     data = (Path(root)/'tests/fixtures/paired_language_v1.json').read_bytes()
-    if hashlib.sha256(data).hexdigest() != CORPUS_SHA256:
+    # Git/Kaggle uses LF; Windows worktrees can use CRLF. Freeze content, not OS line endings.
+    if hashlib.sha256(data.replace(b'\r\n',b'\n')).hexdigest() != CORPUS_SHA256:
         raise ValueError('Frozen paired prompts changed; stop rather than silently change the test.')
     return json.loads(data)
 
@@ -39,6 +40,16 @@ def number_present(value, answer, digits=2):
         return False
     tokens=re.findall(r'(?<![\w])[-+]?\d+(?:[.,]\d+)?(?:[eE][-+]?\d+)?(?![\w])',answer)
     return any(abs(float(token.replace(',','.'))-expected)<=0.51*10**(-digits) for token in tokens)
+
+
+def mlt_present(value, answer):
+    # Decimal hours rounded to hundredths and ordinary HH:MM are both legitimate.
+    if number_present(value,answer,2):return True
+    minutes=float(value)*60
+    for total in {int(minutes),round(minutes)}:
+        total%=24*60
+        if re.search(r'(?<!\d)0?'+str(total//60)+':'+str(total%60).zfill(2)+r'(?!\d)',answer):return True
+    return False
 
 
 def assess(card, record, artifacts):
@@ -125,7 +136,7 @@ def assess(card, record, artifacts):
         if not matched:errors.append('requested stations/time/bin width not grouped')
         else:
             for item in matched[-1].get('stations_mlt',[]):
-                if item['code'] not in answer or not number_present(item['mlt_hours'],answer,4):
+                if item['code'] not in answer or not mlt_present(item['mlt_hours'],answer):
                     errors.append('MLT value not delivered with station code')
     if kind=='archive':
         problems=artifacts.get('archive_errors')

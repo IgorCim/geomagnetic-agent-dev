@@ -189,3 +189,20 @@ def test_mlt_without_requested_grouping_is_incomplete_even_when_both_values_pres
     card=CASES['plan']('natural')[-2]['cases'][0]
     row=dict(execution_status='HANDLER_RETURNED',answer='IRT 18.9387 BOU 4.5842 ABG 16.8935',engine_results=[dict(result=dict(ok=True,tool_calls=[]))])
     assert CASES['assess'](card,row,{})['status']=='FAIL'
+
+
+@pytest.mark.parametrize('newline',[b'\n',b'\r\n'])
+def test_frozen_corpus_is_identical_on_windows_and_kaggle(tmp_path,newline):
+    data=(ROOT/'tests/fixtures/paired_language_v1.json').read_bytes().replace(b'\r\n',b'\n')
+    path=tmp_path/'tests/fixtures/paired_language_v1.json';path.parent.mkdir(parents=True)
+    path.write_bytes(data.replace(b'\n',newline))
+    assert CASES['corpus'](tmp_path)==CASES['corpus']()
+
+
+@pytest.mark.parametrize('answer',['IRT 18.9387 h','IRT 18.94 h','IRT 18:56','IRT 18:56 UTC-independent MLT'])
+def test_valid_mlt_display_formats_are_not_misclassified_as_language_failure(answer):
+    assert CASES['mlt_present'](18.9387,answer)
+
+
+def test_wrong_mlt_value_is_not_accepted_as_rounding():
+    assert not CASES['mlt_present'](18.9387,'IRT 8.94 h or 08:56')

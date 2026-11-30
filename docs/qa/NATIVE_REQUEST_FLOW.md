@@ -125,3 +125,6 @@ print("ZIP доказательств:", result["archive"])
 
 
 [Проверка сравнителя](../evidence/paired_review_checks_20261130/receipt.json): 1650 офлайн-тестов прошли, в том числе 24 новых. Полные [журнал](../evidence/paired_review_checks_20261130/pytest.log), [JUnit](../evidence/paired_review_checks_20261130/pytest.xml) и [окружение с хешами](../evidence/paired_review_checks_20261130/run.json) сохранены. Это не приёмка Qwen. На этом этапе изменена только инфраструктура проверки; ранее отклонённый агент не объявлен исправленным.
+
+
+Финальная [проверка инфраструктуры](../evidence/paired_review_checks_20261130/final/receipt.json): **1657 passed, 24 deselected**, из них 31 новая проверка. Учтены Windows CRLF / Kaggle LF, допустимые округление и HH:MM для MLT, оба полных исторических снимка. Исходные формулировки и рабочий агент не менялись. [Журнал](../evidence/paired_review_checks_20261130/final/pytest.log) и [JUnit](../evidence/paired_review_checks_20261130/final/pytest.xml) сохранены отдельно от предварительного прогона.
