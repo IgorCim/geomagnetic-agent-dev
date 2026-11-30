@@ -1,0 +1,83 @@
+{
+  "source_pins": [
+    {
+      "symbol": "scope_component",
+      "revision": "112cf7f7d17c55cd602556991ff98fd783fdb38e",
+      "path": "request_scope.py",
+      "sha256": "a45f9a3232d2bdd1f075c627be4b3fae1c1af9f249eec435d8acdd6d7fdd8416"
+    },
+    {
+      "symbol": "operation_component",
+      "revision": "112cf7f7d17c55cd602556991ff98fd783fdb38e",
+      "path": "request_operations.py",
+      "sha256": "6781a0565c78804b31325851ad9ce4eb1e00cacbdaf3aa65aecbf39a593ed968"
+    },
+    {
+      "symbol": "policy_component",
+      "revision": "112cf7f7d17c55cd602556991ff98fd783fdb38e",
+      "path": "request_policy.py",
+      "sha256": "9b806863dc9192fd466a66da03a7a55bfa8b698b86c84c93cd7f664f5e18039c"
+    },
+    {
+      "symbol": "runtime_component",
+      "revision": "112cf7f7d17c55cd602556991ff98fd783fdb38e",
+      "path": "request_runtime.py",
+      "sha256": "c34732ba85ab16025992121fc9b508d4519dcce4ec90d724abe4c004da233d58"
+    },
+    {
+      "symbol": "scope_probe",
+      "revision": "112cf7f7d17c55cd602556991ff98fd783fdb38e",
+      "path": "tools/probe_request_scope.py",
+      "sha256": "69e9fa01e33a666e3bf5d22635350b8a0011e1d3b2c8943411735b0e1059eec4"
+    },
+    {
+      "symbol": "flow_probe",
+      "revision": "112cf7f7d17c55cd602556991ff98fd783fdb38e",
+      "path": "tools/probe_request_flow.py",
+      "sha256": "22b6ffdc048cde8528d10fbb8bf6b02c69641cac2a872690469da76a5b2c9954"
+    },
+    {
+      "symbol": "runtime_probe",
+      "revision": "112cf7f7d17c55cd602556991ff98fd783fdb38e",
+      "path": "tools/probe_request_runtime.py",
+      "sha256": "8f4ad2748728309616200162651a385979a60e24151e5fe0f9e4370c1af853c2"
+    },
+    {
+      "revision": "112cf7f7d17c55cd602556991ff98fd783fdb38e",
+      "path": "tests/fixtures/planner_holdout_20261130.json",
+      "sha256": "92f34b2de7674c46231e53c7117424c2f3f2080abf1e42c26858ee8f5b6eacd5"
+    }
+  ],
+  "launcher_sha256": "e261503e285eaf770c7af32600d1784161aa15850d91abaf81df06d4839d6acf",
+  "fixture_smoke": "Engineering checks passed: eight pinned files, twenty controlled replies; original model error remains FAIL and is separately counted from guarded plan. NOT real model acceptance.",
+  "native_grammar": [
+    {
+      "llama_cpp_python": "0.3.35",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "scope": "Native grammar initialization and free only; no model loading or sampling.",
+      "accepted": true,
+      "grammar_bytes": 1455,
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "llama_cpp_python": "0.3.35",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "scope": "Native grammar initialization and free only; no model loading or sampling.",
+      "accepted": true,
+      "grammar_bytes": 1338,
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "llama_cpp_python": "0.3.35",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "scope": "Native grammar initialization and free only; no model loading or sampling.",
+      "accepted": true,
+      "grammar_bytes": 1073,
+      "returncode": 0,
+      "stderr": ""
+    }
+  ],
+  "frozen_prompts_verified": true
+}
