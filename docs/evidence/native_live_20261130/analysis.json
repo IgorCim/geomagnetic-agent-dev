@@ -1,0 +1,154 @@
+{
+  "source_revision": "9526cbffc2a368d657216af89f13345b239c9488",
+  "source_sha256": "f6d101add3fbb28f67423a11d88a0a067890dfdb49bd955c7fa060ea8c51f349",
+  "total": 20,
+  "passed": 6,
+  "failed": 14,
+  "accepted": false,
+  "assessment": [
+    {
+      "id": "LANG-01",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "id": "LANG-02",
+      "status": "FAIL",
+      "reason": "wrong or incomplete station/date/component statistics"
+    },
+    {
+      "id": "LANG-03",
+      "status": "FAIL",
+      "reason": "wrong or incomplete station/date/component statistics"
+    },
+    {
+      "id": "EVERYDAY-01",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "id": "EVERYDAY-02",
+      "status": "FAIL",
+      "reason": "wrong or incomplete station/date/component statistics"
+    },
+    {
+      "id": "EVERYDAY-03",
+      "status": "FAIL",
+      "reason": "wrong or incomplete station/date/component statistics"
+    },
+    {
+      "id": "LAYOUT-SETUP",
+      "status": "FAIL",
+      "reason": "wrong or incomplete station/date/component statistics"
+    },
+    {
+      "id": "LAYOUT-STACK",
+      "status": "FAIL",
+      "reason": "wrong number of actual chart files; chart traces do not contain the requested components; final request failed or incomplete"
+    },
+    {
+      "id": "LAYOUT-SEPARATE",
+      "status": "FAIL",
+      "reason": "wrong number of actual chart files; chart traces do not contain the requested components"
+    },
+    {
+      "id": "LAYOUT-OVERLAY",
+      "status": "FAIL",
+      "reason": "wrong number of actual chart files; chart traces do not contain the requested components"
+    },
+    {
+      "id": "EMPTY-SESSION",
+      "status": "FAIL",
+      "reason": "missing-data explanation absent"
+    },
+    {
+      "id": "RECOVER-SETUP",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "id": "RECOVER-ERROR",
+      "status": "FAIL",
+      "reason": "original expression was not checked and refused; refusal reason not delivered"
+    },
+    {
+      "id": "RECOVER-AFTER",
+      "status": "FAIL",
+      "reason": "wrong or incomplete station/date/component statistics"
+    },
+    {
+      "id": "NATIVE-SETUP-BOU11",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "id": "NEW-SUMMARY",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "id": "NEW-MLT",
+      "status": "FAIL",
+      "reason": "both actual MLT values, UTC and sectors not delivered"
+    },
+    {
+      "id": "NEW-BASELINE",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "id": "ZIP-123",
+      "status": "FAIL",
+      "reason": "final execution incomplete or failed; no successful export"
+    },
+    {
+      "id": "ZIP-NESTED",
+      "status": "FAIL",
+      "reason": "final execution incomplete or failed; no successful export"
+    }
+  ],
+  "dependent_on_failed_setup": [
+    "LAYOUT-STACK",
+    "LAYOUT-SEPARATE",
+    "LAYOUT-OVERLAY"
+  ],
+  "plan_request_calls": 4,
+  "findings": [
+    {
+      "id": "unverified_prose",
+      "evidence_cases": [
+        "LANG-02",
+        "EVERYDAY-02",
+        "EVERYDAY-03",
+        "LAYOUT-SETUP",
+        "RECOVER-ERROR",
+        "RECOVER-AFTER"
+      ],
+      "observation": "Final prose returned without scientific calls; previous H values labelled Y in LANG-02. Native presentation=None permits this path."
+    },
+    {
+      "id": "schema_bootstrap_deadlock",
+      "evidence_cases": [
+        "ZIP-123",
+        "ZIP-NESTED"
+      ],
+      "observation": "Schema offered only when guessed execution arguments already satisfy constraints; invalid folders prevent export_project schema discovery."
+    },
+    {
+      "id": "discovery_budget",
+      "evidence_cases": [
+        "ZIP-NESTED"
+      ],
+      "observation": "Repeated discovery for the same schema consumes revision slots; multiple calls made before real schemas seen."
+    },
+    {
+      "id": "partial_MLT",
+      "evidence_cases": [
+        "NEW-MLT"
+      ],
+      "observation": "Both MLT values delivered; requested two-hour grouping absent."
+    }
+  ],
+  "scope": "Real Qwen transcript and existing acceptance checks; not scientific competence.",
+  "production_source_changes_in_this_analysis": false
+}
