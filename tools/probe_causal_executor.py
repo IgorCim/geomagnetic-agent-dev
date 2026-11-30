@@ -141,7 +141,8 @@ def run(brain, runtime, output_parent=None):
     report = dict(protocol='causal-executor-v1', status='RUNNING',
                   started_utc=datetime.now(timezone.utc).isoformat(),
                   installed_revision=ac.code_revision(), temperature_control=0,
-                  model_metadata=getattr(brain._llm, 'metadata', {}),
+                  model_metadata={k: (getattr(brain._llm, 'metadata', {}) or {}).get(k)
+                                  for k in ('general.name', 'general.architecture')},
                   model_parameters_changed=False,
                   scope='Same current dev executor with raw human query + factual session recap in every arm; legacy contract.query hints omitted. Not a historical revision or exact Gradio-path benchmark. No scientific-advisor certification.',
                   arms=dict(legacy='Keyword roster + legacy contract, experimental planner disabled.',
