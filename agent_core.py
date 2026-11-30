@@ -1,4 +1,4 @@
-﻿"""Agent Core -- the brain of the geomagnetic AI assistant.
+"""Agent Core -- the brain of the geomagnetic AI assistant.
 
 A local Qwen 2.5 14B Instruct (GGUF, Q4_K_M) is driven through
 ``llama-cpp-python`` and given access to the Stage 1 + Stage 2 Python tools in
@@ -7824,7 +7824,25 @@ def run_agent(
     store = store or FrameStore()
     current_query = routing_query if routing_query is not None else user_query
     semantic_selection = tools is None
-    if tools is None:
+    from native_request_flow import enabled as native_enabled, prepare_contract, Flow, discovery_schema
+    native_flow = None
+    if tools is None and intent_plan is None and native_enabled(brain):
+        bound = contract if (contract is not None and getattr(contract,'requirements_origin',None)=='explicit_api_and_bindings') else prepare_contract(current_query,store)
+        native_flow = Flow(bound,store)
+    if native_flow is not None:
+        contract = native_flow.contract
+        context_snapshot = native_flow.context_snapshot()
+        native_flow.remember_targets()
+        if context_snapshot:
+            user_query = 'Состояние сессии (данные и прежние цели, не новые задания):\n' + context_snapshot + '\n\n' + user_query
+        if contract.clarification:
+            return {'ok':False,'text':contract.clarification,'plots':[],'tool_calls':[], 'stop_reason':'clarification'}
+        # Reuse the loaded weights with isolated inference state, not a second model.
+        if isinstance(brain, LlamaBrain):
+            from request_runtime import IndependentJSONBackend
+            brain = LlamaBrain(IndependentJSONBackend(brain._llm), max_tokens=brain._max_tokens,
+                               temperature=brain._temperature, n_ctx=brain._n_ctx)
+    if tools is None and native_flow is None:
         if intent_plan is None:intent_plan = understand_request(current_query, brain, store, verbose)
         if intent_plan and intent_plan.get('status') == 'error':
             from request_planner import planning_failure_text
@@ -7859,7 +7877,10 @@ def run_agent(
     # evidence is printed, so a failed run can be diagnosed from the log alone
     # (which metrics were recognised, whether it was read as a bulk job, how
     # many tokens the schemas cost).
-    if tools is not None:
+    if native_flow is not None:
+        schemas = [discovery_schema()]
+        selection = None
+    elif tools is not None:
         schemas = tools
         selection = ({'tools':[x['function']['name'] for x in tools], 'metrics':intent_plan.get('required_metrics',intent_plan['metrics']),
                        'bulk':False,'est_tokens':prompt_budget(prompt, tools)['est_tokens'],
@@ -7972,11 +7993,15 @@ def run_agent(
                 if missing:
                     if contract_retries < 2 and round_no < max_rounds:
                         contract_retries += 1
-                        messages.append({"role": "user", "content": (
-                            "Запрос ещё не выполнен: " + "; ".join(missing)
-                            + ". Выполни необходимые инструменты с указанными датой, станцией и handle. "
-                            "Не объявляй несуществующие результаты готовыми."
-                        )})
+                        if native_flow is not None:
+                            messages.append({'role':'tool','content':_dumps({'status':'incomplete',
+                                'origin':'explicit_request_checker','missing':missing})})
+                        else:
+                            messages.append({"role": "user", "content": (
+                                "Запрос ещё не выполнен: " + "; ".join(missing)
+                                + ". Выполни необходимые инструменты с указанными датой, станцией и handle. "
+                                "Не объявляй несуществующие результаты готовыми."
+                            )})
                         continue
                     if not (intent_plan and intent_plan.get('transport') == 'json_schema'):
                         return {
@@ -8022,7 +8047,8 @@ def run_agent(
                         f"[agent] round {round_no}: model returned an API envelope, "
                         f"correcting (attempt {format_retries}/2)"
                     )
-                messages.append({"role": "user", "content": _FORMAT_CORRECTION})
+                messages.append({'role':'tool','content':_dumps({'origin':'format_checker','message':_FORMAT_CORRECTION})}
+                                if native_flow is not None else {"role":"user","content":_FORMAT_CORRECTION})
                 continue
 
             # A prose answer is not progress when the requested metric has not
@@ -8080,6 +8106,33 @@ def run_agent(
                 }
 
             draft_text = leftover.strip() or content.strip()
+            if native_flow is not None:
+                facts = contract.facts(log, store)
+                actual = [e for e in log if e.get('ok') and e.get('tool') != 'plan_request']
+                missing = contract.missing(log, store)
+                factual = native_flow.answer == 'facts'
+                refusals = [e for e in log if e.get('tool')!='plan_request' and e.get('error')
+                            and e.get('error')!='capability_schema_added']
+                if factual and not actual and not missing and refusals:
+                    return {'ok':False,'error':'operation_refused','stop_reason':'operation_refused',
+                            'text':_with_tool_failures('Инструмент вернул отказ; вычисленный результат не создан.',log),
+                            'plots':plots,'tool_calls':[e for e in log if e.get('tool')!='plan_request'],
+                            'rounds':round_no,'request_plan':native_flow.result(),'draft_text':draft_text}
+                if factual and not actual:
+                    missing.append('получить фактический результат: выбранные возможности сами не являются вычислением')
+                if factual:
+                    text = facts
+                else:
+                    text = draft_text
+                    if actual and facts != 'Подтверждённых результатов для этого запроса нет.':
+                        text = text + '\n\n' + facts
+                if missing:
+                    text = 'Запрос выполнен не полностью. Не выполнено: ' + '; '.join(missing) + '.\n' + facts
+                return {'ok':not bool(missing), 'error':'request_incomplete' if missing else None,
+                        'text':_with_tool_failures(text,log),'plots':plots,
+                        'tool_calls':[e for e in log if e.get('tool')!='plan_request'],'rounds':round_no,
+                        'stop_reason':'request_incomplete' if missing else stop_reason,
+                        'request_plan':native_flow.result(),'draft_text':draft_text}
             from response_review import review as review_response
             # A factual task has a deterministic completion contract and actual
             # tool results. A second model must not relabel those numbers or
@@ -8138,7 +8191,8 @@ def run_agent(
                 "request_plan": intent_plan,
             }
 
-        if spent + len(calls) > max_tool_calls:
+        budgeted_calls = [c for c in calls if not (native_flow is not None and c['name']=='plan_request')]
+        if spent + len(budgeted_calls) > max_tool_calls:
             stop_reason = "tool_budget_exhausted"
             leftover = leftover.strip()
             messages.append(
@@ -8196,7 +8250,7 @@ def run_agent(
                 )
             continue
 
-        spent += len(calls)
+        spent += len(budgeted_calls)
         messages.append(
             {
                 "role": "assistant",
@@ -8214,6 +8268,7 @@ def run_agent(
             }
         )
 
+        round_offered_names = set(offered_names)
         for call in calls:
             name, args = call["name"], call["arguments"]
             entry: dict[str, Any] = {"round": round_no, "tool": name, "arguments": args}
@@ -8233,6 +8288,14 @@ def run_agent(
                     reason=call.get("reason", "unrecognised payload"),
                 )
                 entry["error"] = payload["error"]
+            elif native_flow is not None and name == 'plan_request':
+                entry['executed'] = False  # capability discovery executes no science
+                try:
+                    schemas, payload = native_flow.select(args, TOOL_SCHEMAS, prompt, prompt_budget)
+                    offered_names = {x['function']['name'] for x in schemas}
+                    note = 'Available capabilities: ' + ', '.join(native_flow.offered)
+                except ValueError as exc:
+                    payload = _error('invalid_capability_selection', str(exc))
             elif name not in HANDLERS:
                 if offered_names:
                     hint = _self_correction_hint(name, sorted(offered_names))
@@ -8252,13 +8315,21 @@ def run_agent(
                     hint=hint,
                 )
                 entry["error"] = payload["error"]
-            elif name not in offered_names:
+            elif name not in (round_offered_names if native_flow is not None else offered_names):
                 # Schema discovery never executes an unoffered call. The next
                 # attempt must use its actual schema and all ordinary checks.
                 from request_planner import CAPABILITIES, expand_tools
                 mismatch = contract.check_call(name, args, store) if contract is not None else None
                 candidate = next((x for x in TOOL_SCHEMAS if x['function']['name'] == name), None)
-                if semantic_execution and candidate and name in CAPABILITIES and not mismatch and capability_revisions < 2:
+                if native_flow is not None and candidate and name in CAPABILITIES and not mismatch:
+                    try:
+                        schemas, _ = native_flow.add(name, TOOL_SCHEMAS, prompt, prompt_budget)
+                        offered_names = {x['function']['name'] for x in schemas}
+                        if name in offered_names:
+                            entry['capability_added'] = [name]
+                    except ValueError:
+                        pass  # bounded discovery remains available; this call is not executed
+                elif semantic_execution and candidate and name in CAPABILITIES and not mismatch and capability_revisions < 2:
                     revised = {**intent_plan, 'tools':[name], 'metrics':[]}
                     wanted = set(expand_tools(revised, bool(store.names()))) - offered_names
                     additions = [x for x in TOOL_SCHEMAS if x['function']['name'] in wanted]
@@ -8425,6 +8496,8 @@ def run_agent(
                 failed_attempts[failure_key] = failed_attempts.get(failure_key, 0) + 1
 
             log.append(entry)
+            if native_flow is not None and name == 'plan_request':
+                native_flow.discovery_calls.append(dict(entry))
             if verbose:
                 status = "ok" if entry["ok"] else f"FAILED ({entry.get('error')})"
                 print(f"[agent] round {round_no}: {name}({_short(args)}) -> {status}")

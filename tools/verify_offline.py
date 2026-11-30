@@ -30,6 +30,7 @@ def main() -> int:
     files += [root / name for name in [
         'tools/run_chat_acceptance.py', 'tools/kaggle_chat_acceptance.py', 'docs/LONG_CHAT.md',
         'tools/probe_causal_executor.py', 'tools/audit_request_layers.py',
+        'tools/run_native_acceptance.py', 'cases/long_prompts/video_1.md',
         'tools/run_full_evidence.py', 'tools/run_request_planner_review.py', 'tools/probe_request_planner.py',
         'tools/run_dual_stage_review.py', 'tools/run_language_acceptance.py', 'tools/probe_request_grounding.py', 'tools/probe_request_scope.py', 'tools/probe_request_flow.py', 'tools/probe_planner_state.py', 'tools/probe_request_runtime.py',
         'tests/fixtures/request_planner_v1_replies.json', 'tests/fixtures/request_planner_v2_replies.json',
@@ -52,7 +53,7 @@ def main() -> int:
             versions[name] = None
     revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True).stdout.strip()
     env = os.environ.copy()
-    env.update(PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTHONDONTWRITEBYTECODE="1", PYTHONIOENCODING="utf-8", GRADIO_ANALYTICS_ENABLED="False")
+    env.update(PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTHONDONTWRITEBYTECODE="1", PYTHONIOENCODING="utf-8", GRADIO_ANALYTICS_ENABLED="False", GEOMAG_REQUEST_FLOW="legacy")
     # A developer credential must not leak into a test request or its output.
     env.pop("SUPERMAG_LOGON", None)
     command = [sys.executable, "-B", "-m", "pytest", "-q", "-m", "not network and not live_model", "-p", "offline_test_guard", "-p", "no:cacheprovider", f"--junitxml={output / 'pytest.xml'}"]
@@ -96,7 +97,7 @@ def main() -> int:
                 print(line, end="", flush=True)
             returncode = process.wait()
     changed = [name for name, digest in hashes.items() if hashlib.sha256((root / name).read_bytes()).hexdigest() != digest]
-    report = {"time_utc": stamp, "revision": revision, "source_sha256": hashes, "pinned_qa_sha256": pinned_hashes, "versions": versions, "python": sys.version, "command": command, "exit_code": returncode, "original_files_changed_during_test": changed, "station_registry_fixture": {"source":"tests/fixtures/station_registry_snapshot.json", "retrieved_at_utc":fixture['original_fetched_at_utc'], "rows":len(fixture['stations'])}, "network_guard":"External DNS and socket connections blocked in pytest; loopback allowed.", "scope": "Offline pytest in a disposable source copy using a recorded station catalogue. Does not verify real LLM, browser rendering or current service availability."}
+    report = {"time_utc": stamp, "revision": revision, "source_sha256": hashes, "pinned_qa_sha256": pinned_hashes, "versions": versions, "python": sys.version, "command": command, "exit_code": returncode, "original_files_changed_during_test": changed, "station_registry_fixture": {"source":"tests/fixtures/station_registry_snapshot.json", "retrieved_at_utc":fixture['original_fetched_at_utc'], "rows":len(fixture['stations'])}, "network_guard":"External DNS and socket connections blocked in pytest; loopback allowed.", "flow_test_policy": "Legacy compatibility fixtures run with legacy; native integration tests explicitly select native.", "scope": "Offline pytest in a disposable source copy using a recorded station catalogue. Does not verify real LLM, browser rendering or current service availability."}
     (output / "run.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return returncode or (1 if changed else 0)
 

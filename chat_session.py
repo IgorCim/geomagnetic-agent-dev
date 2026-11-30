@@ -17,7 +17,7 @@ HANDLE = re.compile(r"\b(?:raw|derived|anomalies|anomaly|math|formula|sw|idx):[a
 DATES = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 FRAME_ARGS = {"df_descriptor", "df1", "df2", "ground_df_descriptor", "solar_wind_df_descriptor", "solar_wind_handle"}
 FETCH = {"fetch_observatory_data", "fetch_solar_wind", "fetch_geomagnetic_indices", "fetch_supermag_data"}
-from request_policy import forbids_download
+from request_policy import forbids_download, forbids_derivation, forbids_source_substitution
 from request_planner import NON_STATION_CODES
 EXCLUDE_CODES = NON_STATION_CODES
 CALCULATION_TOOLS = {"calculate_derived_components", "calculate_baseline", "calculate_derived_math",
@@ -26,8 +26,14 @@ CALCULATION_TOOLS = {"calculate_derived_components", "calculate_baseline", "calc
 
 def capture_calculation(entry: dict, name: str, payload: Any) -> None:
     """Preserve only known calculation-result fields, never model prose or credentials."""
-    if name == 'group_stations_by_mlt' and isinstance(payload, dict):
-        entry['coordinate_result'] = {k: payload[k] for k in ('bins', 'stations_mlt', 'bin_hours', 'model') if k in payload}
+    if name in {'calculate_mlt', 'group_stations_by_mlt', 'get_station_geomagnetic_coords'} and isinstance(payload, dict):
+        keys = ('mlt_hours', 'mlt_hm', 'bins', 'stations_mlt', 'bin_hours', 'model',
+                'geo_lat', 'geo_lon', 'geomag_lat', 'geomag_lon')
+        result = {k: payload[k] for k in keys if k in payload}
+        arguments = entry.get('arguments') or {}
+        result['station_code'] = arguments.get('station_code')
+        result['timestamp'] = arguments.get('timestamp')
+        entry['coordinate_result'] = result
     if name not in CALCULATION_TOOLS or not isinstance(payload, dict):
         return
     keys = ("metric", "component", "computed", "definitions", "baseline", "mode", "window", "night_hours",
@@ -121,6 +127,10 @@ class Request:
     no_source_substitution: bool = False
 
     intent: dict | None = None
+    requirements_origin: str = "legacy"
+    allowed_stations: tuple[str, ...] = ()
+    allowed_dates: tuple[str, ...] = ()
+    utc_instant: str | None = None
 
     def apply_intent(self, intent: dict) -> None:
         """Apply a validated semantic decision; keep explicit prohibitions/handles."""
@@ -201,6 +211,36 @@ class Request:
         return None
 
     def check_call(self, name: str, args: dict, store: Any) -> str | None:
+        if self.requirements_origin == 'explicit_api_and_bindings':
+            stations = set(self.allowed_stations)
+            supplied = [args.get('station_code'), args.get('equatorial_station'), args.get('reference_station')]
+            codes = args.get('stations') or []
+            supplied += [codes] if isinstance(codes,str) else list(codes)
+            if stations and any(str(code).lower() not in stations for code in supplied if code):
+                return 'Станция не относится к явно указанным целям текущего запроса.'
+            for key in FRAME_ARGS:
+                handle = args.get(key)
+                if not isinstance(handle,str):continue
+                canonical = store.aliases().get(handle.lower(),handle.lower())
+                parts = canonical.split(':')
+                if len(parts)==3 and parts[0] in {'raw','derived','math','formula','anomaly','anomalies'}:
+                    if stations and parts[1] not in stations:
+                        return 'Таблица другой станции не относится к текущему запросу.'
+                if self.allowed_dates:
+                    frame = store.get(canonical)
+                    if frame is not None and 'timestamp' in frame:
+                        import pandas as pd
+                        actual = pd.to_datetime(frame['timestamp'],utc=True,errors='coerce').dropna()
+                        if len(actual) and (actual.min().strftime('%Y-%m-%d') < min(self.allowed_dates)
+                                            or actual.max().strftime('%Y-%m-%d') > max(self.allowed_dates)):
+                            return 'Временное покрытие таблицы выходит за указанный пользователем период.'
+            supplied_days = [str(args[key])[:10] for key in ('start_date','end_date','date','timestamp') if args.get(key)]
+            if self.allowed_dates and any(day < min(self.allowed_dates) or day > max(self.allowed_dates) for day in supplied_days):
+                return 'Дата инструмента выходит за указанный пользователем период.'
+            if self.utc_instant and args.get('timestamp') and name in {'calculate_mlt','calculate_local_time','group_stations_by_mlt'}:
+                import pandas as pd
+                if pd.to_datetime(args['timestamp'],utc=True,errors='coerce') != pd.Timestamp(self.utc_instant):
+                    return 'Используй указанный пользователем момент UTC.'
         # These composite handlers download measurements internally. A ban
         # applies to effects, not just to tools whose names start with fetch.
         if self.no_fetch and name in {'calculate_eej_index', 'process_matrix_batch'}:
@@ -407,6 +447,8 @@ class Request:
             if not any(e.get('ok') and (e.get('calculation') or {}).get('metric')==metric for e in log):
                 missing.append(f'вычислить запрошенную физическую метрику {metric}')
         for tool in self.calculation_tools:
+            if self.requirements_origin == 'explicit_api_and_bindings' and tool not in self.required_operations:
+                continue  # binding constraints are not automatically requested outcomes
             if tool in self.waived_methods:continue
             if not any(e.get("ok") and e.get("tool") == tool and e.get("calculation") for e in log):
                 missing.append(f"выполнить {tool} и получить фактический результат")
@@ -475,10 +517,25 @@ class Request:
         for entry in log:
             if not entry.get("ok"):
                 continue
-            if entry.get('tool') in self.required_operations and entry.get('note'):
+            if self.requirements_origin=='explicit_api_and_bindings' and entry.get('tool')=='plan_request':
+                continue  # making tools available is not a scientific result
+            specialised = any(entry.get(key) for key in ('statistics','calculation','coordinate_result','plot','export_result'))
+            if entry.get('note') and (entry.get('tool') in self.required_operations
+                    or (self.requirements_origin=='explicit_api_and_bindings' and not specialised)):
                 lines.append(f"- {entry['tool']}: {entry['note']}")
-                if entry.get('coordinate_result'):
-                    lines.append(f"  {entry['coordinate_result']}")
+            coordinate = entry.get('coordinate_result')
+            if coordinate:
+                if 'mlt_hours' in coordinate:
+                    lines.append(f"- MLT {coordinate.get('station_code')}: {coordinate['mlt_hours']} h; "
+                                 f"UTC: {coordinate.get('timestamp')}; модель: {coordinate.get('model')}.")
+                elif 'stations_mlt' in coordinate:
+                    lines.append(f"- Секторы MLT, ширина {coordinate.get('bin_hours')} h; UTC: {coordinate.get('timestamp')}.")
+                    for item in coordinate['stations_mlt']:
+                        code, value = item.get('code'), item.get('mlt_hours')
+                        bins = [key for key, members in (coordinate.get('bins') or {}).items() if code in members]
+                        lines.append(f"  {code}: {value} h; сектор: {', '.join(bins)}.")
+                else:
+                    lines.append(f"- Координаты {coordinate.get('station_code')}: {coordinate}.")
             exported = entry.get('export_result')
             if exported:
                 members = list((exported.get('source_files') or {}).keys())
@@ -660,7 +717,7 @@ class SessionMemory:
                 return request
         request.station = request.station or station
         request.no_fetch = forbids_download(q)
-        request.no_source_substitution = bool(re.search(r'не\s+(?:подменяй|меняй)\s+источник', q))
+        request.no_source_substitution = forbids_source_substitution(q)
         outlier_text = re.sub(r'(?:а\s+)?не\s+поиск\s+выбросов|не\s+ищи\s+выбросы', '', q)
         outliers = bool(re.search(r'выброс|detect_anomalies|sigma_threshold|\boutliers?\b', outlier_text))
         request.wants_stats = bool(re.search(r"статист|медиан|\bget_statistics\b|\bstatistics\b|\bmedian\b", q)) and not outliers
@@ -674,7 +731,7 @@ class SessionMemory:
         stats_text = re.split(r"постро|график|\bplot\b", stats_text, maxsplit=1, flags=re.I)[0]
         request.components = tuple(dict.fromkeys(re.findall(r"\b(?:FORMULA|Dst|Kp|[XYZFHDI])\b", stats_text, re.I))) if request.wants_stats else ()
         request.components = tuple(c.upper() if c.casefold() == 'formula' else c for c in request.components)
-        request.no_derive = bool(re.search(r'без\s+(?:(?:скачивания|загрузки)\s+и\s+)?(?:повторного\s+)?расч[её]та\s+h\s*[/,]\s*d\s*[/,]\s*i|не\s+вызывай\s+calculate_derived_components|calculate_derived_components\s+не\s+вызывай', q))
+        request.no_derive = forbids_derivation(q)
         request.wants_derived = bool(re.search(r"\bh\s*[/,]\s*d\s*[/,]\s*i\b", q)) and not request.wants_stats and not request.no_derive
         action_text = re.sub(r"не\s+(?:рассчитывай|вычисляй|считай|применяй|вызывай|используй)\b", "", q)
         computing = bool(re.search(r"рассчита|вычисл|посчита|получи|найди|определ|примени|вызови|выполни|через|\b(?:calculate|compute|evaluate|apply|find|call|run)\b", action_text))

@@ -31,3 +31,16 @@ def enforce(intent, query):
     result = copy.deepcopy(intent)
     result.update(download=effective, reuse_only=effective == 'forbidden')
     return result, boundary
+
+
+# Existing effect rules, shared without extending their vocabulary.
+DERIVATION_BAN_PATTERN = r'без\s+(?:(?:скачивания|загрузки)\s+и\s+)?(?:повторного\s+)?расч[её]та\s+h\s*[/,]\s*d\s*[/,]\s*i|не\s+вызывай\s+calculate_derived_components|calculate_derived_components\s+не\s+вызывай'
+SOURCE_SUBSTITUTION_BAN_PATTERN = r'не\s+(?:подменяй|меняй)\s+источник'
+
+
+def forbids_derivation(text):
+    return bool(re.search(DERIVATION_BAN_PATTERN, str(text).lower()))
+
+
+def forbids_source_substitution(text):
+    return bool(re.search(SOURCE_SUBSTITUTION_BAN_PATTERN, str(text).lower()))

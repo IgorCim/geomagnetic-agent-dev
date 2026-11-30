@@ -24,7 +24,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--serve", action="store_true")
     parser.add_argument("--port", type=int, default=7861)
+    parser.add_argument("--native", action="store_true", help="Test native capability flow with a deterministic brain fixture")
     options = parser.parse_args()
+    os.environ["GEOMAG_REQUEST_FLOW"] = "native" if options.native else "legacy"
     import numpy as np
     import pandas as pd
     import project_store as ps
@@ -58,7 +60,8 @@ def main() -> int:
 
         class TestBrain:
             def chat(self, messages, tools, **kwargs):
-                if any(m.get("role") == "tool" for m in messages):
+                observed = [m for m in messages if m.get("role")=="tool"]
+                if observed and (not options.native or len(observed)>=2):
                     return {"content": "TEST FIXTURE: tool finished; inspect the tool log."}
                 query = messages[1]["content"].split("Новый запрос:\n")[-1].strip()
                 if query == "fetch":
@@ -71,6 +74,8 @@ def main() -> int:
                     name, args = "list_projects", {}
                 else:
                     name, args = "get_statistics", {"df_descriptor": "raw:irt:2024-09-10", "components": ["X"]}
+                if options.native and not observed:
+                    name, args = "plan_request", {"tools":[name],"answer":"facts"}
                 return {"content": "<tool_call>" + json.dumps({"name": name, "arguments": args}) + "</tool_call>"}
 
         # Keep the production selector: state/HTTP tests must not silently
@@ -152,7 +157,7 @@ def main() -> int:
             cleared = predict(first, "statistics")
             assert "unknown_frame" in str(cleared), "Reset retained the previous session frame"
             checks.append("Explicit New chat resets frames and conversation facts in the same HTTP session")
-            report = {"time_utc": stamp, "gradio": ga.GRADIO_VERSION, "checks": checks, "status": "PASS", "scope": "Real local Gradio HTTP queue; deterministic brain and station loader; not real Qwen or remote service validation."}
+            report = {"time_utc": stamp, "request_flow": "native" if options.native else "legacy", "gradio": ga.GRADIO_VERSION, "checks": checks, "status": "PASS", "scope": "Real local Gradio HTTP queue; deterministic brain and station loader; not real Qwen or remote service validation."}
             (evidence / "result.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
             print(json.dumps(report, ensure_ascii=False, indent=2), flush=True)
             print("EVIDENCE:", evidence, flush=True)

@@ -723,21 +723,23 @@ def make_chat_handler(brain: Any):
             )
 
         try:
-            intent_plan = core.understand_request(question, brain, store, VERBOSE)
+            from native_request_flow import enabled as native_enabled, prepare_contract
+            native = native_enabled(brain)
+            intent_plan = None if native else core.understand_request(question, brain, store, VERBOSE)
             if intent_plan and intent_plan.get('status') == 'error':
                 from request_planner import planning_failure_text
                 return answer_with(planning_failure_text(intent_plan),
                                    json.dumps(intent_plan, ensure_ascii=False))
             if store.conversation.summary_requested(question) and not (intent_plan and intent_plan.get('status') == 'ok'):
                 return answer_with(store.conversation.summary(store, saved))
-            plan = store.conversation.prepare(question, store, intent_plan)
+            plan = prepare_contract(question, store) if native else store.conversation.prepare(question, store, intent_plan)
             if plan.clarification:
                 return answer_with(plan.clarification, "Проверка запроса до вызова модели: " + plan.clarification)
             if intent_plan and intent_plan.get('status') == 'ok':
                 plan.apply_intent(intent_plan)
                 if plan.clarification:return answer_with(plan.clarification)
-            question_with_context = _context_from_history(messages, store) + plan.query
-            if core.is_bulk_query(question) and not (intent_plan and intent_plan.get('status') == 'ok' and intent_plan['mode'] in ('explain','plan','clarify')):
+            question_with_context = _context_from_history(messages, store) + (question if native else plan.query)
+            if not native and core.is_bulk_query(question) and not (intent_plan and intent_plan.get('status') == 'ok' and intent_plan['mode'] in ('explain','plan','clarify')):
                 # A matrix-scale request is the planner's job. Sending it to
                 # the single-question loop is what made a 260-cell request
                 # exhaust the tool budget halfway through.
@@ -748,14 +750,14 @@ def make_chat_handler(brain: Any):
                     verbose=VERBOSE,
                 )
             else:
-                result = core.run_bound_statistics(plan, store, verbose=VERBOSE)
+                result = None if native else core.run_bound_statistics(plan, store, verbose=VERBOSE)
                 if result is None:
                     result = run_agent(
                         question_with_context,
                         brain=brain,
                         store=store,
                         verbose=VERBOSE,
-                        routing_query=plan.query,
+                        routing_query=question if native else plan.query,
                         contract=plan,
                         intent_plan=intent_plan,
                     )

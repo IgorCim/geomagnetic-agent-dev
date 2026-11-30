@@ -1,0 +1,161 @@
+{
+  "base_revision": "9eb7ac0dc0586974e736833c14bc55be759ac087",
+  "offline": {
+    "passed": 1626,
+    "new_tests": 50,
+    "deselected": 24,
+    "network": "blocked",
+    "real_qwen": "NOT_RUN",
+    "log": "pytest.log",
+    "junit": "pytest.xml",
+    "sources": "run.json"
+  },
+  "http": {
+    "legacy": {
+      "status": "PASS",
+      "checks": 9,
+      "scope": "Real local Gradio HTTP queue; deterministic brain and station loader; not real Qwen or remote service validation."
+    },
+    "native": {
+      "status": "PASS",
+      "checks": 9,
+      "scope": "Real local Gradio HTTP queue; deterministic brain and station loader; not real Qwen or remote service validation."
+    }
+  },
+  "main_system_prompt_sha256": "579a3f739c089ea89ed7259a796ee568e11a35a0d5ed700a103662c28b73d3a3",
+  "main_system_prompt_matches_frozen": true,
+  "protected_original": {
+    "checked_files": 216,
+    "changed_files": []
+  },
+  "unchanged_components": [
+    "geomag_math.py",
+    "geomag_coords.py",
+    "geomag_analyzer.py",
+    "geomag_plotter.py",
+    "physics_engine.py",
+    "project_store.py",
+    "chart_naming.py",
+    "intermagnet_loader.py",
+    "iswa_loader.py",
+    "noaa_swpc_loader.py",
+    "space_weather_loader.py",
+    "supermag_loader.py",
+    "request_planner.py"
+  ],
+  "native_initial_schema_budget": {
+    "system_chars": 3197,
+    "schemas_chars": 3340,
+    "tools": 1,
+    "est_tokens": 1720,
+    "n_ctx": 16384
+  },
+  "live_acceptance": {
+    "status": "PENDING_REAL_QWEN",
+    "messages": 20,
+    "prompts": [
+      {
+        "phase": "language_reuse",
+        "id": "LANG-01",
+        "sha256": "55dfa804f2c958f28c64a90d3b8dba47becbd9d2d66263fd24e7b9e7c79e88eb"
+      },
+      {
+        "phase": "language_reuse",
+        "id": "LANG-02",
+        "sha256": "1546212803d4ad2d30c8c02fd65426defe3316df05b94375ad61e4a2e7dacf35"
+      },
+      {
+        "phase": "language_two_stations",
+        "id": "LANG-03",
+        "sha256": "9398663fe53fbd9b1c874af64170c3c72dabdacb92525b413058407f19b5bc16"
+      },
+      {
+        "phase": "ordinary_variants",
+        "id": "EVERYDAY-01",
+        "sha256": "a8e6dae3fbaf60f1f5ae78f849f88b017da5a09a0c21aa45b37c23efe58df60b"
+      },
+      {
+        "phase": "ordinary_variants",
+        "id": "EVERYDAY-02",
+        "sha256": "ea0717fb34a0a5146226f784a9e4d17d27a79ed65f0f63512e31fa480dfadf27"
+      },
+      {
+        "phase": "ordinary_variants",
+        "id": "EVERYDAY-03",
+        "sha256": "30cca8fd3ae9106545f3e308cd501ec7841f3e2b15ec7f79288650dd637ff0d9"
+      },
+      {
+        "phase": "ordinary_layouts",
+        "id": "LAYOUT-SETUP",
+        "sha256": "e4d4a6894e5b8f3b166543b96daf54762e99fd0e63edc48f59ee45c0f8b8853d"
+      },
+      {
+        "phase": "ordinary_layouts",
+        "id": "LAYOUT-STACK",
+        "sha256": "0e8bd7a5b5c71c629c5dfaf401f1855a4441fe7996b884bf1a028ac7f4e7e5c9"
+      },
+      {
+        "phase": "ordinary_layouts",
+        "id": "LAYOUT-SEPARATE",
+        "sha256": "ad338d265dc9b44edb3c74df188edb1f90be9c0ee0ef67d8cb2ce3c904458882"
+      },
+      {
+        "phase": "ordinary_layouts",
+        "id": "LAYOUT-OVERLAY",
+        "sha256": "507a0db70e1606feaae07278e42041a5f6c9c64437cbab57543f57b54c6cef0e"
+      },
+      {
+        "phase": "ordinary_empty_session",
+        "id": "EMPTY-SESSION",
+        "sha256": "545efdf02bbf196059ad83892d1ca0ba31877bd42acb9b15dda3d1636c63bc34"
+      },
+      {
+        "phase": "ordinary_recovery",
+        "id": "RECOVER-SETUP",
+        "sha256": "b11f21432736727b99f1121defeeba7d5c118ba81ad70a52c2a5832352ff972c"
+      },
+      {
+        "phase": "ordinary_recovery",
+        "id": "RECOVER-ERROR",
+        "sha256": "87d56e105b6323783c751d549a99d626e276146f14bdfa7a3e92b7baefd1d565"
+      },
+      {
+        "phase": "ordinary_recovery",
+        "id": "RECOVER-AFTER",
+        "sha256": "de0ae068235add7c22ae467876b12e7ee3ebdefe1f0a8d35ecee23dd2175dbc7"
+      },
+      {
+        "phase": "native_reuse_holdout",
+        "id": "NATIVE-SETUP-BOU11",
+        "sha256": "3eebf06854bc805e6522583acf640daca8b7079266ba1474abd51f5e9034ec52"
+      },
+      {
+        "phase": "native_reuse_holdout",
+        "id": "NEW-SUMMARY",
+        "sha256": "e2a37cedd2a5f767c11baf0b9c3c07211e19590d250e16b167b94799c158b5c2"
+      },
+      {
+        "phase": "native_mlt",
+        "id": "NEW-MLT",
+        "sha256": "78c1083b940e9725a0a2ad3a83cf6124b5f6773b02cbfcd27c907adb70c584d3"
+      },
+      {
+        "phase": "native_baseline",
+        "id": "NEW-BASELINE",
+        "sha256": "535675edf06ec326067f07f134089387f88a289d45d99b143c64f9ffcd1624b4"
+      },
+      {
+        "phase": "native_zip123",
+        "id": "ZIP-123",
+        "sha256": "8dc895f957a20aa7dc801773526cec37b631f195c1aa6b641d073548a1e397b4"
+      },
+      {
+        "phase": "native_zip_nested",
+        "id": "ZIP-NESTED",
+        "sha256": "cd2ff91745e02ae89405c8509288da0a7ff9aa2f4f0e6ed394f4d41332bf827a"
+      }
+    ],
+    "science": "NOT_EVALUATED"
+  },
+  "scope": "Code and HTTP integration with controlled brains/loaders; not proof of real-model natural-language task completion. Legacy compatibility fixtures and explicitly enabled native integration both included."
+}
