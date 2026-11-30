@@ -1,0 +1,15 @@
+{
+  "scope": "Bootstrap smoke using exact Git blob bytes with controlled downloader and run callback; no Qwen or live acceptance.",
+  "files_downloaded": [
+    "tools/run_paired_language_review.py",
+    "tools/paired_language_cases.py",
+    "tools/paired_language_worker.py",
+    "tools/run_native_acceptance.py",
+    "tests/fixtures/paired_language_v1.json"
+  ],
+  "compiled": true,
+  "portable_corpus_loaded": true,
+  "agent_sources_unchanged": true,
+  "bootstrap_git_sha256": "3d788c31c4c7c8404d190ecf440af8554000bf86a611a2a8457562f6601087f2",
+  "package_revision": "e541d40643945522171f1c8a6deed19769320b10"
+}
