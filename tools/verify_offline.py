@@ -31,6 +31,8 @@ def main() -> int:
         'tools/run_chat_acceptance.py', 'tools/kaggle_chat_acceptance.py', 'docs/LONG_CHAT.md',
         'tools/probe_causal_executor.py', 'tools/audit_request_layers.py',
         'tools/run_native_acceptance.py', 'cases/long_prompts/video_1.md',
+        'tools/paired_language_cases.py', 'tools/paired_language_worker.py', 'tools/run_paired_language_review.py',
+        'tests/fixtures/paired_language_v1.json',
         'tools/run_full_evidence.py', 'tools/run_request_planner_review.py', 'tools/probe_request_planner.py',
         'tools/run_dual_stage_review.py', 'tools/run_language_acceptance.py', 'tools/probe_request_grounding.py', 'tools/probe_request_scope.py', 'tools/probe_request_flow.py', 'tools/probe_planner_state.py', 'tools/probe_request_runtime.py',
         'tests/fixtures/request_planner_v1_replies.json', 'tests/fixtures/request_planner_v2_replies.json',
@@ -86,6 +88,15 @@ def main() -> int:
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 destination.write_bytes(blob)
                 pinned_hashes[f'{commit}:tools/{script}'] = digest
+        # Historical worker integration uses the exact accepted Git tree; its
+        # model is explicitly a fixture, never a live-Qwen acceptance claim.
+        baseline_revision = '9a9e21193cbdf9403e6526003effa17ff7b370a6'
+        baseline_archive = subprocess.check_output(['git', 'archive', '--format=tar', baseline_revision], cwd=root)
+        baseline_pin = checkout/'tests/qa_pins/paired_baseline.tar'
+        baseline_pin.parent.mkdir(parents=True, exist_ok=True)
+        baseline_pin.write_bytes(baseline_archive)
+        native_archive = subprocess.check_output(['git', 'archive', '--format=tar', '9526cbffc2a368d657216af89f13345b239c9488'], cwd=root)
+        (checkout/'tests/qa_pins/paired_native.tar').write_bytes(native_archive)
         print(f"Evidence: {output}", flush=True)
         print(f"Disposable checkout: {checkout}", flush=True)
         with (output / "pytest.log").open("w", encoding="utf-8") as log:

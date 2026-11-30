@@ -1,0 +1,35 @@
+{
+  "stage": "Comparison infrastructure only; no new agent improvement claimed",
+  "previous_code_unchanged": [
+    "agent_core.py",
+    "chat_session.py",
+    "gradio_app.py",
+    "native_request_flow.py",
+    "request_planner.py",
+    "request_runtime.py",
+    "request_scope.py",
+    "request_operations.py",
+    "request_policy.py",
+    "response_review.py",
+    "project_store.py",
+    "geomag_plotter.py",
+    "geomag_math.py",
+    "geomag_coords.py",
+    "physics_engine.py"
+  ],
+  "protected_original_files": 216,
+  "offline": {
+    "passed": 1650,
+    "new_comparison_checks": 24,
+    "deselected": 24,
+    "scope": "No Qwen weights or external data sources; historical child sources with an explicit fixture backend."
+  },
+  "paired_corpus_sha256": "47676ca89f3b510f2e166a8a1ff03b28835658a446fe28664474e6db80eea94b",
+  "accepted_revision": "9a9e21193cbdf9403e6526003effa17ff7b370a6",
+  "failed_control_revision": "9526cbffc2a368d657216af89f13345b239c9488",
+  "live_comparison": "PENDING_KAGGLE",
+  "future_fix": "NOT_IMPLEMENTED_IN_THIS_STAGE",
+  "full_previous_159": "PENDING_FOR_FUTURE_CANDIDATE",
+  "stress_300": "PENDING_FOR_FUTURE_CANDIDATE",
+  "science": "NOT_EVALUATED"
+}
