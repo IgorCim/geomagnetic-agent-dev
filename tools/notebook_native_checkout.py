@@ -23,7 +23,7 @@ assert not loaded and 'brain' not in globals(), (
 
 REPO_URL = 'https://github.com/IgorCim/geomagnetic-agent-dev.git'
 BRANCH = 'codex/semantic-request-planner'
-MIN_REVISION = '9eb7ac0dc0586974e736833c14bc55be759ac087'
+REVISION = '9526cbffc2a368d657216af89f13345b239c9488'
 WORKING = next((p for p in (Path('/kaggle/working'), Path('/content')) if p.is_dir()), None)
 assert WORKING is not None, 'Эта ячейка предназначена для Kaggle или Colab.'
 DIR = Path(tempfile.mkdtemp(prefix='geomagnetic_dev_', dir=WORKING))
@@ -39,9 +39,9 @@ def checkout_git(*args):
     return subprocess.check_output(['git', '-C', str(DIR), *args], text=True).strip()
 
 
+checkout_git('checkout', '--detach', REVISION)
 HEAD = checkout_git('rev-parse', 'HEAD')
-checkout_git('merge-base', '--is-ancestor', MIN_REVISION, HEAD)
-checkout_git('checkout', '--detach', HEAD)
+assert HEAD == REVISION, 'Checkout не совпал с проверенной версией.'
 required = [
     'agent_core.py', 'request_planner.py', 'native_request_flow.py', 'test_native_request_flow.py',
     'tools/run_native_acceptance.py',

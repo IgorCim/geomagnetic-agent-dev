@@ -1,0 +1,8 @@
+{
+  "tested_code_revision": "9526cbffc2a368d657216af89f13345b239c9488",
+  "bootstrap_sha256": "a3bd855d234878093246963bd3eb398a5764fcb941e64d7cac11b3bdaa0280b6",
+  "bootstrap_scope": "AST compilation and pinned dev URL/branch/revision, cold-kernel guard, native mode checked; not executed in a hosted notebook locally.",
+  "code_tests": "receipt.json",
+  "live_qwen": "PENDING",
+  "user_action": "Restart kernel, run this pinned checkout as cell 1, normal dependencies/checks/brain, then run_native_acceptance.py; retain model files."
+}
