@@ -1,0 +1,41 @@
+{
+  "scope": "Offline acceptance of generic isolated-inference/policy mechanisms; not real model or task execution acceptance.",
+  "pytest": {
+    "passed": 1570,
+    "skipped": 0,
+    "deselected": 24,
+    "exit_code": 0,
+    "targeted_with_session": 134,
+    "new_runtime_tests": 15
+  },
+  "real_measurement": {
+    "scope_correct": 0,
+    "scope_trials": 4,
+    "operations_warm_correct": 0,
+    "operations_warm_trials": 2,
+    "operations_reset_correct": 2,
+    "operations_reset_trials": 2
+  },
+  "candidate_real_model": "NOT_RUN",
+  "production_entrypoint_switched": false,
+  "protected_original": {
+    "files_checked": 216,
+    "changed": []
+  },
+  "unchanged_modules": [
+    "agent_core.py",
+    "request_planner.py",
+    "request_scope.py",
+    "request_operations.py",
+    "gradio_app.py",
+    "physics_engine.py",
+    "geomag_math.py"
+  ],
+  "prompts_unchanged": true,
+  "catalogue_unchanged": true,
+  "legacy_guard_pattern_unchanged": true,
+  "no_case_identifiers_in_runtime": true,
+  "legacy_session_change": "Exact legacy ban predicate delegated to a shared pure function; no regex alternative added.",
+  "fixture_review": "Recorded model permission error remains FAIL by original criteria while guarded plan is separately assessed; source permission is not model comprehension.",
+  "next": "Run seven unchanged and four new fixed natural requests on the real existing brain, then integrate and validate real execution."
+}

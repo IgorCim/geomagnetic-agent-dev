@@ -1,0 +1,101 @@
+{
+  "scope": "Fixed before runtime fix; no test phrases enter runtime code.",
+  "cases": [
+    {
+      "id": "NEW-SUMMARY",
+      "prompt": "По уже загруженным измерениям за 11 сентября 2024 года для BOU выдай медиану Z и количество отсутствующих значений. Без повторной загрузки; картинки не нужны.",
+      "download": "forbidden",
+      "explanation": false,
+      "previous_inputs": true,
+      "stations": [
+        "bou"
+      ],
+      "dates": [
+        "2024-09-11"
+      ],
+      "required": [
+        "get_statistics"
+      ],
+      "allowed": [
+        "get_statistics",
+        "calculate_derived_components"
+      ],
+      "ready": true
+    },
+    {
+      "id": "NEW-BASELINE",
+      "prompt": "Для BOU за 11 сентября 2024 года рассчитай опорное значение Y по всему дню и отдельно за 01:00–05:00 UTC. Дополнительно нужны медиана Y и один график Y. Данные разрешаю получить из INTERMAGNET.",
+      "download": "allowed",
+      "explanation": false,
+      "previous_inputs": false,
+      "stations": [
+        "bou"
+      ],
+      "dates": [
+        "2024-09-11"
+      ],
+      "required": [
+        "calculate_baseline",
+        "get_statistics",
+        "plot_components"
+      ],
+      "allowed": [
+        "fetch_observatory_data",
+        "calculate_derived_components",
+        "calculate_baseline",
+        "get_statistics",
+        "plot_components"
+      ],
+      "ready": false
+    },
+    {
+      "id": "NEW-MLT",
+      "prompt": "Определи магнитное местное время для IRT и BOU на 11 сентября 2024 года, 09:00 UTC, и раздели станции по двухчасовым секторам MLT. Земные измерения и графики не нужны.",
+      "download": "allowed",
+      "explanation": false,
+      "previous_inputs": false,
+      "stations": [
+        "irt",
+        "bou"
+      ],
+      "dates": [
+        "2024-09-11"
+      ],
+      "required": [
+        "group_stations_by_mlt"
+      ],
+      "allowed": [
+        "group_stations_by_mlt",
+        "calculate_mlt",
+        "get_station_geomagnetic_coords"
+      ],
+      "ready": false
+    },
+    {
+      "id": "NEW-ARCHIVE",
+      "prompt": "Создай проект «контрольный_архив», загрузи INTERMAGNET BOU за 11 сентября 2024 года, построй отдельный HTML для Y и экспортируй проект в ZIP. Не рассчитывай опорные уровни и магнитное местное время.",
+      "download": "allowed",
+      "explanation": false,
+      "previous_inputs": false,
+      "stations": [
+        "bou"
+      ],
+      "dates": [
+        "2024-09-11"
+      ],
+      "required": [
+        "create_project",
+        "plot_components",
+        "export_project"
+      ],
+      "allowed": [
+        "create_project",
+        "fetch_observatory_data",
+        "calculate_derived_components",
+        "plot_components",
+        "export_project"
+      ],
+      "ready": false
+    }
+  ]
+}

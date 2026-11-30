@@ -17,6 +17,7 @@ HANDLE = re.compile(r"\b(?:raw|derived|anomalies|anomaly|math|formula|sw|idx):[a
 DATES = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 FRAME_ARGS = {"df_descriptor", "df1", "df2", "ground_df_descriptor", "solar_wind_df_descriptor", "solar_wind_handle"}
 FETCH = {"fetch_observatory_data", "fetch_solar_wind", "fetch_geomagnetic_indices", "fetch_supermag_data"}
+from request_policy import forbids_download
 from request_planner import NON_STATION_CODES
 EXCLUDE_CODES = NON_STATION_CODES
 CALCULATION_TOOLS = {"calculate_derived_components", "calculate_baseline", "calculate_derived_math",
@@ -658,7 +659,7 @@ class SessionMemory:
                 request.clarification = "Укажите существующую дату YYYY-MM-DD."
                 return request
         request.station = request.station or station
-        request.no_fetch = bool(re.search(r"не\s+(?:скачивай|загружай|скачивать|загружать)|без\s+(?:(?:новой|повторной)\s+)?(?:загруз|скачивания)|no\s+refetch", q))
+        request.no_fetch = forbids_download(q)
         request.no_source_substitution = bool(re.search(r'не\s+(?:подменяй|меняй)\s+источник', q))
         outlier_text = re.sub(r'(?:а\s+)?не\s+поиск\s+выбросов|не\s+ищи\s+выбросы', '', q)
         outliers = bool(re.search(r'выброс|detect_anomalies|sigma_threshold|\boutliers?\b', outlier_text))

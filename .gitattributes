@@ -16,3 +16,5 @@ docs/evidence/request_scope_v3_20261129/previous_probe.txt -text -whitespace
 docs/evidence/request_scope_v3_pass_20261129/live_probe.txt -text -whitespace
 
 docs/evidence/request_flow_failure_20261129/live_probe.txt -text -whitespace
+
+docs/evidence/planner_state_live_20261130/live_probe.txt -text -whitespace
