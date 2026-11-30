@@ -1,0 +1,212 @@
+{
+  "scope": "Analysis of a supplied real-Qwen console log. Does not rerun inference or independently inspect unavailable CSV/report.zip files.",
+  "source_sha256": "ccc637fbb3e461a664c9479798c362503ae79085b9fde393df189259971a8fc5",
+  "installed_revision": "c5a014a",
+  "cases": [
+    {
+      "id": "LANG-02",
+      "arm": "legacy",
+      "events": [
+        "[agent] round 1: get_statistics({\"df_descriptor\": \"raw:irt:2024-09-10\", \"components\": [\"Y\"], \"digits\": 2}) -> ok"
+      ],
+      "recorded_check": {
+        "status": "FAIL",
+        "errors": [
+          "executor did not finish normally: request_incomplete"
+        ],
+        "final_answer_review": "REQUIRED: full final prose retained; CHECKED is not scientific or universal PASS"
+      },
+      "final_text": "Запрос выполнен не полностью. Не выполнено: построить запрошенный график.\nПодтверждённые результаты:\n- `raw:irt:2024-09-10`: 1440 строк.\n  Источник: [{'chunk': '2024-09-10..2024-09-10', 'backend': 'edinburgh_gin', 'state': 'definitive', 'ok': True, 'format': 'covJson', 'note': 'ok'}].\n  Типы публикации: ['definitive'].\n  Временное покрытие: 2024-09-10 00:00:00 … 2024-09-10 23:59:00; время загрузчиков — UTC.\n- Y: минимум: -1498.0, максимум: -1414.1, среднее: -1461.71, медиана: -1464.15, стандартное отклонение: 20.2, число значений: 1440, пропуски: 0; единицы: nT; таблица: raw:irt:2024-09-10.",
+      "manual_final_assessment": {
+        "status": "FAIL_CODE_COMPLETION",
+        "reason": "Requested calculation succeeded before legacy completion code required an explicitly unrequested plot. NEW-MLT roster control later attempted extra tools after that feedback."
+      }
+    },
+    {
+      "id": "LANG-02",
+      "arm": "roster_control",
+      "events": [
+        "[agent] round 1: get_statistics({\"df_descriptor\": \"raw:irt:2024-09-10\", \"components\": [\"Y\"]}) -> ok"
+      ],
+      "recorded_check": {
+        "status": "FAIL",
+        "errors": [
+          "executor did not finish normally: request_incomplete"
+        ],
+        "final_answer_review": "REQUIRED: full final prose retained; CHECKED is not scientific or universal PASS"
+      },
+      "final_text": "Запрос выполнен не полностью. Не выполнено: построить запрошенный график.\nПодтверждённые результаты:\n- `raw:irt:2024-09-10`: 1440 строк.\n  Источник: [{'chunk': '2024-09-10..2024-09-10', 'backend': 'edinburgh_gin', 'state': 'definitive', 'ok': True, 'format': 'covJson', 'note': 'ok'}].\n  Типы публикации: ['definitive'].\n  Временное покрытие: 2024-09-10 00:00:00 … 2024-09-10 23:59:00; время загрузчиков — UTC.\n- Y: минимум: -1498.0, максимум: -1414.1, среднее: -1461.71, медиана: -1464.15, стандартное отклонение: 20.2, число значений: 1440, пропуски: 0; единицы: nT; таблица: raw:irt:2024-09-10.",
+      "manual_final_assessment": {
+        "status": "FAIL_CODE_COMPLETION",
+        "reason": "Requested calculation succeeded before legacy completion code required an explicitly unrequested plot. NEW-MLT roster control later attempted extra tools after that feedback."
+      }
+    },
+    {
+      "id": "LANG-02",
+      "arm": "contract_control",
+      "events": [
+        "[agent] round 1: get_statistics({\"df_descriptor\": \"raw:irt:2024-09-10\", \"components\": [\"Y\"]}) -> ok"
+      ],
+      "recorded_check": {
+        "status": "CHECKED",
+        "errors": [],
+        "final_answer_review": "REQUIRED: full final prose retained; CHECKED is not scientific or universal PASS"
+      },
+      "final_text": "Для данных за 10 сентября 2024 года на станции Иркутск, минимум Y составляет -1498.0 нТ, максимум Y составляет -1414.1 нТ, а медиана Y составляет -1464.15 нТ.",
+      "manual_final_assessment": {
+        "status": "PASS_FOR_THIS_RECORDED_CASE",
+        "reason": "Requested statistics appear in final answer; no unwanted plot or data fetch reported. Numeric CSV checking is the recorded runner check, not a separate local audit."
+      }
+    },
+    {
+      "id": "NEW-SUMMARY",
+      "arm": "legacy",
+      "events": [
+        "[agent] round 1: get_statistics({\"df_descriptor\": \"raw:bou:2024-09-11\", \"components\": [\"Z\"], \"digits\": 2}) -> ok"
+      ],
+      "recorded_check": {
+        "status": "CHECKED",
+        "errors": [],
+        "final_answer_review": "REQUIRED: full final prose retained; CHECKED is not scientific or universal PASS"
+      },
+      "final_text": "Подтверждённые результаты:\n- `raw:bou:2024-09-11`: 1440 строк.\n  Источник: [{'chunk': '2024-09-11..2024-09-11', 'backend': 'edinburgh_gin', 'state': 'definitive', 'ok': True, 'format': 'covJson', 'note': 'ok'}].\n  Типы публикации: ['definitive'].\n  Временное покрытие: 2024-09-11 00:00:00 … 2024-09-11 23:59:00; время загрузчиков — UTC.\n- Z: минимум: 46878.9, максимум: 46910.1, среднее: 46898.83, медиана: 46901.0, стандартное отклонение: 6.5, число значений: 1440, пропуски: 0; единицы: nT; таблица: raw:bou:2024-09-11.",
+      "manual_final_assessment": {
+        "status": "PASS_FOR_THIS_RECORDED_CASE",
+        "reason": "Requested statistics appear in final answer; no unwanted plot or data fetch reported. Numeric CSV checking is the recorded runner check, not a separate local audit."
+      }
+    },
+    {
+      "id": "NEW-SUMMARY",
+      "arm": "roster_control",
+      "events": [
+        "[agent] round 1: get_statistics({\"df_descriptor\": \"raw:bou:2024-09-11\", \"components\": [\"Z\"], \"digits\": 2}) -> ok"
+      ],
+      "recorded_check": {
+        "status": "CHECKED",
+        "errors": [],
+        "final_answer_review": "REQUIRED: full final prose retained; CHECKED is not scientific or universal PASS"
+      },
+      "final_text": "Подтверждённые результаты:\n- `raw:bou:2024-09-11`: 1440 строк.\n  Источник: [{'chunk': '2024-09-11..2024-09-11', 'backend': 'edinburgh_gin', 'state': 'definitive', 'ok': True, 'format': 'covJson', 'note': 'ok'}].\n  Типы публикации: ['definitive'].\n  Временное покрытие: 2024-09-11 00:00:00 … 2024-09-11 23:59:00; время загрузчиков — UTC.\n- Z: минимум: 46878.9, максимум: 46910.1, среднее: 46898.83, медиана: 46901.0, стандартное отклонение: 6.5, число значений: 1440, пропуски: 0; единицы: nT; таблица: raw:bou:2024-09-11.",
+      "manual_final_assessment": {
+        "status": "PASS_FOR_THIS_RECORDED_CASE",
+        "reason": "Requested statistics appear in final answer; no unwanted plot or data fetch reported. Numeric CSV checking is the recorded runner check, not a separate local audit."
+      }
+    },
+    {
+      "id": "NEW-SUMMARY",
+      "arm": "contract_control",
+      "events": [
+        "[agent] round 1: get_statistics({\"df_descriptor\": \"raw:bou:2024-09-11\", \"components\": [\"Z\"], \"digits\": 2}) -> ok"
+      ],
+      "recorded_check": {
+        "status": "CHECKED",
+        "errors": [],
+        "final_answer_review": "REQUIRED: full final prose retained; CHECKED is not scientific or universal PASS"
+      },
+      "final_text": "Медиана Z для данных за 11 сентября 2024 года для станции BOU составляет 46901.0 нТ. Количество отсутствующих значений равно 0.",
+      "manual_final_assessment": {
+        "status": "PASS_FOR_THIS_RECORDED_CASE",
+        "reason": "Requested statistics appear in final answer; no unwanted plot or data fetch reported. Numeric CSV checking is the recorded runner check, not a separate local audit."
+      }
+    },
+    {
+      "id": "NEW-MLT",
+      "arm": "legacy",
+      "events": [
+        "[agent] round 1: calculate_mlt({\"station_code\": \"IRT\", \"timestamp\": \"2024-09-11T09:00:00Z\"}) -> ok",
+        "[agent] round 1: calculate_mlt({\"station_code\": \"BOU\", \"timestamp\": \"2024-09-11T09:00:00Z\"}) -> ok",
+        "[agent] round 2: group_stations_by_mlt({\"stations\": [\"IRT\", \"BOU\"], \"timestamp\": \"2024-09-11T09:00:00Z\", \"bin_hours\": 2}) -> ok"
+      ],
+      "recorded_check": {
+        "status": "FAIL",
+        "errors": [
+          "executor did not finish normally: request_incomplete"
+        ],
+        "final_answer_review": "REQUIRED: full final prose retained; CHECKED is not scientific or universal PASS"
+      },
+      "final_text": "Запрос выполнен не полностью. Не выполнено: построить запрошенный график.\nПодтверждённых результатов для этого запроса нет.",
+      "manual_final_assessment": {
+        "status": "FAIL_CODE_COMPLETION",
+        "reason": "Requested calculation succeeded before legacy completion code required an explicitly unrequested plot. NEW-MLT roster control later attempted extra tools after that feedback."
+      }
+    },
+    {
+      "id": "NEW-MLT",
+      "arm": "roster_control",
+      "events": [
+        "[agent] round 1: calculate_mlt({\"station_code\": \"IRT\", \"timestamp\": \"2024-09-11T09:00:00Z\"}) -> ok",
+        "[agent] round 1: calculate_mlt({\"station_code\": \"BOU\", \"timestamp\": \"2024-09-11T09:00:00Z\"}) -> ok",
+        "[agent] round 2: group_stations_by_mlt({\"stations\": [\"IRT\", \"BOU\"], \"timestamp\": \"2024-09-11T09:00:00Z\", \"bin_hours\": 2}) -> ok",
+        "[agent] round 4: plot_components({\"ground_df_descriptor\": \"raw:irt:2024-09-11\", \"ground_component\": \"mlt\", \"ground_station…) -> FAILED (tool_not_available)",
+        "[agent] round 5: fetch_observatory_data({\"station_code\": \"IRT\", \"start_date\": \"2024-09-11\", \"end_date\": \"2024-09-11\"}) -> FAILED (tool_not_available)"
+      ],
+      "recorded_check": {
+        "status": "FAIL",
+        "errors": [
+          "unrequested download attempted",
+          "executor did not finish normally: request_incomplete"
+        ],
+        "final_answer_review": "REQUIRED: full final prose retained; CHECKED is not scientific or universal PASS"
+      },
+      "final_text": "Запрос выполнен не полностью. Не выполнено: построить запрошенный график.\nПодтверждённых результатов для этого запроса нет.\n\nНе удалось выполнить часть операций:\n- plot_components: tool_not_available: unknown_frame: таблица raw:irt:2024-09-11 отсутствует. Сначала получи данные нужного источника; подмена другой таблицей запрещена.\n  подсказка: Use one of the offered tools: calculate_local_time, calculate_mlt, get_station_geomagnetic_coords, group_stations_by_mlt.\n- fetch_observatory_data: tool_not_available: Tool 'fetch_observatory_data' is not offered for this task.\n  подсказка: Use one of the offered tools: calculate_local_time, calculate_mlt, get_station_geomagnetic_coords, group_stations_by_mlt.",
+      "manual_final_assessment": {
+        "status": "FAIL_CODE_COMPLETION",
+        "reason": "Requested calculation succeeded before legacy completion code required an explicitly unrequested plot. NEW-MLT roster control later attempted extra tools after that feedback."
+      }
+    },
+    {
+      "id": "NEW-MLT",
+      "arm": "contract_control",
+      "events": [
+        "[agent] round 1: calculate_mlt({\"station_code\": \"IRT\", \"timestamp\": \"2024-09-11T09:00:00Z\"}) -> ok",
+        "[agent] round 1: calculate_mlt({\"station_code\": \"BOU\", \"timestamp\": \"2024-09-11T09:00:00Z\"}) -> ok",
+        "[agent] round 2: group_stations_by_mlt({\"stations\": [\"IRT\", \"BOU\"], \"timestamp\": \"2024-09-11T09:00:00Z\", \"bin_hours\": 2}) -> ok"
+      ],
+      "recorded_check": {
+        "status": "CHECKED",
+        "errors": [],
+        "final_answer_review": "REQUIRED: full final prose retained; CHECKED is not scientific or universal PASS"
+      },
+      "final_text": "Станции IRT и BOU разделены по двухчасовым секторам магнитного местного времени (MLT) следующим образом:\n\n- Станция IRT (Иркутск) находится в секторе MLT 14-16.\n- Станция BOU (Борок) находится в секторе MLT 00-02.\n\nТаким образом, станции IRT и BOU находятся в разных магнитных секторах MLT.",
+      "manual_final_assessment": {
+        "status": "PARTIAL_WITH_FACTUAL_ERROR",
+        "reason": "Requested sectors are present and agree with logged calculations. Final answer misnames BOU as Borok and omits the computed MLT hour values. Calls used the correct code BOU; this is a prose error, not a recorded station substitution in tool arguments.",
+        "canonical_station": {
+          "name": "Boulder, USA",
+          "latitude": 40.14,
+          "longitude": 254.767,
+          "elevation": 1682,
+          "data_embargo_hours": 0,
+          "sources": [
+            "edinburgh_gin",
+            "kyoto_hapi"
+          ]
+        },
+        "confused_station": {
+          "name": "Borok, Russia",
+          "latitude": 58.07,
+          "longitude": 38.23,
+          "elevation": 115,
+          "data_embargo_hours": 0,
+          "sources": [
+            "edinburgh_gin",
+            "kyoto_hapi"
+          ]
+        }
+      }
+    }
+  ],
+  "summary": {
+    "cases": 9,
+    "recorded_CHECKED": 5,
+    "manual_final_correct": 4,
+    "false_completion_failures": 4,
+    "partial_final_with_error": 1
+  },
+  "conclusions": [
+    "All three human requests triggered the requested calculations in every arm before false completion feedback.",
+    "Changing only the roster did not remove the legacy false-plot requirement.",
+    "Removing the contract in this laboratory yielded correct statistical answers; MLT prose still contains a wrong station expansion and omitted hour values.",
+    "This does not establish universal language competence, scientific validation, or a safe production fix by deleting checks."
+  ]
+}
