@@ -29,6 +29,7 @@ def main() -> int:
     # The replay-runner tests read the same checked-in prompt documents as Kaggle.
     files += [root / name for name in [
         'tools/run_chat_acceptance.py', 'tools/kaggle_chat_acceptance.py', 'docs/LONG_CHAT.md',
+        'tools/probe_causal_executor.py', 'tools/audit_request_layers.py',
         'tools/run_full_evidence.py', 'tools/run_request_planner_review.py', 'tools/probe_request_planner.py',
         'tools/run_dual_stage_review.py', 'tools/run_language_acceptance.py', 'tools/probe_request_grounding.py', 'tools/probe_request_scope.py', 'tools/probe_request_flow.py', 'tools/probe_planner_state.py', 'tools/probe_request_runtime.py',
         'tests/fixtures/request_planner_v1_replies.json', 'tests/fixtures/request_planner_v2_replies.json',

@@ -1,0 +1,17 @@
+{
+  "base_revision": "3b3d945c386683bcf144bd9ecae5d514997e7d76",
+  "protected_original": {
+    "files_checked": 216,
+    "changed": []
+  },
+  "production_files_changed": [],
+  "main_prompt_unchanged": true,
+  "case_prompt_sha256": "175f41df0d4ecd98395d2032907228bad6d4128ed6fba7fe19c3f65010652b9d",
+  "offline": {
+    "passed": 1576,
+    "deselected": 24,
+    "scope": "No Qwen weights or live source requests; fixture-backend integration controls only."
+  },
+  "pending": "Real Qwen: causal comparison on identical verbatim human requests and real input CSVs.",
+  "source_log_sha256": "17964b5c3e82ddc15393d7687f4ebc73cb8f36fcb9113652e321c6e9c287feb1"
+}
