@@ -1,0 +1,122 @@
+{
+  "scope": "Controlled fixture; real chart handlers, Gradio button function and ZIP engine. No Qwen inference, no remote downloads, no browser click. Installed project code unchanged.",
+  "source_revision": "f4d0a72fe882c0fb3b9f59c01a5b273d2c8eb9d4",
+  "project_chart_paths": {
+    "1": [
+      "irt/2024-09-10/IRT_2024-09-10_X_INTERMAGNET.html"
+    ],
+    "2": [
+      "irt/2024-09-10/IRT_2024-09-10_Y_INTERMAGNET.html"
+    ],
+    "3": [
+      "irt/2024-09-10/IRT_2024-09-10_Z_INTERMAGNET.html"
+    ]
+  },
+  "blocked_agent_call": {
+    "actual_zip_engine_calls": 0,
+    "next_round_schemas": [
+      "plan_request"
+    ],
+    "tool_call": {
+      "round": 1,
+      "tool": "export_project",
+      "arguments": {
+        "project_name": "qa_zip_123",
+        "folders": [
+          {
+            "path": "plots/X.html",
+            "folder": "1"
+          }
+        ]
+      },
+      "executed": false,
+      "error": "tool_not_available",
+      "ok": false,
+      "message": "Сохрани запрошенные папки в folders: ['1', '2', '3']. После ошибки нельзя заменять пользовательскую структуру обычным экспортом. Используй фактические project_chart_paths из результатов построения графиков.",
+      "hint": "Use one of the offered tools: plan_request.",
+      "available": [
+        "plan_request"
+      ]
+    }
+  },
+  "manual_button": {
+    "path": "C:\\Users\\User\\Desktop\\geomagnetic_agent — копия (2)\\verification\\zip_route_audit_hgqao46m\\exports\\full_project_babb1d12b7f14fcb9993cf1862872205.zip",
+    "filename": "full_project_babb1d12b7f14fcb9993cf1862872205.zip",
+    "html_members": [
+      "irt/2024-09-10/IRT_2024-09-10_X_INTERMAGNET.html",
+      "irt/2024-09-10/IRT_2024-09-10_Y_INTERMAGNET.html",
+      "irt/2024-09-10/IRT_2024-09-10_Z_INTERMAGNET.html"
+    ],
+    "folders": {
+      "layout": "canonical"
+    },
+    "folder_layout": "canonical",
+    "sha256": "66f7fa63299fa959a0792324a63f4478be32c8a6d64e7c6ffa9938dcee53cf46"
+  },
+  "direct_correct_tool_arguments": {
+    "path": "C:\\Users\\User\\Desktop\\geomagnetic_agent — копия (2)\\verification\\zip_route_audit_hgqao46m\\exports\\qa_zip_123.zip",
+    "filename": "qa_zip_123.zip",
+    "html_members": [
+      "1/IRT_2024-09-10_X_INTERMAGNET.html",
+      "2/IRT_2024-09-10_Y_INTERMAGNET.html",
+      "3/IRT_2024-09-10_Z_INTERMAGNET.html"
+    ],
+    "folders": {
+      "1": 1,
+      "2": 1,
+      "3": 1
+    },
+    "folder_layout": "direct",
+    "sha256": "bf5ee06d287cb58b51874f855aaed40120d2264458fffcd5b5108ee5be7e527d"
+  },
+  "archive_listing": {
+    "count": 2,
+    "creates_zip": false,
+    "files": [
+      "full_project_babb1d12b7f14fcb9993cf1862872205.zip",
+      "qa_zip_123.zip"
+    ]
+  },
+  "engine_calls": [
+    {
+      "name": "qa_zip_123",
+      "arguments": {
+        "archive_name": "full_project_babb1d12b7f14fcb9993cf1862872205.zip"
+      }
+    },
+    {
+      "name": "qa_zip_123",
+      "arguments": {
+        "root": "C:\\Users\\User\\Desktop\\geomagnetic_agent — копия (2)\\verification\\zip_route_audit_hgqao46m\\projects",
+        "archive_name": "qa_zip_123.zip",
+        "folders": {
+          "1": [
+            "irt/2024-09-10/IRT_2024-09-10_X_INTERMAGNET.html"
+          ],
+          "2": [
+            "irt/2024-09-10/IRT_2024-09-10_Y_INTERMAGNET.html"
+          ],
+          "3": [
+            "irt/2024-09-10/IRT_2024-09-10_Z_INTERMAGNET.html"
+          ]
+        },
+        "folder_layout": "direct",
+        "sort_by": null,
+        "source_order": null,
+        "include_index": true
+      }
+    }
+  ],
+  "unsupported_numeric_prose": {
+    "actual_fixture_median_Y": -1.0,
+    "final_text": "Для Y медиана 18301.7 nT.",
+    "public_ok": true,
+    "tool_calls": []
+  },
+  "unchanged_since_pre_native_commit": {
+    "project_store.py:export_project": true,
+    "gradio_app.py:_make_zip": true,
+    "agent_core.py:_handle_export_project": true
+  },
+  "status": "INVESTIGATION_COMPLETED; NATIVE CANDIDATE STILL REJECTED"
+}

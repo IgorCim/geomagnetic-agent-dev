@@ -1,0 +1,54 @@
+{
+  "source_user_log_sha256": "f6d101add3fbb28f67423a11d88a0a067890dfdb49bd955c7fa060ea8c51f349",
+  "engine_evidence_sha256": "1d7f92c1a0d7aad3bfdf1be4dfda99631e44407b132b6169ede8afaa7266144a",
+  "original_acceptance": {
+    "pass_count": 6,
+    "fail_count": 14,
+    "changed": false
+  },
+  "root_cause_accounting": {
+    "directly_unsatisfied_messages": 11,
+    "dependent_messages": 3,
+    "dependent_ids": [
+      "LAYOUT-STACK",
+      "LAYOUT-SEPARATE",
+      "LAYOUT-OVERLAY"
+    ],
+    "distinct_cause_count": "NOT_ESTABLISHED"
+  },
+  "routes": {
+    "button": [
+      "Gradio build_zip.click",
+      "gradio_app._make_zip",
+      "project_store.export_project (canonical tree)"
+    ],
+    "agent": [
+      "make_chat_handler",
+      "run_agent capability selection and contract.check_call",
+      "_handle_export_project",
+      "project_store.export_project (requested folders)"
+    ],
+    "download_list": [
+      "_project_archives",
+      "read existing export manifests; no archive created"
+    ]
+  },
+  "confirmed_code_defects": [
+    "schema availability depends on validity of arguments before that schema was shown",
+    "native answer=None permits unsupported numerical prose without scientific calls"
+  ],
+  "model_observations_without_exclusive_causal_claim": [
+    "Y labelled with previous H numbers without get_statistics",
+    "BOU/BOX station-name confusion in prose",
+    "ZIP-123: no create_project and one stacked chart rather than three files",
+    "NEW-MLT: both MLT values delivered, grouping omitted",
+    "RECOVER-ERROR: plain Python explanation instead of formula-interpreter validation"
+  ],
+  "not_proven": [
+    "ZIP writing engine failure",
+    "Gradio manual button failure",
+    "all fourteen failures caused exclusively by natural-language understanding",
+    "all fourteen failures caused exclusively by code"
+  ],
+  "scope": "Controlled operational investigation plus real user transcript; no model weights, production source or original repository changes."
+}

@@ -1,0 +1,21 @@
+{
+  "scope": "Controlled same-input routing comparison with scripted prose, not a Qwen language comparison; legacy semantic JSON planner inactive for ScriptedBrain.",
+  "prompt": "Хорошо, картинку больше не делай. Для этих же измерений скажи, сколько значений Y отсутствует и чему равна медиана Y. Не скачивай повторно.",
+  "observations": [
+    {
+      "flow": "legacy",
+      "model_calls": 3,
+      "statistics_calls": [],
+      "actual_median": -2.0,
+      "answer": "Запрос выполнен не полностью. Не выполнено: получить статистику через get_statistics, components=['Y'].\nПодтверждённых результатов для этого запроса нет."
+    },
+    {
+      "flow": "native",
+      "model_calls": 1,
+      "statistics_calls": [],
+      "actual_median": -2.0,
+      "answer": "Контролируемый неправильный ответ: медиана Y = 18301.7 nT."
+    }
+  ],
+  "observed_difference": "Neither route computed statistics in this counterexample. Legacy rejected the unsupported statistics claim; native exposed it. This isolates a completion-guard difference without testing Qwen language ability."
+}
