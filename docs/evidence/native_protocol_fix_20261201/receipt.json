@@ -35,5 +35,7 @@
   "live_qwen": "NOT_RUN",
   "release": "NOT_ACCEPTED",
   "full_previous_live_suites": "PENDING",
-  "science": "NOT_EVALUATED"
+  "science": "NOT_EVALUATED",
+  "candidate_revision": "5d662d2837bdab6d41aadb1af20be2675d05abad",
+  "live_launcher": "tools/kaggle_testing_md_candidate.py"
 }

@@ -1,0 +1,11 @@
+{
+  "bootstrap": "tools/kaggle_testing_md_candidate.py",
+  "candidate_revision": "5d662d2837bdab6d41aadb1af20be2675d05abad",
+  "verified_component_count": 8,
+  "git_objects_present": "PASS",
+  "git_object_fetch_without_checkout": "PASS",
+  "same_existing_brain": "PASS",
+  "corpus_kind": "testing_md",
+  "real_inference_calls": 0,
+  "scope": "Controlled loader test using exact Git blobs; not a Qwen acceptance run"
+}
