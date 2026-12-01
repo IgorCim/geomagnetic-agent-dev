@@ -1,0 +1,9 @@
+{
+  "scope": "Controlled loader smoke; no Qwen inference. Actual reassessment tested separately with real exports.",
+  "historical_targets": 8,
+  "preparation_messages": 13,
+  "files_verified_per_loader": 8,
+  "live_package": "3419a2245fd4cf9e3859327bf0d11bcfbcb45d09",
+  "regrade_bootstrap_sha256": "418ed716f9fcd2f6b5ddef5c42cddc781f512026ed3f86f49276aa90b69ece39",
+  "live_bootstrap_sha256": "693c2fc4f353e6da4fcdd804cd9f1c5b409ab57809922dd1c2ec3fd27abd2327"
+}
