@@ -150,7 +150,8 @@ def assess(card, record, artifacts):
 
 def summarize(jobs):
     matrix={};counts={}
-    expected_jobs={source+'/'+wording for source in ('accepted','failed_native') for wording in ('original','natural')}
+    candidate_name='candidate' if any(j['source']=='candidate' for j in jobs) else 'failed_native'
+    expected_jobs={source+'/'+wording for source in ('accepted',candidate_name) for wording in ('original','natural')}
     present=set()
     for job in jobs:
         label=job['source']+'/'+job['wording'];present.add(label)

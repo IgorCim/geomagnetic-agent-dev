@@ -7878,7 +7878,14 @@ def run_agent(
     # (which metrics were recognised, whether it was read as a bulk job, how
     # many tokens the schemas cost).
     if native_flow is not None:
-        schemas = [discovery_schema()]
+        try:
+            schemas = native_flow.initial_schemas(brain, user_query, TOOL_SCHEMAS, prompt, prompt_budget)
+        except (ValueError, TypeError, KeyError, RuntimeError) as exc:
+            if verbose:print('[CAPABILITY SELECTION FAILED]', type(exc).__name__)
+            return {'ok':False, 'error':'capability_selection_failed',
+                    'stop_reason':'capability_selection_failed',
+                    'text':'Не удалось выбрать проверяемые инструменты для запроса. Операции не выполнялись.',
+                    'plots':[], 'tool_calls':[], 'request_plan':native_flow.result()}
         selection = None
     elif tools is not None:
         schemas = tools
@@ -8110,7 +8117,7 @@ def run_agent(
                 facts = contract.facts(log, store)
                 actual = [e for e in log if e.get('ok') and e.get('tool') != 'plan_request']
                 missing = contract.missing(log, store)
-                factual = native_flow.answer == 'facts'
+                factual = native_flow.answer not in ('explanation', 'plan')
                 refusals = [e for e in log if e.get('tool')!='plan_request' and e.get('error')
                             and e.get('error')!='capability_schema_added']
                 if factual and not actual and not missing and refusals:
@@ -8321,7 +8328,7 @@ def run_agent(
                 from request_planner import CAPABILITIES, expand_tools
                 mismatch = contract.check_call(name, args, store) if contract is not None else None
                 candidate = next((x for x in TOOL_SCHEMAS if x['function']['name'] == name), None)
-                if native_flow is not None and candidate and name in CAPABILITIES and not mismatch:
+                if native_flow is not None and candidate and name in CAPABILITIES:
                     try:
                         schemas, _ = native_flow.add(name, TOOL_SCHEMAS, prompt, prompt_budget)
                         offered_names = {x['function']['name'] for x in schemas}

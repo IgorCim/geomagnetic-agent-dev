@@ -207,3 +207,60 @@ def test_valid_mlt_display_formats_are_not_misclassified_as_language_failure(ans
 
 def test_wrong_mlt_value_is_not_accepted_as_rounding():
     assert not CASES['mlt_present'](18.9387,'IRT 8.94 h or 08:56')
+
+
+def test_evidence_bundle_contains_real_files_and_excludes_snapshot_sources(tmp_path):
+    import hashlib
+    import zipfile
+    import json
+    import runpy
+    module=runpy.run_path(str(Path(__file__).parent/'tools/run_paired_language_review.py'))
+    directory=tmp_path/'run';directory.mkdir()
+    (directory/'report.json').write_text('{}',encoding='utf-8')
+    (directory/'chart.html').write_text('ACTUAL CHART FIXTURE',encoding='utf-8')
+    (directory/'result.zip').write_bytes(b'ACTUAL EXPORT FIXTURE')
+    (directory/'sources').mkdir()
+    (directory/'sources'/'old.log').write_text('DO NOT INCLUDE',encoding='utf-8')
+    archive=tmp_path/'evidence.zip'
+    module['bundle_evidence'](directory,archive)
+    with zipfile.ZipFile(archive) as z:
+        assert set(z.namelist())=={'report.json','chart.html','result.zip','evidence_files.json'}
+        manifest=json.loads(z.read('evidence_files.json'))
+        assert manifest['result.zip']==hashlib.sha256(b'ACTUAL EXPORT FIXTURE').hexdigest()
+        assert z.read('chart.html')==b'ACTUAL CHART FIXTURE'
+
+
+def test_candidate_child_really_uses_constrained_routing_before_executor(tmp_path):
+    class RoutedBackend(Backend):
+        def create_chat_completion(self,**kwargs):
+            assert self.cache is None
+            self.arguments.append(copy.deepcopy(kwargs))
+            text=(json.dumps({'tools':[],'answer':'plan'}) if 'response_format' in kwargs
+                  else 'CONTROLLED FIXTURE: research plan, no execution.')
+            return {'choices':[{'message':{'content':text}}]}
+    backend=RoutedBackend();cache=backend.cache
+    import agent_core as ac
+    hashes={p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in ROOT.glob('*.py')}
+    with RUN['model_server'](backend,tmp_path/'rpc') as server:
+        job=dict(source='candidate',wording='original',revision='0'*40,snapshot=str(ROOT),
+            output=str(tmp_path/'output'),endpoint=server['endpoint'],
+            model=dict(temperature=0.17,max_tokens=31,n_ctx=16384),source_sha256=hashes,
+            criteria=str(ROOT/'tools/paired_language_cases.py'),archive_checker=str(ROOT/'tools/run_native_acceptance.py'),
+            plan=[dict(id='fixture',cases=[dict(id='FIXTURE',prompt='Предложи план без вычислений.',expected=dict(kind='missing'))])],
+            scope='CONTROLLED CURRENT-SOURCE WIRE TEST; NOT LIVE QWEN ACCEPTANCE')
+        result=RUN['launch_worker'](job,tmp_path/'job.json',server['token'],lambda s:s)
+    assert result['status']=='RECORDED' and not result['source_files_changed']
+    assert len(backend.arguments)==2
+    assert 'response_format' in backend.arguments[0] and 'tools' in backend.arguments[1]
+    assert result['phases'][0]['turns'][0]['answer'].startswith('CONTROLLED FIXTURE')
+    assert backend.cache is cache
+
+
+def test_candidate_summary_uses_distinct_labels_without_claiming_acceptance():
+    jobs=[dict(source=s,wording=w,status='RECORDED',phases=[dict(turns=[
+        dict(id=str(i),check=dict(status='CHECKED')) for i in range(14)])])
+        for s in ('accepted','candidate') for w in ('original','natural')]
+    result=CASES['summarize'](jobs)
+    assert result['status']=='RECORDED_FOR_COMPARISON' and not result['missing_jobs']
+    assert 'candidate/original' in result['counts'] and result['release']=='NOT_ACCEPTED'

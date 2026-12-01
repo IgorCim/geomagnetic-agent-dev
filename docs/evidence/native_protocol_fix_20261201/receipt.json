@@ -1,0 +1,39 @@
+{
+  "stage": "Native protocol candidate; live Qwen acceptance pending",
+  "parent_revision": "4db9e6dcdfdd7058252938fa828d3286e1de346b",
+  "tested_worktree": true,
+  "offline": {
+    "passed": 1688,
+    "deselected": 24,
+    "exit_code": 0,
+    "source_changed_during_tests": []
+  },
+  "controls_before": {
+    "failed": 6,
+    "source": "9526cbffc2a368d657216af89f13345b239c9488",
+    "log": "before.log"
+  },
+  "new_controls": 17,
+  "protected_original_files": 216,
+  "protected_original_unchanged": true,
+  "unchanged_from_accepted": [
+    "project_store.export_project",
+    "geomag_plotter.plot_components",
+    "agent_core._handle_export_project",
+    "agent_core._handle_plot_components",
+    "gradio_app._make_zip"
+  ],
+  "production_changes": [
+    "native capability selection before execution using existing discovery schema",
+    "unplanned facts require actual execution evidence",
+    "schema discovery independent of argument validation",
+    "repeated same schema availability does not consume revision quota",
+    "partial nickname recognition is not a closed list of requested stations"
+  ],
+  "prompts_and_catalogue_changed": false,
+  "corpus_sha256": "85e7b04b074a225b44d09d3fa9bd0dc2544c3bc9b491b109e37664413bf270da",
+  "live_qwen": "NOT_RUN",
+  "release": "NOT_ACCEPTED",
+  "full_previous_live_suites": "PENDING",
+  "science": "NOT_EVALUATED"
+}

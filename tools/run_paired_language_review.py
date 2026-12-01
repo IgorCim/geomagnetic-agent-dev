@@ -1,7 +1,7 @@
 """Paired historical/current review using separate processes and one loaded Qwen.
 
-This diagnoses regressions before another production change. Both snapshots are
-immutable controls, not a newly accepted fix. No second model is loaded.
+Compare immutable historical and experimental source trees. A recorded comparison
+is not release acceptance. No second model is loaded.
 """
 from __future__ import annotations
 from contextlib import contextmanager
@@ -174,8 +174,27 @@ def input_comparison(jobs):
                 scope='Compare only actual common raw station/day tables, not missing datasets or independent model interpretations.')
 
 
-def run(brain, *, repository=None, output_parent=None, corpus_kind='video'):
-    """Four controls: accepted/failed-native × original/natural. 56 messages."""
+def bundle_evidence(directory, archive):
+    """Keep the actual charts/exports with logs, excluding imported source trees."""
+    directory=Path(directory)
+    files=[]
+    for path in sorted(directory.rglob('*')):
+        relative=path.relative_to(directory)
+        if (path.is_file() and not path.is_symlink() and 'sources' not in relative.parts
+                and path.suffix in {'.json','.log','.csv','.md','.html','.zip'}):
+            files.append((path,relative.as_posix()))
+    with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as bundle:
+        for path,name in files:bundle.write(path,name)
+        bundle.writestr('evidence_files.json',json.dumps(
+            {name:hashlib.sha256(path.read_bytes()).hexdigest() for path,name in files},
+            ensure_ascii=False,indent=2))
+
+
+def run(brain, *, repository=None, output_parent=None, corpus_kind='video', candidate_revision=None):
+    """Compare immutable baseline/candidate sources with both frozen wordings."""
+    candidate_name = 'candidate' if candidate_revision is not None else 'failed_native'
+    compared_revision = FAILED_NATIVE if candidate_revision is None else candidate_revision
+    if not isinstance(compared_revision,str) or not __import__('re').fullmatch(r'[0-9a-f]{40}', compared_revision):raise ValueError('full candidate revision required')
     repository=Path(repository or __import__('agent_core').__file__).resolve()
     if repository.is_file():repository=repository.parent
     remote=subprocess.check_output(['git','-C',str(repository),'remote','get-url','origin'],text=True).strip()
@@ -187,7 +206,7 @@ def run(brain, *, repository=None, output_parent=None, corpus_kind='video'):
     backend=getattr(brain._llm,'backend',brain._llm)
     if not isinstance(backend,llama_cpp.Llama):
         raise TypeError('Для живого сравнения нужны настоящие загруженные веса, не тестовый backend.')
-    for revision in (BASELINE,FAILED_NATIVE):
+    for revision in (BASELINE,compared_revision):
         found=subprocess.run(['git','-C',str(repository),'cat-file','-e',revision+'^{commit}'],capture_output=True)
         if found.returncode:
             raise RuntimeError('В dev-checkout нет полной истории для сравнения. Исходники загруженного агента не перезаписывай.')
@@ -205,7 +224,7 @@ def run(brain, *, repository=None, output_parent=None, corpus_kind='video'):
     originals=(brain._llm,brain._temperature,brain._max_tokens,brain._n_ctx,getattr(brain._llm,'cache',None))
     snapshot_root=directory/'sources';snapshot_root.mkdir()
     snapshots={}
-    for name,revision in [('accepted',BASELINE),('failed_native',FAILED_NATIVE)]:
+    for name,revision in [('accepted',BASELINE),(candidate_name,compared_revision)]:
         target=snapshot_root/name
         hashes=extract_snapshot(repository,revision,target)
         snapshots[name]=dict(path=str(target),revision=revision,hashes=hashes)
@@ -222,15 +241,15 @@ def run(brain, *, repository=None, output_parent=None, corpus_kind='video'):
         python=sys.version,versions=versions,
         inference_policy='One existing parent backend; identical reset and external-cache isolation for both historical source snapshots.',
         source_snapshots={k:dict(revision=v['revision'],source_sha256=v['hashes']) for k,v in snapshots.items()},
-        candidate='Previously rejected native control; NOT A NEW FIX',science='NOT_EVALUATED')
+        candidate=('Unaccepted candidate '+compared_revision if candidate_revision else 'Previously rejected native control; NOT A NEW FIX'),science='NOT_EVALUATED')
     write_json(directory/'report.json',report,redact)
     targets=len(corpus['pairs'])
     print('Парное сравнение:',targets,'точных запросов и их естественные эквиваленты × 2 снимка. Подготовка учитывается отдельно.',flush=True)
-    print('Эталон 9a9e211 и неуспешный native 9526cbf. Это диагностика до следующей правки; не новая приёмка.',flush=True)
+    print('Эталон 9a9e211 и',candidate_name,compared_revision[:7]+'. Приёмка ещё не выдана.',flush=True)
     try:
         with model_server(brain._llm,directory/'model_calls',redact) as server:
             for wording in ('original','natural'):
-                for source in ('accepted','failed_native'):
+                for source in ('accepted',candidate_name):
                     snapshot=snapshots[source];output=directory/'runs'/source/wording
                     job=dict(source=source,wording=wording,revision=snapshot['revision'],snapshot=snapshot['path'],
                         output=str(output),endpoint=server['endpoint'],model=model,source_sha256=snapshot['hashes'],
@@ -256,10 +275,7 @@ def run(brain, *, repository=None, output_parent=None, corpus_kind='video'):
             report['status']='SOURCE_CHANGED'
         write_json(directory/'report.json',report,redact)
         archive=directory.with_suffix('.zip')
-        with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as bundle:
-            for path in sorted(directory.rglob('*')):
-                if path.is_file() and 'sources' not in path.relative_to(directory).parts and path.suffix in {'.json','.log','.csv','.md'}:
-                    bundle.write(path,path.relative_to(directory).as_posix())
+        bundle_evidence(directory,archive)
         print('Результаты:',directory,'\nZIP журналов:',archive,flush=True)
     for case,row in report['matrix'].items():print(case,json.dumps(row,ensure_ascii=False),flush=True)
     print('Общий PASS не выдан. Нужны сравнение ответов, полная прежняя регрессия и стресс.',flush=True)

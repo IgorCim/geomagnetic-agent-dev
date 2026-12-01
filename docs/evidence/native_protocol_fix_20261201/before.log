@@ -1,0 +1,139 @@
+FFFFFF                                                                   [100%]
+================================== FAILURES ===================================
+__ test_real_backend_selects_before_first_execution_with_unchanged_catalogue __
+
+store = <agent_core.FrameStore object at 0x000002DB25323650>
+
+    def test_real_backend_selects_before_first_execution_with_unchanged_catalogue(store):
+        backend=Backend([response(json.dumps({'tools':['get_statistics'],'answer':'facts'})),
+            response(calls=[tool('get_statistics',df_descriptor='raw:irt:2024-09-10',components=['Y'])]),
+            response('Invented prose is not scientific evidence.')])
+        result=ac.run_agent('Нужна медиана Y из raw:irt:2024-09-10 без загрузки.',
+                            brain=ac.LlamaBrain(backend),store=store,verbose=False)
+        assert result['ok'],result
+>       first, executor=backend.requests[:2]
+        ^^^^^^^^^^^^^^^
+E       ValueError: not enough values to unpack (expected 2, got 1)
+
+test_native_protocol_regressions.py:49: ValueError
+---------------------------- Captured stdout call -----------------------------
+[PROMPT BUDGET] system=3287ch schemas=3340ch tools=1 est_tokens=1743 / 16384
+
+[DEBUG] RAW LLM OUTPUT FOR PARSING:
+'{\'content\': \'{"tools": ["get_statistics"], "answer": "facts"}\', \'tool_calls\': None}'
+
+_ test_unexecuted_file_claim_is_not_a_success_even_without_optional_discovery[\u0413\u0440\u0430\u0444\u0438\u043a \u0433\u043e\u0442\u043e\u0432: imaginary.png] _
+
+store = <agent_core.FrameStore object at 0x000002DB2532EED0>
+claim = 'График готов: imaginary.png'
+
+    @pytest.mark.parametrize('claim',['График готов: imaginary.png','Архив готов: phantom.zip'])
+    def test_unexecuted_file_claim_is_not_a_success_even_without_optional_discovery(store,claim):
+        result=ac.run_agent('Построй график и сохрани результат.',brain=ac.ScriptedBrain([{'content':claim}]),store=store,verbose=False)
+>       assert not result['ok'] and result['error']=='request_incomplete'
+E       assert (not True)
+
+test_native_protocol_regressions.py:76: AssertionError
+---------------------------- Captured stdout call -----------------------------
+
+[DEBUG] RAW LLM OUTPUT FOR PARSING:
+"{'content': 'График готов: imaginary.png'}"
+
+_ test_unexecuted_file_claim_is_not_a_success_even_without_optional_discovery[\u0410\u0440\u0445\u0438\u0432 \u0433\u043e\u0442\u043e\u0432: phantom.zip] _
+
+store = <agent_core.FrameStore object at 0x000002DB2532EFF0>
+claim = 'Архив готов: phantom.zip'
+
+    @pytest.mark.parametrize('claim',['График готов: imaginary.png','Архив готов: phantom.zip'])
+    def test_unexecuted_file_claim_is_not_a_success_even_without_optional_discovery(store,claim):
+        result=ac.run_agent('Построй график и сохрани результат.',brain=ac.ScriptedBrain([{'content':claim}]),store=store,verbose=False)
+>       assert not result['ok'] and result['error']=='request_incomplete'
+E       assert (not True)
+
+test_native_protocol_regressions.py:76: AssertionError
+---------------------------- Captured stdout call -----------------------------
+
+[DEBUG] RAW LLM OUTPUT FOR PARSING:
+"{'content': 'Архив готов: phantom.zip'}"
+
+_ test_partial_nickname_recognition_does_not_forbid_unrecognised_requested_stations[\u0412 \u043f\u0440\u043e\u0435\u043a\u0442 \u043d\u0443\u0436\u043d\u044b \u0438\u0437\u043c\u0435\u0440\u0435\u043d\u0438\u044f \u0418\u0440\u043a\u0443\u0442\u0441\u043a\u0430 \u0438 \u0411\u043e\u0443\u043b\u0434\u0435\u0440\u0430 \u0437\u0430 10 \u0441\u0435\u043d\u0442\u044f\u0431\u0440\u044f 2024 \u0433\u043e\u0434\u0430.] _
+
+store = <agent_core.FrameStore object at 0x000002DB2532CEF0>
+query = 'В проект нужны измерения Иркутска и Боулдера за 10 сентября 2024 года.'
+
+    @pytest.mark.parametrize('query',[
+        'В проект нужны измерения Иркутска и Боулдера за 10 сентября 2024 года.',
+        'Раздели Иркутск, Боулдер и Алибауг по магнитному местному времени на 10 сентября 2024 года.'
+    ])
+    def test_partial_nickname_recognition_does_not_forbid_unrecognised_requested_stations(store,query):
+        contract=nf.prepare_contract(query,store)
+>       assert not contract.allowed_stations and contract.station is None
+E       AssertionError: assert (not ('irt',))
+E        +  where ('irt',) = Request(query='В проект нужны измерения Иркутска и Боулдера за 10 сентября 2024 года.', date='2024-09-10', fetch_date=...rements_origin='explicit_api_and_bindings', allowed_stations=('irt',), allowed_dates=('2024-09-10',), utc_instant=None).allowed_stations
+
+test_native_protocol_regressions.py:92: AssertionError
+_ test_partial_nickname_recognition_does_not_forbid_unrecognised_requested_stations[\u0420\u0430\u0437\u0434\u0435\u043b\u0438 \u0418\u0440\u043a\u0443\u0442\u0441\u043a, \u0411\u043e\u0443\u043b\u0434\u0435\u0440 \u0438 \u0410\u043b\u0438\u0431\u0430\u0443\u0433 \u043f\u043e \u043c\u0430\u0433\u043d\u0438\u0442\u043d\u043e\u043c\u0443 \u043c\u0435\u0441\u0442\u043d\u043e\u043c\u0443 \u0432\u0440\u0435\u043c\u0435\u043d\u0438 \u043d\u0430 10 \u0441\u0435\u043d\u0442\u044f\u0431\u0440\u044f 2024 \u0433\u043e\u0434\u0430.] _
+
+store = <agent_core.FrameStore object at 0x000002DB2532E720>
+query = 'Раздели Иркутск, Боулдер и Алибауг по магнитному местному времени на 10 сентября 2024 года.'
+
+    @pytest.mark.parametrize('query',[
+        'В проект нужны измерения Иркутска и Боулдера за 10 сентября 2024 года.',
+        'Раздели Иркутск, Боулдер и Алибауг по магнитному местному времени на 10 сентября 2024 года.'
+    ])
+    def test_partial_nickname_recognition_does_not_forbid_unrecognised_requested_stations(store,query):
+        contract=nf.prepare_contract(query,store)
+>       assert not contract.allowed_stations and contract.station is None
+E       AssertionError: assert (not ('irt',))
+E        +  where ('irt',) = Request(query='Раздели Иркутск, Боулдер и Алибауг по магнитному местному времени на 10 сентября 2024 года.', date='202...rements_origin='explicit_api_and_bindings', allowed_stations=('irt',), allowed_dates=('2024-09-10',), utc_instant=None).allowed_stations
+
+test_native_protocol_regressions.py:92: AssertionError
+___ test_invalid_export_arguments_do_not_prevent_receiving_the_real_schema ____
+
+store = <agent_core.FrameStore object at 0x000002DB2532F890>
+
+    def test_invalid_export_arguments_do_not_prevent_receiving_the_real_schema(store):
+        calls=[]
+        def export(args, current):
+            calls.append(args)
+            return {'ok':True},'Controlled export fixture'
+        from unittest.mock import patch
+        brain=ac.ScriptedBrain([
+            {'tool_calls':[tool('plan_request',tools=['get_statistics'],answer='facts')]},
+            {'tool_calls':[tool('export_project',name='p')]},
+            {'tool_calls':[tool('export_project',name='p',folders={'1':['irt/2024-09-10/x.html']})]},
+            {'content':'done'}])
+        with patch.dict(ac.HANDLERS,export_project=export):
+            result=ac.run_agent('Экспортируй проект p. В папку "1" положи график.',brain=brain,store=store,verbose=False)
+>       assert result['tool_calls'][0]['error']=='capability_schema_added'
+E       AssertionError: assert 'tool_not_available' == 'capability_schema_added'
+E         
+E         - capability_schema_added
+E         + tool_not_available
+
+test_native_protocol_regressions.py:116: AssertionError
+---------------------------- Captured stdout call -----------------------------
+
+[DEBUG] RAW LLM OUTPUT FOR PARSING:
+"{'tool_calls': [{'function': {'name': 'plan_request', 'arguments': {'tools': ['get_statistics'], 'answer': 'facts'}}}]}"
+
+
+[DEBUG] RAW LLM OUTPUT FOR PARSING:
+"{'tool_calls': [{'function': {'name': 'export_project', 'arguments': {'name': 'p'}}}]}"
+
+
+[DEBUG] RAW LLM OUTPUT FOR PARSING:
+"{'tool_calls': [{'function': {'name': 'export_project', 'arguments': {'name': 'p', 'folders': {'1': ['irt/2024-09-10/x.html']}}}}]}"
+
+
+[DEBUG] RAW LLM OUTPUT FOR PARSING:
+"{'content': 'done'}"
+
+=========================== short test summary info ===========================
+FAILED test_native_protocol_regressions.py::test_real_backend_selects_before_first_execution_with_unchanged_catalogue
+FAILED test_native_protocol_regressions.py::test_unexecuted_file_claim_is_not_a_success_even_without_optional_discovery[\u0413\u0440\u0430\u0444\u0438\u043a \u0433\u043e\u0442\u043e\u0432: imaginary.png]
+FAILED test_native_protocol_regressions.py::test_unexecuted_file_claim_is_not_a_success_even_without_optional_discovery[\u0410\u0440\u0445\u0438\u0432 \u0433\u043e\u0442\u043e\u0432: phantom.zip]
+FAILED test_native_protocol_regressions.py::test_partial_nickname_recognition_does_not_forbid_unrecognised_requested_stations[\u0412 \u043f\u0440\u043e\u0435\u043a\u0442 \u043d\u0443\u0436\u043d\u044b \u0438\u0437\u043c\u0435\u0440\u0435\u043d\u0438\u044f \u0418\u0440\u043a\u0443\u0442\u0441\u043a\u0430 \u0438 \u0411\u043e\u0443\u043b\u0434\u0435\u0440\u0430 \u0437\u0430 10 \u0441\u0435\u043d\u0442\u044f\u0431\u0440\u044f 2024 \u0433\u043e\u0434\u0430.]
+FAILED test_native_protocol_regressions.py::test_partial_nickname_recognition_does_not_forbid_unrecognised_requested_stations[\u0420\u0430\u0437\u0434\u0435\u043b\u0438 \u0418\u0440\u043a\u0443\u0442\u0441\u043a, \u0411\u043e\u0443\u043b\u0434\u0435\u0440 \u0438 \u0410\u043b\u0438\u0431\u0430\u0443\u0433 \u043f\u043e \u043c\u0430\u0433\u043d\u0438\u0442\u043d\u043e\u043c\u0443 \u043c\u0435\u0441\u0442\u043d\u043e\u043c\u0443 \u0432\u0440\u0435\u043c\u0435\u043d\u0438 \u043d\u0430 10 \u0441\u0435\u043d\u0442\u044f\u0431\u0440\u044f 2024 \u0433\u043e\u0434\u0430.]
+FAILED test_native_protocol_regressions.py::test_invalid_export_arguments_do_not_prevent_receiving_the_real_schema
+6 failed, 8 deselected in 11.16s

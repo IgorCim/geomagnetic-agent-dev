@@ -108,10 +108,11 @@ Known table, component, expression, folder and effect checks remain active.
         roles |= {c.lower() for c in re.findall(r'[A-Za-z]{3}',match[1]) if c.upper() not in registry.NON_STATION_CODES and c.lower()!='and'}
     handles = re.findall(r'\b(?:raw|derived|math|formula):([a-zA-Z]{3}):',entities)
     roles |= {c.lower() for c in handles}
-    aliases_found = registry.mentioned_stations(entities,aliases)
     unresolved = candidates - known - roles
     # An ambiguous abbreviation is not permission to impose a partial target set.
-    codes = (roles | (candidates & known) | aliases_found) if not unresolved else set()
+    # Only literal codes/handles establish a closed set. A lexical nickname
+    # match does not prove that every naturally named station was recognised.
+    codes = (roles | (candidates & known)) if not unresolved else set()
     request.allowed_stations = tuple(sorted(codes))
     request.station = next(iter(codes)) if len(codes)==1 else None
     request.allowed_dates = tuple(sorted(current_dates))
@@ -177,6 +178,33 @@ class Flow:
         if item and (not memory.requested_targets or memory.requested_targets[-1]!=item):
             memory.requested_targets=(memory.requested_targets+[item])[-2:]
 
+    def initial_schemas(self, brain, query, all_schemas, prompt, budget):
+        """Select capabilities before the real backend can attempt execution.
+
+        Use the existing small discovery schema as a constrained result, rather
+        than asking the executor to invent parameter names for unseen schemas.
+        Chat-only adapters retain the explicit discovery protocol used in tests.
+        """
+        backend = getattr(brain, '_llm', None)
+        if not callable(getattr(backend, 'create_chat_completion', None)):
+            return [discovery_schema()]
+        spec = discovery_schema()['function']
+        response = backend.create_chat_completion(
+            messages=[dict(role='system', content=spec['description']),
+                      dict(role='user', content=query)],
+            response_format={'type':'json_object', 'schema':spec['parameters']},
+            temperature=0.0, max_tokens=256)
+        choice = response['choices'][0]
+        if choice.get('finish_reason') == 'length':
+            raise ValueError('capability selection truncated')
+        arguments = json.loads(choice['message'].get('content') or '')
+        schemas, payload = self.select(arguments, all_schemas, prompt, budget)
+        self.discovery_calls.append(dict(tool=NAME, args=arguments, ok=True,
+                                         executed=False, result=payload,
+                                         transport='json_schema'))
+        print('[CAPABILITY SELECTION] ' + json.dumps(arguments, ensure_ascii=False), flush=True)
+        return schemas
+
     def select(self, arguments, all_schemas, prompt, budget):
         if not isinstance(arguments,dict) or set(arguments) != {'tools','answer'}:
             raise ValueError('tools and answer are required')
@@ -186,8 +214,6 @@ class Flow:
             raise ValueError('unregistered capability or selection limit')
         if arguments['answer'] not in ('facts','explanation','plan'):
             raise ValueError('invalid answer presentation')
-        if self.revisions >= MAX_REVISIONS:
-            raise ValueError('capability revision limit')
         # Dependencies are available alternatives, never additional requirements.
         wanted = set(names)
         blocked = []
@@ -200,9 +226,13 @@ class Flow:
         selected.append(discovery_schema(catalogue=False))
         if len(selected)>MAX_SCHEMAS or budget(prompt,selected)['est_tokens']>4000:
             raise ValueError('schema budget: request fewer capabilities')
-        self.offered = [s['function']['name'] for s in selected if s['function']['name']!=NAME]
+        offered = [s['function']['name'] for s in selected if s['function']['name']!=NAME]
+        changed = offered != self.offered
+        if changed and self.revisions >= MAX_REVISIONS:
+            raise ValueError('capability revision limit')
+        self.offered = offered
         self.answer = arguments['answer']
-        self.revisions += 1
+        self.revisions += int(changed)
         handles = self.store.names()[-12:] if self.store is not None else []
         bound = self.contract.handle
         if bound and self.store is not None and self.store.get(bound) is not None and bound not in handles:
@@ -231,5 +261,6 @@ class Flow:
     def result(self):
         return dict(transport='native_capabilities', available=list(self.offered), presentation=self.answer,
                     discovery_calls=copy.deepcopy(self.discovery_calls),session_context_chars=self.context_chars,
+                    schema_revisions=self.revisions,
                     requirements_origin='explicit_api_and_bindings',
                     completeness='Native model stop plus deterministic explicit constraints; not certification of arbitrary prose requirements.')

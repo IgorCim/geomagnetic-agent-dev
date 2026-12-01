@@ -46,7 +46,7 @@ def choose(*tools,answer='facts'):return call('plan_request',tools=list(tools),a
 def test_native_does_not_invoke_old_selector_or_classifier(native,monkeypatch):
     for name in ('understand_request','select_tools_for_query'):
         monkeypatch.setattr(ac,name,lambda *a,**k:pytest.fail('old interpretation path ran'))
-    brain=Brain({'content':'TEST FIXTURE: a research plan, no execution.'})
+    brain=Brain(choose(answer='plan'),{'content':'TEST FIXTURE: a research plan, no execution.'})
     result=ac.run_agent('Предложи план исследования, пока ничего не скачивай.',brain=brain,store=native,verbose=False)
     assert result['ok'] and result['text'].startswith('TEST FIXTURE')
     assert not result['tool_calls']
@@ -161,7 +161,10 @@ def test_native_schema_stays_bounded_and_reuses_unchanged_catalogue(native):
     assert all(purpose in schema['function']['description'] for purpose in nf.registry.CAPABILITIES.values())
     flow=nf.Flow(nf.prepare_contract('Получить числа.',native))
     for _ in range(nf.MAX_REVISIONS):flow.select(dict(tools=['get_statistics'],answer='facts'),ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
-    with pytest.raises(ValueError):flow.add('plot_components',ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
+    assert flow.revisions==1
+    for name in ('plot_components','calculate_baseline','calculate_local_time'):
+        flow.add(name,ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
+    with pytest.raises(ValueError):flow.add('calculate_mlt',ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
 
 
 def test_explaining_named_api_does_not_require_executing_it(native):
@@ -410,7 +413,7 @@ def test_explicit_H_only_calculation_does_not_require_unrequested_D_and_I(native
 def test_api_mention_in_a_question_or_project_is_not_an_execution_command(native,query):
     request=nf.prepare_contract(query,native)
     assert not request.required_operations
-    brain=Brain({'content':'TEST FIXTURE: explanation, no execution requested.'})
+    brain=Brain(choose(answer='explanation'),{'content':'TEST FIXTURE: explanation, no execution requested.'})
     result=ac.run_agent(query,brain=brain,store=native,verbose=False)
     assert result['ok'] and not result['tool_calls']
     assert result['text'].startswith('TEST FIXTURE')

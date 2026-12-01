@@ -1,0 +1,39 @@
+{
+  "source_sha256": "14b5229f597b392a95d2ec3382a192622d2e30f1b37c7a5137c81edf70f06891",
+  "messages": 84,
+  "target_messages": 32,
+  "counts": {
+    "accepted/original": {
+      "checked": 8,
+      "failed": 0,
+      "blocked": 0
+    },
+    "failed_native/original": {
+      "checked": 5,
+      "failed": 3,
+      "blocked": 0
+    },
+    "accepted/natural": {
+      "checked": 5,
+      "failed": 3,
+      "blocked": 0
+    },
+    "failed_native/natural": {
+      "checked": 4,
+      "failed": 3,
+      "blocked": 1
+    }
+  },
+  "confirmed_causes": [
+    "Native allowed final graph and ZIP claims without any corresponding actual call",
+    "Native first offered only discovery: guessed station_codes/project_name/frame_handle instead of real schema parameters",
+    "Native blocked BOU in a natural IRT+Boulder request by treating partial IRT lexical recognition as the complete allowed station list",
+    "Native MLT request computed IRT only and rejected requested BOU; ALG instead of ABG also occurs",
+    "Historical original eight targets all passed; natural MLT was misrouted by the old selector and missing-table natural reason was omitted"
+  ],
+  "requires_artifacts_review": [
+    "accepted/natural TOOL-05 flagged wrong sorting by manifest; actual user ZIP bytes not supplied"
+  ],
+  "science": "NOT_EVALUATED",
+  "release": "NOT_ACCEPTED"
+}
