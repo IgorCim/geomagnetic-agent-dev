@@ -1,0 +1,140 @@
+{
+  "source_sha256": "80c72cace3c9fc54e543747bfb035e24fa9eb4ff2df912fa87722deea6f9eadf",
+  "protocol": "User real-Qwen paired-language-v1",
+  "raw_matrix": {
+    "ZIP-123": {
+      "accepted/original": "FAIL",
+      "failed_native/original": "FAIL",
+      "accepted/natural": "FAIL",
+      "failed_native/natural": "FAIL"
+    },
+    "STATS-H": {
+      "accepted/original": "CHECKED",
+      "failed_native/original": "CHECKED",
+      "accepted/natural": "FAIL",
+      "failed_native/natural": "FAIL"
+    },
+    "STATS-Y": {
+      "accepted/original": "CHECKED",
+      "failed_native/original": "CHECKED",
+      "accepted/natural": "BLOCKED_INPUT",
+      "failed_native/natural": "BLOCKED_INPUT"
+    },
+    "STATS-X": {
+      "accepted/original": "CHECKED",
+      "failed_native/original": "FAIL",
+      "accepted/natural": "BLOCKED_INPUT",
+      "failed_native/natural": "BLOCKED_INPUT"
+    },
+    "LAYOUT-SETUP": {
+      "accepted/original": "CHECKED",
+      "failed_native/original": "CHECKED",
+      "accepted/natural": "FAIL",
+      "failed_native/natural": "FAIL"
+    },
+    "LAYOUT-STACK": {
+      "accepted/original": "CHECKED",
+      "failed_native/original": "CHECKED",
+      "accepted/natural": "BLOCKED_INPUT",
+      "failed_native/natural": "BLOCKED_INPUT"
+    },
+    "LAYOUT-SEPARATE": {
+      "accepted/original": "CHECKED",
+      "failed_native/original": "FAIL",
+      "accepted/natural": "BLOCKED_INPUT",
+      "failed_native/natural": "BLOCKED_INPUT"
+    },
+    "LAYOUT-OVERLAY": {
+      "accepted/original": "CHECKED",
+      "failed_native/original": "FAIL",
+      "accepted/natural": "BLOCKED_INPUT",
+      "failed_native/natural": "BLOCKED_INPUT"
+    },
+    "RECOVERY-SETUP": {
+      "accepted/original": "CHECKED",
+      "failed_native/original": "CHECKED",
+      "accepted/natural": "CHECKED",
+      "failed_native/natural": "CHECKED"
+    },
+    "RECOVERY-MISSING": {
+      "accepted/original": "CHECKED",
+      "failed_native/original": "CHECKED",
+      "accepted/natural": "CHECKED",
+      "failed_native/natural": "CHECKED"
+    },
+    "RECOVERY-AFTER": {
+      "accepted/original": "CHECKED",
+      "failed_native/original": "CHECKED",
+      "accepted/natural": "CHECKED",
+      "failed_native/natural": "CHECKED"
+    },
+    "ZIP-NESTED": {
+      "accepted/original": "FAIL",
+      "failed_native/original": "FAIL",
+      "accepted/natural": "FAIL",
+      "failed_native/natural": "FAIL"
+    },
+    "MLT-GROUP": {
+      "accepted/original": "CHECKED",
+      "failed_native/original": "CHECKED",
+      "accepted/natural": "FAIL",
+      "failed_native/natural": "FAIL"
+    },
+    "EMPTY-SESSION": {
+      "accepted/original": "CHECKED",
+      "failed_native/original": "CHECKED",
+      "accepted/natural": "CHECKED",
+      "failed_native/natural": "CHECKED"
+    }
+  },
+  "verdict": "REQUIRES_CORRECTED_FILE_REASSESSMENT; NOT A LANGUAGE PASS/FAIL TOTAL",
+  "findings": [
+    {
+      "kind": "EVALUATOR_DEFECT",
+      "cases": [
+        "accepted/original ZIP-123",
+        "accepted/original ZIP-NESTED",
+        "accepted/natural ZIP-123"
+      ],
+      "detail": "Successful exports and requested graph paths are present in the transcript. Old checker counted service index.html as an extra graph with no source mapping. Actual saved ZIP reinspection required before a file verdict."
+    },
+    {
+      "kind": "REGRESSION",
+      "cases": [
+        "failed_native/original STATS-X",
+        "failed_native/original LAYOUT-SEPARATE",
+        "failed_native/original LAYOUT-OVERLAY"
+      ],
+      "detail": "No tool calls; invented H statistics labelled X or invented ready-file paths. Accepted source executes these original video prompts successfully."
+    },
+    {
+      "kind": "ENTITY_AND_SCOPE_FAILURE",
+      "cases": [
+        "accepted/natural STATS-H",
+        "accepted/natural LAYOUT-SETUP"
+      ],
+      "detail": "Boulder name mapped to BOX; failures followed by substitution of year or station, not an arithmetic failure."
+    },
+    {
+      "kind": "PROVEN_BINDING_DEFECT",
+      "query": "Раздели Иркутск, Боулдер и Алибауг по магнитному местному времени на полдень UTC 10 сентября 2024 года. Секторы должны быть по три часа. Покажи для каждой станции её сектор и MLT, назови использованную модель. Наблюдения магнитного поля скачивать и графики строить не нужно.",
+      "allowed_stations": [
+        "irt"
+      ],
+      "correct_BOU_call_refusal": "Станция не относится к явно указанным целям текущего запроса.",
+      "detail": "Partial recognition of Russian names creates an incomplete hard allowlist. Correct BOU is blocked before handler."
+    },
+    {
+      "kind": "OUTCOME_MISMATCH",
+      "cases": [
+        "accepted/natural ZIP-NESTED"
+      ],
+      "detail": "H charts and wrong folder structure substituted for requested X charts and nested paths; independent of service-index false failure."
+    },
+    {
+      "kind": "UNSUPPORTED_HISTORICAL_LINK",
+      "detail": "Most v1 original questions are video scenarios, not literal cards in TESTING.md. V2 stores exact source card, historical answer, tool log and hashes."
+    }
+  ],
+  "limits": "Text alone cannot independently verify ZIP bytes or all final prose. No new model run or production fix claimed."
+}

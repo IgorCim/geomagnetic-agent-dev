@@ -53,7 +53,22 @@ def archive_check(result, nested):
         errors.append('export used forbidden wildcard rather than exact chart path')
     with zipfile.ZipFile(archive) as bundle, tempfile.TemporaryDirectory(prefix='native_zip_inspect_') as temp:
         members=[n for n in bundle.namelist() if not n.endswith('/')]
-        html=[n for n in members if n.lower().endswith('.html')]
+        # The real export engine adds a root HTML index by default. It is
+        # declared service metadata, not one of the requested data graphs.
+        service_html=[]
+        if 'export_manifest.json' in members:
+            info=bundle.getinfo('export_manifest.json')
+            if info.file_size>1_000_000:raise ValueError('export manifest too large')
+            manifest=json.loads(bundle.read(info))
+            index=manifest.get('index') or {}
+            if (isinstance(index,dict) and index.get('html')=='index.html'
+                    and 'index.html' in members and 'index.html' not in (exported.get('source_files') or {})):
+                service_path=Path(temp)/'service_index.html';service_path.write_bytes(bundle.read('index.html'))
+                if ga.figure_from_plot_file(str(service_path)) is not None:
+                    errors.append('declared service index contains an extra graph')
+                else:service_html=['index.html']
+        html=[n for n in members if n.lower().endswith('.html') and n not in service_html]
+        metadata['service_html']=service_html
         metadata['members']=members
         if len(html)!=len(expected):errors.append('wrong number of HTML members')
         top={n.rstrip('/').split('/')[0] for n in bundle.namelist() if '/' in n.rstrip('/') or n.endswith('/')}

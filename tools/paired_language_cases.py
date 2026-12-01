@@ -123,7 +123,7 @@ def assess(card, record, artifacts):
         if not set(expected['components'])<=computed:errors.append('H/D/I not all computed')
     if kind=='missing':
         if successes:errors.append('missing-frame request produced successful work')
-        if not re.search(r'unknown_frame|отсутств|\bнет\b|не\s+(?:загруж|найден|имеет)',answer,re.I):
+        if not re.search(r'unknown_frame|(?:таблиц|набор|данн)[^\n]{0,80}(?:отсутств|не\s+(?:найден|загруж)|\bнет\b)|(?:\bнет\b|отсутств|не\s+(?:найден|загруж))[^\n]{0,80}(?:таблиц|набор|данн)',answer,re.I):
             errors.append('missing-data reason not delivered')
     if kind=='mlt':
         groups=[c for c in successes if c.get('tool')=='group_stations_by_mlt']

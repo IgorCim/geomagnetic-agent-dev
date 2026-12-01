@@ -1,0 +1,40 @@
+{
+  "stage": "Evaluation and historical-reference repair; production agent unchanged",
+  "offline": {
+    "passed": 1671,
+    "deselected": 24,
+    "live_qwen": "NOT_RUN"
+  },
+  "protected_original_files": 216,
+  "unchanged_production_files": [
+    "agent_core.py",
+    "chat_session.py",
+    "gradio_app.py",
+    "native_request_flow.py",
+    "project_store.py",
+    "geomag_plotter.py",
+    "request_planner.py",
+    "geomag_math.py",
+    "physics_engine.py"
+  ],
+  "previous_raw_logs_preserved": true,
+  "historical_source": "5de91b0bbb87a772868b365d5eab33c7b0dcf67c:docs/TESTING.md",
+  "historical_targets": 8,
+  "natural_equivalents": 8,
+  "preparation_messages_per_arm": 13,
+  "live_comparison_total_if_run": 84,
+  "reassessment_model_calls": 0,
+  "local_controls": [
+    "Real export engine with and without service index",
+    "Extra scientific graph hidden as index rejected",
+    "Exact historical prompts/answers/log hashes verified",
+    "Historical answer absent from actual model request",
+    "Existing report immutable during reassessment",
+    "Generic no results not accepted as missing-table explanation"
+  ],
+  "remaining": [
+    "Reinspect saved user ZIP bytes in Kaggle",
+    "Production entity-resolution and completion regressions remain unfixed",
+    "Run unchanged full old suites and videos before any new candidate acceptance"
+  ]
+}

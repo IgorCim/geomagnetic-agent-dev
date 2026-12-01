@@ -155,12 +155,13 @@ def test_independent_sources_really_import_in_separate_child_processes(tmp_path,
         job=dict(source=source,wording='original',revision=revision,snapshot=str(snapshot),output=str(output),
             endpoint=server['endpoint'],model=dict(temperature=0.17,max_tokens=31,n_ctx=16384),source_sha256=hashes,
             criteria=str(ROOT/'tools/paired_language_cases.py'),archive_checker=str(ROOT/'tools/run_native_acceptance.py'),
-            plan=[dict(id='fixture',cases=[dict(id='FIXTURE',prompt='Please answer with one sentence.',expected=dict(kind='missing'))])],
+            plan=[dict(id='fixture',cases=[dict(id='FIXTURE',prompt='Please answer with one sentence.',historical=dict(case_id='HISTORICAL',line_start=1,prompt='OLD PROMPT',answer='NEVER_SEND_HISTORICAL_ANSWER_TO_MODEL'),expected=dict(kind='missing'))])],
             scope='CONTROLLED TEST FIXTURE; NOT QWEN OR LIVE ACCEPTANCE')
         result=RUN['launch_worker'](job,tmp_path/'job.json',server['token'],lambda s:s)
     assert result['status']=='RECORDED' and result['process_exit_code']==0 and not result['source_files_changed']
     assert result['revision']==revision and backend.cache is cache and len(backend.arguments)==1
     assert result['phases'][0]['turns'][0]['answer'].startswith('CONTROLLED FIXTURE')
+    assert 'NEVER_SEND_HISTORICAL_ANSWER_TO_MODEL' not in json.dumps(backend.arguments)
 
 
 @pytest.mark.parametrize('wrong_values,wrong_day',[(False,False),(True,False),(False,True)])

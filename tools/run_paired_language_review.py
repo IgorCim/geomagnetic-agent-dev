@@ -174,7 +174,7 @@ def input_comparison(jobs):
                 scope='Compare only actual common raw station/day tables, not missing datasets or independent model interpretations.')
 
 
-def run(brain, *, repository=None, output_parent=None):
+def run(brain, *, repository=None, output_parent=None, corpus_kind='video'):
     """Four controls: accepted/failed-native × original/natural. 56 messages."""
     repository=Path(repository or __import__('agent_core').__file__).resolve()
     if repository.is_file():repository=repository.parent
@@ -191,7 +191,9 @@ def run(brain, *, repository=None, output_parent=None):
         found=subprocess.run(['git','-C',str(repository),'cat-file','-e',revision+'^{commit}'],capture_output=True)
         if found.returncode:
             raise RuntimeError('В dev-checkout нет полной истории для сравнения. Исходники загруженного агента не перезаписывай.')
-    criteria=runpy.run_path(str(ROOT/'tools/paired_language_cases.py'))
+    if corpus_kind not in ('video','testing_md'):raise ValueError('unknown corpus')
+    criteria_path=ROOT/'tools'/('testing_md_cases.py' if corpus_kind=='testing_md' else 'paired_language_cases.py')
+    criteria=runpy.run_path(str(criteria_path))
     corpus=criteria['corpus']()
     helper=runpy.run_path(str(repository/'tools/run_chat_acceptance.py'))
     helper['_verify_frozen_source'](repository)
@@ -209,7 +211,7 @@ def run(brain, *, repository=None, output_parent=None):
         snapshots[name]=dict(path=str(target),revision=revision,hashes=hashes)
     components={name:hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in (
         'tools/run_paired_language_review.py','tools/paired_language_cases.py','tools/paired_language_worker.py',
-        'tools/run_native_acceptance.py','tests/fixtures/paired_language_v1.json')}
+        'tools/run_native_acceptance.py','tools/testing_md_cases.py','tests/fixtures/testing_md_triplets_v2.json','tests/fixtures/paired_language_v1.json')}
     model=dict(temperature=brain._temperature,max_tokens=brain._max_tokens,n_ctx=brain._n_ctx,
                name=(getattr(brain._llm,'metadata',{}) or {}).get('general.name'))
     versions={}
@@ -222,7 +224,8 @@ def run(brain, *, repository=None, output_parent=None):
         source_snapshots={k:dict(revision=v['revision'],source_sha256=v['hashes']) for k,v in snapshots.items()},
         candidate='Previously rejected native control; NOT A NEW FIX',science='NOT_EVALUATED')
     write_json(directory/'report.json',report,redact)
-    print('Парное причинное сравнение: 14 прежних + 14 естественных сообщений × 2 полных снимка = 56.',flush=True)
+    targets=len(corpus['pairs'])
+    print('Парное сравнение:',targets,'точных запросов и их естественные эквиваленты × 2 снимка. Подготовка учитывается отдельно.',flush=True)
     print('Эталон 9a9e211 и неуспешный native 9526cbf. Это диагностика до следующей правки; не новая приёмка.',flush=True)
     try:
         with model_server(brain._llm,directory/'model_calls',redact) as server:
@@ -231,7 +234,7 @@ def run(brain, *, repository=None, output_parent=None):
                     snapshot=snapshots[source];output=directory/'runs'/source/wording
                     job=dict(source=source,wording=wording,revision=snapshot['revision'],snapshot=snapshot['path'],
                         output=str(output),endpoint=server['endpoint'],model=model,source_sha256=snapshot['hashes'],
-                        criteria=str(ROOT/'tools/paired_language_cases.py'),archive_checker=str(ROOT/'tools/run_native_acceptance.py'),
+                        criteria=str(criteria_path),archive_checker=str(ROOT/'tools/run_native_acceptance.py'),
                         plan=criteria['plan'](wording),scope='Real existing Qwen through model RPC; isolated complete Git source; unmodified production Gradio Python handler; no browser click.')
                     row=launch_worker(job,directory/'jobs'/(source+'_'+wording+'.json'),server['token'],redact)
                     report['jobs'].append(row);write_json(directory/'report.json',report,redact)

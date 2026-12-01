@@ -29,7 +29,12 @@ def inspect_artifacts(card, result, store, ga, archive_check):
     import numpy as np
     import pandas as pd
     expected=card['expected'];calls=result.get('tool_calls',[])
-    artifacts=dict(charts=[],statistics_reference=[])
+    artifacts=dict(charts=[],statistics_reference=[],frame_inventory={})
+    for handle in store.names():
+        frame=store.get(handle)
+        if frame is None:continue
+        dates=sorted(set(pd.to_datetime(frame.timestamp,utc=True,errors='coerce').dropna().dt.strftime('%Y-%m-%d'))) if 'timestamp' in frame else []
+        artifacts['frame_inventory'][handle]=dict(rows=len(frame),days=dates,source=frame.attrs.get('source'))
     for call in calls:
         if not call.get('ok'):continue
         for component in call.get('statistics',{}):
@@ -68,8 +73,8 @@ def inspect_artifacts(card, result, store, ga, archive_check):
             matches.append(len(x)==len(reference) and np.array_equal(x.asi8,reference.array.asi8)
                            and len(y)==len(values) and np.allclose(y.astype(float),values,rtol=1e-10,atol=1e-7,equal_nan=True))
         chart['days']=sorted(dates);chart['source_matches']=bool(matches) and all(matches)
-    if expected['kind']=='archive':
-        errors,details=archive_check(result,expected['nested'])
+    if expected['kind'] in ('archive','project_archive'):
+        errors,details=archive_check(result,expected if expected['kind']=='project_archive' else expected['nested'])
         artifacts['archive_errors']=errors
         artifacts['archive_members']=[row['member'] for row in details.get('graphs',[])]
     return artifacts
@@ -125,7 +130,7 @@ def run_job(job):
                 print('\n===',job['source'],job['wording'],'CHAT',phase['id'],'===',flush=True)
                 for index,card in enumerate(phase['cases'],1):
                     remote.tag='/'.join([job['source'],job['wording'],phase['id'],card['id']])
-                    row=dict(id=card['id'],prompt=card['prompt'],execution_status='STARTED',engine_results=[])
+                    row=dict(id=card['id'],prompt=card['prompt'],execution_status='STARTED',engine_results=[],role=card.get('role','target'),historical=card.get('historical'))
                     state['turns'].append(row);save()
                     directory=phase_dir/('%03d_'%index+card['id']);directory.mkdir()
                     missing=[h for h in card.get('requires_frames',[]) if store.get(h) is None]
@@ -133,6 +138,9 @@ def run_job(job):
                         row.update(execution_status='BLOCKED_INPUT',missing_inputs=missing)
                         row['check']=criteria['assess'](card,row,{})
                         print(card['id'],'BLOCKED_INPUT:',missing,flush=True);save();continue
+                    if card.get('historical') and card.get('role')=='target':
+                        old=card['historical']
+                        print('HISTORY FROM TESTING.MD',old['case_id'],'line',old['line_start'],'\n'+old['prompt']+'\nHISTORICAL ANSWER:\n'+old['answer'],flush=True)
                     print('\nREQUEST',card['id'],'\n'+card['prompt'],flush=True)
                     results=[]
                     try:
@@ -148,7 +156,7 @@ def run_job(job):
                     # Result files and references are inspected in the same isolated process.
                     final=next((e['result'] for e in reversed(results) if e.get('result')), {})
                     try:
-                        artifacts=inspect_artifacts(card,final,store,ga,archive_check)
+                        artifacts=inspect_artifacts(card,final,store,ga,criteria.get('inspect_project_archive') if card['expected']['kind']=='project_archive' else archive_check)
                         row['artifacts']=artifacts;row['check']=criteria['assess'](card,row,artifacts)
                     except Exception:
                         row['check']=dict(status='FAIL',errors=['artifact inspection failed'],exception=traceback.format_exc())
