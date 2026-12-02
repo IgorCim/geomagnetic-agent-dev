@@ -1,0 +1,17 @@
+{
+  "stage": "Recover saved selection-only inputs; no production agent changes",
+  "offline": {
+    "passed": 1707,
+    "deselected": 24,
+    "exit_code": 0,
+    "source_changed_during_tests": []
+  },
+  "targeted_checks": 16,
+  "new_recovery_checks": 9,
+  "protected_original_files": 216,
+  "original_unchanged": true,
+  "production_agent_unchanged": true,
+  "live_model_calls": 0,
+  "release": "NOT_ACCEPTED",
+  "scope": "Discovery, exact-input validation, JSON-only ZIP recovery, checksums, ambiguity, no-data and path guards"
+}

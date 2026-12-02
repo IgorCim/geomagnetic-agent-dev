@@ -30,7 +30,7 @@ def main() -> int:
     files += [root / name for name in [
         'tools/run_chat_acceptance.py', 'tools/kaggle_chat_acceptance.py', 'docs/LONG_CHAT.md',
         'tools/probe_causal_executor.py', 'tools/audit_request_layers.py',
-        'tools/probe_native_selection_transport.py',
+        'tools/probe_native_selection_transport.py', 'tools/recover_selection_inputs.py',
         'tools/run_native_acceptance.py', 'cases/long_prompts/video_1.md',
         'tools/paired_language_cases.py', 'tools/paired_language_worker.py', 'tools/run_paired_language_review.py',
         'tests/fixtures/paired_language_v1.json', 'tests/fixtures/testing_md_triplets_v2.json',
