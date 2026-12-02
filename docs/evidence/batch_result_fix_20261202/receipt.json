@@ -40,5 +40,11 @@
     "status": "PASS",
     "checks": 9,
     "scope": "Local deterministic HTTP queue and real file downloads; not live Qwen or service availability"
+  },
+  "package_revision": "2bfd69c6271bf40017cd669721e11978958185a8",
+  "live_launcher": "tools/kaggle_selection_transport_probe.py",
+  "bootstrap_controls": {
+    "passed": 4,
+    "real_model_calls": 0
   }
 }

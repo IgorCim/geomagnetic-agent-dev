@@ -1,0 +1,34 @@
+{
+  "cases": [
+    {
+      "case": "valid",
+      "status": "PASS",
+      "handed_off": true,
+      "error": null,
+      "inputs_unchanged": true
+    },
+    {
+      "case": "bad_checksum",
+      "status": "PASS",
+      "handed_off": false,
+      "error": "AssertionError",
+      "inputs_unchanged": true
+    },
+    {
+      "case": "wrong_revision",
+      "status": "PASS",
+      "handed_off": false,
+      "error": "AssertionError",
+      "inputs_unchanged": true
+    },
+    {
+      "case": "missing_input",
+      "status": "PASS",
+      "handed_off": false,
+      "error": "ValueError",
+      "inputs_unchanged": true
+    }
+  ],
+  "real_model_calls": 0,
+  "scope": "Controlled loader test; not live Qwen or routing validation"
+}
