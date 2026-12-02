@@ -29,5 +29,8 @@
   "candidate_live_end_to_end": "PENDING",
   "full_previous_live_suites": "PENDING",
   "release": "NOT_ACCEPTED",
-  "science": "NOT_EVALUATED"
+  "science": "NOT_EVALUATED",
+  "candidate_revision": "8fba4cf76453526a762f9658ef16c817c50c89a0",
+  "bootstrap_checks": 2,
+  "download_copy": "Distinct SHA256-verified evidence ZIP in notebook output root"
 }

@@ -1,0 +1,20 @@
+{
+  "cases": [
+    {
+      "case": "existing_git_object",
+      "status": "PASS",
+      "copy_sha256": "eb838bb5c7bdda069d3e540be720189e72e3dcb6c3bf8ec8cbd8a79327c489be",
+      "same_existing_brain": true
+    },
+    {
+      "case": "fetch",
+      "status": "PASS",
+      "copy_sha256": "eb838bb5c7bdda069d3e540be720189e72e3dcb6c3bf8ec8cbd8a79327c489be",
+      "same_existing_brain": true
+    }
+  ],
+  "candidate_revision": "8fba4cf76453526a762f9658ef16c817c50c89a0",
+  "verified_components": 8,
+  "real_model_calls": 0,
+  "scope": "Controlled exact component loader; not Qwen acceptance"
+}
