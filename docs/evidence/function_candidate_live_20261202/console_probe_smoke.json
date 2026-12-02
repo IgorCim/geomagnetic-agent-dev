@@ -1,0 +1,16 @@
+{
+  "cases": [
+    {
+      "case": "zip",
+      "status": "PASS",
+      "original_files_unchanged": true
+    },
+    {
+      "case": "directory",
+      "status": "PASS",
+      "original_files_unchanged": true
+    }
+  ],
+  "model_calls": 0,
+  "scope": "Controlled read-only JSON extraction from actual ZIP or folder; not Qwen acceptance"
+}
