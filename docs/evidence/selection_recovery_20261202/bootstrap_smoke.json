@@ -1,0 +1,24 @@
+{
+  "cases": [
+    {
+      "case": "directory",
+      "status": "PASS",
+      "discovery_status": "FOUND",
+      "handed_off": true
+    },
+    {
+      "case": "zip_after_stale_path",
+      "status": "PASS",
+      "discovery_status": "FOUND",
+      "handed_off": true
+    },
+    {
+      "case": "not_found",
+      "status": "PASS",
+      "discovery_status": "NOT_FOUND",
+      "handed_off": false
+    }
+  ],
+  "real_model_calls": 0,
+  "scope": "Controlled exact component loader; actual finder and six-input validation; no real inference"
+}

@@ -13,5 +13,7 @@
   "production_agent_unchanged": true,
   "live_model_calls": 0,
   "release": "NOT_ACCEPTED",
-  "scope": "Discovery, exact-input validation, JSON-only ZIP recovery, checksums, ambiguity, no-data and path guards"
+  "scope": "Discovery, exact-input validation, JSON-only ZIP recovery, checksums, ambiguity, no-data and path guards",
+  "package_revision": "5f3beda9a8cde7a10400c297b33667943882ccfd",
+  "bootstrap_checks": 3
 }
