@@ -1,0 +1,68 @@
+{
+  "source_revision": "5d662d2837bdab6d41aadb1af20be2675d05abad",
+  "purpose": "Immutable selection description/schema; not a new prompt or new tool definition",
+  "source_sha256": {
+    "native_request_flow.py": "189354446f44c5dc9a60bbe2db0b9c03f4df14fd9ac3cb86901407387fece3f9",
+    "request_planner.py": "9a28a188de8ae5981ef149eb30be79128ed1bcdb0ffcb99649ce8c7ceff9a51d"
+  },
+  "function": {
+    "name": "plan_request",
+    "description": "Make registered tools available for the current request; execute nothing. tools are available capabilities, NOT mandatory actions. answer selects presentation: facts, explanation, or plan. Answer directly when tools are unnecessary.\nfetch_observatory_data: INTERMAGNET absolute ground X/Y/Z/H; no login\nfetch_solar_wind: OMNI IMF and plasma\nfetch_geomagnetic_indices: observed Kyoto Dst/Kp\nfetch_supermag_data: login-required SuperMAG baseline-removed dX/dY/dZ or SME/SML/SMU\nget_noaa_space_weather_context: current NOAA alerts and outlook\nget_iswa_forecast: Kp forecast\nget_iswa_perturbation_map: legacy map availability\ncalculate_derived_components: H/D/I from X/Y/Z\nget_statistics: statistics and missing values\ncalculate_baseline: mean of one component, full period or UTC window\ncalculate_derived_math: max-min, rate, or component minus supplied scalar\nevaluate_custom_formula: safe column expression\ndetect_anomalies: statistical outliers\napply_physics_formula: physical proxies or candidate event detectors\ncalculate_eej_index: two-station equatorial electrojet proxy\ncalculate_local_time: local mean solar time from longitude\ncalculate_mlt: magnetic local time\nget_station_geomagnetic_coords: station geographic/geomagnetic coordinates\ngroup_stations_by_mlt: group stations by magnetic local time\nplot_components: components of one table, stacked or overlay\nplot_comparison: one component on two days\nplot_overlay: one component at multiple stations\nplot_space_weather_comparison: ground and solar-wind panels\ncreate_project: create project\nlist_projects: list existing projects\nfetch_many: bounded multiple downloads\nexport_project: export project ZIP\ncreate_task_matrix: plan a station/date matrix\nprocess_matrix_batch: execute matrix\nPhysical result definitions:\nsq_baseline: night medians X_sq/Y_sq/Z_sq; H_sq=hypot(X_sq,Y_sq)\ndeltas: dX=X-X_sq, dY=Y-Y_sq; dH=hypot(dX,dY)\ngic: dH/dt proxy in nT/min, not amperes\ndst_proxy: single-station Dst proxy\ney_coupling: solar-wind electric coupling\ndetect_ssc: sudden commencement candidates\nburton_coupling: solar-wind contribution to Dst rate\nakasofu_epsilon: solar-wind energy input\npeak_dhdt: rolling peak of absolute dH/dt\nsubstorm_onset: onset candidates from SML\neej_index: equatorial H minus off-equator reference H",
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tools": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "enum": [
+              "fetch_observatory_data",
+              "fetch_solar_wind",
+              "fetch_geomagnetic_indices",
+              "fetch_supermag_data",
+              "get_noaa_space_weather_context",
+              "get_iswa_forecast",
+              "get_iswa_perturbation_map",
+              "calculate_derived_components",
+              "get_statistics",
+              "calculate_baseline",
+              "calculate_derived_math",
+              "evaluate_custom_formula",
+              "detect_anomalies",
+              "apply_physics_formula",
+              "calculate_eej_index",
+              "calculate_local_time",
+              "calculate_mlt",
+              "get_station_geomagnetic_coords",
+              "group_stations_by_mlt",
+              "plot_components",
+              "plot_comparison",
+              "plot_overlay",
+              "plot_space_weather_comparison",
+              "create_project",
+              "list_projects",
+              "fetch_many",
+              "export_project",
+              "create_task_matrix",
+              "process_matrix_batch"
+            ]
+          }
+        },
+        "answer": {
+          "type": "string",
+          "enum": [
+            "facts",
+            "explanation",
+            "plan"
+          ]
+        }
+      },
+      "required": [
+        "tools",
+        "answer"
+      ]
+    }
+  }
+}

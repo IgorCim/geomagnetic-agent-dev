@@ -1,0 +1,25 @@
+{
+  "stage": "Fresh isolated transport experiment after saved inputs were not found",
+  "offline": {
+    "passed": 1713,
+    "deselected": 24,
+    "exit_code": 0,
+    "source_changed_during_tests": []
+  },
+  "new_tests": 6,
+  "production_agent_unchanged": true,
+  "protected_original_files": 216,
+  "original_unchanged": true,
+  "live_model_calls": 0,
+  "previous_run": {
+    "passed": 1712,
+    "failed": 1,
+    "reason": "Windows loopback ConnectionAbortedError while testing rejection of unauthenticated RPC; passed unchanged on targeted and full repeat",
+    "targeted_repeat_passed": 7
+  },
+  "proposed_live_calls": 12,
+  "input_origin": "NEW_EXPERIMENT_NOT_HISTORICAL_REPLAY",
+  "old_questions_and_catalogue_unchanged": true,
+  "release": "NOT_ACCEPTED",
+  "science": "NOT_EVALUATED"
+}
