@@ -1,0 +1,58 @@
+{
+  "source_sha256": "f72fac604465551e6227b35e4070ec4519d876138f3227a0da88aa2cb44bd37a",
+  "candidate": "8fba4cf76453526a762f9658ef16c817c50c89a0",
+  "run_dir": "/kaggle/working/geomagnetic_dev_utg6uaoi/verification/paired_language_lxqez6fz",
+  "download_zip": "/kaggle/working/geomag_qa_evidence_882ulpn1.zip",
+  "counts": {
+    "accepted/original": {
+      "checked": 8,
+      "failed": 0,
+      "blocked": 0
+    },
+    "candidate/original": {
+      "checked": 7,
+      "failed": 1,
+      "blocked": 0
+    },
+    "accepted/natural": {
+      "checked": 4,
+      "failed": 4,
+      "blocked": 0
+    },
+    "candidate/natural": {
+      "checked": 6,
+      "failed": 2,
+      "blocked": 0
+    }
+  },
+  "remaining": [
+    {
+      "case": "candidate/original TOOL-05",
+      "confirmed": "Final claims qa_report.zip export with no actual export call",
+      "needed": "Raw executor response and actual messages before choosing next completion-policy change"
+    },
+    {
+      "case": "candidate/natural TOOL-18",
+      "confirmed": "group_stations_by_mlt called with IRT, BOU, ALG; only two stations returned; ABG missing",
+      "additional_code_cause": "Handler silently skips unknown stations and drops registry errors"
+    },
+    {
+      "case": "candidate/natural CONTEXT-19",
+      "confirmed": "get_statistics and plot_components selected but no actual calls; controller returned incomplete",
+      "needed": "Inspect raw draft_text to distinguish omitted work from attempted reuse of prior verified results"
+    }
+  ],
+  "observations": [
+    "Batch loading now completed in both target wordings and all prerequisite tables were available",
+    "Requested Y statistics delivered; exact request additionally computed other components",
+    "Natural Stations ZIP exported successfully; exact export remained a false completion",
+    "Natural MLT code error is not fixed by selecting the right tool"
+  ],
+  "unknowns": [
+    "Actual latest report.json/model_calls/ZIP bytes are not attached",
+    "One comparison run does not establish stability",
+    "No scientific-advisor acceptance or full old-suite acceptance"
+  ],
+  "status": "CANDIDATE_NOT_ACCEPTED",
+  "next_step": "Read three failed target model traces from existing evidence ZIP; no new model run needed"
+}
