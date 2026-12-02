@@ -21,5 +21,7 @@
   "input_origin": "NEW_EXPERIMENT_NOT_HISTORICAL_REPLAY",
   "old_questions_and_catalogue_unchanged": true,
   "release": "NOT_ACCEPTED",
-  "science": "NOT_EVALUATED"
+  "science": "NOT_EVALUATED",
+  "package_revision": "20cd4e8947c6081b52551425fa46f2a1dd172375",
+  "bootstrap_checks": 2
 }

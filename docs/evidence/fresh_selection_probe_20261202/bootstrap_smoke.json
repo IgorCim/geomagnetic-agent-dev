@@ -1,0 +1,18 @@
+{
+  "cases": [
+    {
+      "case": "no_old_globals_or_files",
+      "status": "PASS",
+      "handed_off": true,
+      "component_downloads": 4
+    },
+    {
+      "case": "bad_checksum",
+      "status": "PASS",
+      "handed_off": false,
+      "component_downloads": 4
+    }
+  ],
+  "real_model_calls": 0,
+  "scope": "Exact pinned loader; no old evidence variables or files are used"
+}
