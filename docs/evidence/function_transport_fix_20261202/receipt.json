@@ -1,0 +1,33 @@
+{
+  "stage": "Native initial selection switched to the measured forced-function transport",
+  "offline": {
+    "passed": 1726,
+    "deselected": 24,
+    "exit_code": 0,
+    "source_changed_during_tests": []
+  },
+  "targeted_checks": 82,
+  "new_transport_controls": 13,
+  "before_controls": {
+    "source": "a46b30a99c433f11b02690ee0f05956a35c83235",
+    "failed_wire_contracts": 6
+  },
+  "user_observed_selection_coverage": {
+    "json": 3,
+    "function": 6,
+    "cases": 6,
+    "scope": "New isolated selection experiment, not completed tasks"
+  },
+  "production_changed": [
+    "native_request_flow.Flow.initial_schemas"
+  ],
+  "catalogue_and_parameters_unchanged": true,
+  "system_prompt_unchanged": true,
+  "frozen_questions_unchanged": true,
+  "original_unchanged_files": 216,
+  "original_intact": true,
+  "candidate_live_end_to_end": "PENDING",
+  "full_previous_live_suites": "PENDING",
+  "release": "NOT_ACCEPTED",
+  "science": "NOT_EVALUATED"
+}

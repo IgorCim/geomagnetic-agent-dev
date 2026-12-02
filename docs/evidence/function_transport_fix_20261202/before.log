@@ -1,0 +1,268 @@
+FFFFFF                                                                   [100%]
+================================== FAILURES ===================================
+_ test_production_wire_equals_the_observed_function_experiment_without_prompt_changes[0] _
+
+store = <agent_core.FrameStore object at 0x000002AFEA4A5EB0>, index = 0
+
+    @pytest.mark.parametrize('index',range(6))
+    def test_production_wire_equals_the_observed_function_experiment_without_prompt_changes(store,index):
+        case=FRESH['inputs']()[index];selected,answer=OBSERVED[index]
+        backend=Backend([response(calls=[tool('plan_request',tools=selected,answer=answer)])])
+        flow=nf.Flow(nf.prepare_contract(case['prompt'],store),store)
+>       offered=flow.initial_schemas(ac.LlamaBrain(backend),case['prompt'],ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_native_transport_switch.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+native_request_flow.py:200: in initial_schemas
+    arguments = json.loads(choice['message'].get('content') or '')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\json\__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\json\decoder.py:338: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <json.decoder.JSONDecoder object at 0x000002AFCF0FD100>, s = '', idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+>           raise JSONDecodeError("Expecting value", s, err.value) from None
+E           json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\json\decoder.py:356: JSONDecodeError
+_ test_production_wire_equals_the_observed_function_experiment_without_prompt_changes[1] _
+
+store = <agent_core.FrameStore object at 0x000002AFEA4CCA10>, index = 1
+
+    @pytest.mark.parametrize('index',range(6))
+    def test_production_wire_equals_the_observed_function_experiment_without_prompt_changes(store,index):
+        case=FRESH['inputs']()[index];selected,answer=OBSERVED[index]
+        backend=Backend([response(calls=[tool('plan_request',tools=selected,answer=answer)])])
+        flow=nf.Flow(nf.prepare_contract(case['prompt'],store),store)
+>       offered=flow.initial_schemas(ac.LlamaBrain(backend),case['prompt'],ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_native_transport_switch.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+native_request_flow.py:200: in initial_schemas
+    arguments = json.loads(choice['message'].get('content') or '')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\json\__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\json\decoder.py:338: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <json.decoder.JSONDecoder object at 0x000002AFCF0FD100>, s = '', idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+>           raise JSONDecodeError("Expecting value", s, err.value) from None
+E           json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\json\decoder.py:356: JSONDecodeError
+_ test_production_wire_equals_the_observed_function_experiment_without_prompt_changes[2] _
+
+store = <agent_core.FrameStore object at 0x000002AFEA4CF890>, index = 2
+
+    @pytest.mark.parametrize('index',range(6))
+    def test_production_wire_equals_the_observed_function_experiment_without_prompt_changes(store,index):
+        case=FRESH['inputs']()[index];selected,answer=OBSERVED[index]
+        backend=Backend([response(calls=[tool('plan_request',tools=selected,answer=answer)])])
+        flow=nf.Flow(nf.prepare_contract(case['prompt'],store),store)
+>       offered=flow.initial_schemas(ac.LlamaBrain(backend),case['prompt'],ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_native_transport_switch.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+native_request_flow.py:200: in initial_schemas
+    arguments = json.loads(choice['message'].get('content') or '')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\json\__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\json\decoder.py:338: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <json.decoder.JSONDecoder object at 0x000002AFCF0FD100>, s = '', idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+>           raise JSONDecodeError("Expecting value", s, err.value) from None
+E           json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\json\decoder.py:356: JSONDecodeError
+_ test_production_wire_equals_the_observed_function_experiment_without_prompt_changes[3] _
+
+store = <agent_core.FrameStore object at 0x000002AFD0DC4D40>, index = 3
+
+    @pytest.mark.parametrize('index',range(6))
+    def test_production_wire_equals_the_observed_function_experiment_without_prompt_changes(store,index):
+        case=FRESH['inputs']()[index];selected,answer=OBSERVED[index]
+        backend=Backend([response(calls=[tool('plan_request',tools=selected,answer=answer)])])
+        flow=nf.Flow(nf.prepare_contract(case['prompt'],store),store)
+>       offered=flow.initial_schemas(ac.LlamaBrain(backend),case['prompt'],ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_native_transport_switch.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+native_request_flow.py:200: in initial_schemas
+    arguments = json.loads(choice['message'].get('content') or '')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\json\__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\json\decoder.py:338: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <json.decoder.JSONDecoder object at 0x000002AFCF0FD100>, s = '', idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+>           raise JSONDecodeError("Expecting value", s, err.value) from None
+E           json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\json\decoder.py:356: JSONDecodeError
+_ test_production_wire_equals_the_observed_function_experiment_without_prompt_changes[4] _
+
+store = <agent_core.FrameStore object at 0x000002AFEA4B9700>, index = 4
+
+    @pytest.mark.parametrize('index',range(6))
+    def test_production_wire_equals_the_observed_function_experiment_without_prompt_changes(store,index):
+        case=FRESH['inputs']()[index];selected,answer=OBSERVED[index]
+        backend=Backend([response(calls=[tool('plan_request',tools=selected,answer=answer)])])
+        flow=nf.Flow(nf.prepare_contract(case['prompt'],store),store)
+>       offered=flow.initial_schemas(ac.LlamaBrain(backend),case['prompt'],ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_native_transport_switch.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+native_request_flow.py:200: in initial_schemas
+    arguments = json.loads(choice['message'].get('content') or '')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\json\__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\json\decoder.py:338: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <json.decoder.JSONDecoder object at 0x000002AFCF0FD100>, s = '', idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+>           raise JSONDecodeError("Expecting value", s, err.value) from None
+E           json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\json\decoder.py:356: JSONDecodeError
+_ test_production_wire_equals_the_observed_function_experiment_without_prompt_changes[5] _
+
+store = <agent_core.FrameStore object at 0x000002AFEA4CDE80>, index = 5
+
+    @pytest.mark.parametrize('index',range(6))
+    def test_production_wire_equals_the_observed_function_experiment_without_prompt_changes(store,index):
+        case=FRESH['inputs']()[index];selected,answer=OBSERVED[index]
+        backend=Backend([response(calls=[tool('plan_request',tools=selected,answer=answer)])])
+        flow=nf.Flow(nf.prepare_contract(case['prompt'],store),store)
+>       offered=flow.initial_schemas(ac.LlamaBrain(backend),case['prompt'],ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_native_transport_switch.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+native_request_flow.py:200: in initial_schemas
+    arguments = json.loads(choice['message'].get('content') or '')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\json\__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\json\decoder.py:338: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <json.decoder.JSONDecoder object at 0x000002AFCF0FD100>, s = '', idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+>           raise JSONDecodeError("Expecting value", s, err.value) from None
+E           json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\json\decoder.py:356: JSONDecodeError
+=========================== short test summary info ===========================
+FAILED test_native_transport_switch.py::test_production_wire_equals_the_observed_function_experiment_without_prompt_changes[0]
+FAILED test_native_transport_switch.py::test_production_wire_equals_the_observed_function_experiment_without_prompt_changes[1]
+FAILED test_native_transport_switch.py::test_production_wire_equals_the_observed_function_experiment_without_prompt_changes[2]
+FAILED test_native_transport_switch.py::test_production_wire_equals_the_observed_function_experiment_without_prompt_changes[3]
+FAILED test_native_transport_switch.py::test_production_wire_equals_the_observed_function_experiment_without_prompt_changes[4]
+FAILED test_native_transport_switch.py::test_production_wire_equals_the_observed_function_experiment_without_prompt_changes[5]
+6 failed, 7 deselected in 1.07s

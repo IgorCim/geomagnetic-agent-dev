@@ -40,15 +40,16 @@ def store(tmp_path, monkeypatch):
 
 
 def test_real_backend_selects_before_first_execution_with_unchanged_catalogue(store):
-    backend=Backend([response(json.dumps({'tools':['get_statistics'],'answer':'facts'})),
+    backend=Backend([response(calls=[tool('plan_request',tools=['get_statistics'],answer='facts')]),
         response(calls=[tool('get_statistics',df_descriptor='raw:irt:2024-09-10',components=['Y'])]),
         response('Invented prose is not scientific evidence.')])
     result=ac.run_agent('Нужна медиана Y из raw:irt:2024-09-10 без загрузки.',
                         brain=ac.LlamaBrain(backend),store=store,verbose=False)
     assert result['ok'],result
     first, executor=backend.requests[:2]
-    assert 'tools' not in first
-    assert first['response_format']['schema']==nf.discovery_schema()['function']['parameters']
+    assert 'response_format' not in first
+    assert first['tools'][0]['function']['parameters']==nf.discovery_schema()['function']['parameters']
+    assert first['tool_choice']=={'type':'function','function':{'name':'plan_request'}}
     assert first['messages'][0]['content']==nf.discovery_schema()['function']['description']
     assert first['temperature']==0 and first['max_tokens']==256
     offered={s['function']['name']:s for s in executor['tools']}
@@ -56,13 +57,13 @@ def test_real_backend_selects_before_first_execution_with_unchanged_catalogue(st
     assert len(executor['tools'])<=nf.MAX_SCHEMAS
     assert result['tool_calls'][0]['ok'] and result['tool_calls'][0]['tool']=='get_statistics'
     assert 'медиана: 2.0' in result['text'] and 'Invented prose' not in result['text']
-    assert result['request_plan']['discovery_calls'][0]['transport']=='json_schema'
+    assert result['request_plan']['discovery_calls'][0]['transport']=='forced_function'
 
 
 @pytest.mark.parametrize('reply',[
-    response('not json'), response('{"tools":["get_statistics"]}'),
-    response('{"tools":["invented_tool"],"answer":"facts"}'),
-    response('{"tools":["get_statistics"],"answer":"facts"}',finish='length')])
+    response('not a function call'),response(calls=[tool('plan_request',tools=['get_statistics'])]),
+    response(calls=[tool('plan_request',tools=['invented_tool'],answer='facts')]),
+    response(calls=[tool('plan_request',tools=['get_statistics'],answer='facts')],finish='length')])
 def test_broken_routing_cannot_fall_back_to_unchecked_success(store,reply):
     backend=Backend([reply])
     result=ac.run_agent('Посчитай медиану.',brain=ac.LlamaBrain(backend),store=store,verbose=False)
@@ -78,7 +79,7 @@ def test_unexecuted_file_claim_is_not_a_success_even_without_optional_discovery(
 
 
 def test_direct_conceptual_reply_can_select_no_tools(store):
-    backend=Backend([response('{"tools":[],"answer":"explanation"}'),response('H — горизонтальная компонента поля.')])
+    backend=Backend([response(calls=[tool('plan_request',tools=[],answer='explanation')]),response('H — горизонтальная компонента поля.')])
     result=ac.run_agent('Что означает H? Ничего не рассчитывай.',brain=ac.LlamaBrain(backend),store=store,verbose=False)
     assert result['ok'] and result['text'].startswith('H —') and not result['tool_calls']
 

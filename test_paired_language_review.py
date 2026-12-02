@@ -235,9 +235,10 @@ def test_candidate_child_really_uses_constrained_routing_before_executor(tmp_pat
         def create_chat_completion(self,**kwargs):
             assert self.cache is None
             self.arguments.append(copy.deepcopy(kwargs))
-            text=(json.dumps({'tools':[],'answer':'plan'}) if 'response_format' in kwargs
-                  else 'CONTROLLED FIXTURE: research plan, no execution.')
-            return {'choices':[{'message':{'content':text}}]}
+            if kwargs.get('tool_choice'):
+                message={'content':'','tool_calls':[{'function':{'name':'plan_request','arguments':{'tools':[],'answer':'plan'}}}]}
+            else:message={'content':'CONTROLLED FIXTURE: research plan, no execution.'}
+            return {'choices':[{'message':message}]}
     backend=RoutedBackend();cache=backend.cache
     import agent_core as ac
     hashes={p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
@@ -252,7 +253,8 @@ def test_candidate_child_really_uses_constrained_routing_before_executor(tmp_pat
         result=RUN['launch_worker'](job,tmp_path/'job.json',server['token'],lambda s:s)
     assert result['status']=='RECORDED' and not result['source_files_changed']
     assert len(backend.arguments)==2
-    assert 'response_format' in backend.arguments[0] and 'tools' in backend.arguments[1]
+    assert 'tool_choice' in backend.arguments[0] and 'tools' in backend.arguments[1]
+    assert 'response_format' not in backend.arguments[0]
     assert result['phases'][0]['turns'][0]['answer'].startswith('CONTROLLED FIXTURE')
     assert backend.cache is cache
 

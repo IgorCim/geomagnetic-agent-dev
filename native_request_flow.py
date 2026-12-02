@@ -189,19 +189,28 @@ class Flow:
         if not callable(getattr(backend, 'create_chat_completion', None)):
             return [discovery_schema()]
         spec = discovery_schema()['function']
+        # Exactly the function transport measured against JSON-schema: same
+        # messages/catalogue/budget; the model must return the discovery call.
+        function = dict(name=NAME, description=spec['description'].split('\n',1)[0],
+                        parameters=spec['parameters'])
         response = backend.create_chat_completion(
             messages=[dict(role='system', content=spec['description']),
                       dict(role='user', content=query)],
-            response_format={'type':'json_object', 'schema':spec['parameters']},
+            tools=[dict(type='function',function=function)],
+            tool_choice=dict(type='function',function=dict(name=NAME)),
             temperature=0.0, max_tokens=256)
         choice = response['choices'][0]
         if choice.get('finish_reason') == 'length':
             raise ValueError('capability selection truncated')
-        arguments = json.loads(choice['message'].get('content') or '')
+        from agent_core import parse_tool_calls
+        calls, _ = parse_tool_calls(choice['message'],debug=False)
+        if len(calls)!=1 or calls[0].get('name')!=NAME:
+            raise ValueError('exactly one plan_request discovery call required')
+        arguments = calls[0]['arguments']
         schemas, payload = self.select(arguments, all_schemas, prompt, budget)
         self.discovery_calls.append(dict(tool=NAME, args=arguments, ok=True,
                                          executed=False, result=payload,
-                                         transport='json_schema'))
+                                         transport='forced_function'))
         print('[CAPABILITY SELECTION] ' + json.dumps(arguments, ensure_ascii=False), flush=True)
         return schemas
 

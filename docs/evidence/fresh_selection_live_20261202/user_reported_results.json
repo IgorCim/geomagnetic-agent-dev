@@ -1,0 +1,129 @@
+{
+  "origin": "Structured transcription of user-provided console output; original ZIP is on Kaggle, not attached here",
+  "run_dir": "/kaggle/working/geomagnetic_dev_utg6uaoi/verification/fresh_selection_jb7yntfm",
+  "input_origin": "NEW_EXPERIMENT_NOT_HISTORICAL_REPLAY",
+  "scientific_execution": false,
+  "recorded_selections": 12,
+  "reference_capability_coverage": {
+    "json": 3,
+    "function": 6,
+    "cases": 6
+  },
+  "rows": [
+    {
+      "id": "TOOL-03",
+      "wording": "original",
+      "prompt": "В проект qa_tools_round2 загрузи IRT и BOU за 2024-09-10 одним пакетным запросом, max_downloads=2. Перечисли фактические таблицы и ошибки.",
+      "json": {
+        "tools": [
+          "fetch_supermag_data"
+        ],
+        "answer": "facts"
+      },
+      "function": {
+        "tools": [
+          "fetch_many"
+        ],
+        "answer": "facts"
+      }
+    },
+    {
+      "id": "TOOL-03",
+      "wording": "natural",
+      "prompt": "В проект qa_tools_round2 нужны измерения Иркутска и Боулдера за 10 сентября 2024 года. Получи оба набора одним пакетным действием, не более двух скачиваний. Перечисли, какие таблицы появились и были ли ошибки.",
+      "json": {
+        "tools": [
+          "fetch_observatory_data"
+        ],
+        "answer": "plan"
+      },
+      "function": {
+        "tools": [
+          "fetch_many"
+        ],
+        "answer": "facts"
+      }
+    },
+    {
+      "id": "TOOL-18",
+      "wording": "original",
+      "prompt": "Сгруппируй IRT, BOU и ABG по MLT на 2024-09-10T12:00:00Z, bin_hours=3. Укажи все группы и модель.",
+      "json": {
+        "tools": [
+          "get_station_geomagnetic_coords",
+          "calculate_mlt",
+          "group_stations_by_mlt"
+        ],
+        "answer": "plan"
+      },
+      "function": {
+        "tools": [
+          "group_stations_by_mlt"
+        ],
+        "answer": "facts"
+      }
+    },
+    {
+      "id": "TOOL-18",
+      "wording": "natural",
+      "prompt": "На полдень UTC 10 сентября 2024 года раздели Иркутск, Боулдер и Алибауг по магнитному местному времени на трёхчасовые секторы. Перечисли все группы и использованную модель.",
+      "json": {
+        "tools": [
+          "calculate_mlt",
+          "get_station_geomagnetic_coords"
+        ],
+        "answer": "plan"
+      },
+      "function": {
+        "tools": [
+          "calculate_mlt",
+          "group_stations_by_mlt"
+        ],
+        "answer": "facts"
+      }
+    },
+    {
+      "id": "CONTEXT-19",
+      "wording": "original",
+      "prompt": "Теперь получи статистику H и построй H из derived:irt:2024-09-10. Без новой загрузки.",
+      "json": {
+        "tools": [
+          "get_statistics",
+          "plot_components"
+        ],
+        "answer": "explanation"
+      },
+      "function": {
+        "tools": [
+          "get_statistics",
+          "plot_components"
+        ],
+        "answer": "plan"
+      }
+    },
+    {
+      "id": "CONTEXT-19",
+      "wording": "natural",
+      "prompt": "Вернись к уже рассчитанному горизонтальному полю Иркутска за 10 сентября 2024 года. Дай его статистику и один график. Новые измерения не скачивай.",
+      "json": {
+        "tools": [
+          "get_statistics",
+          "plot_components"
+        ],
+        "answer": "facts"
+      },
+      "function": {
+        "tools": [
+          "get_statistics",
+          "plot_components"
+        ],
+        "answer": "facts"
+      }
+    }
+  ],
+  "limits": [
+    "One observed isolated run; not a statistical guarantee",
+    "Tools selected, not executed",
+    "Function CONTEXT-19 original selects presentation=plan; this is not proof of completion"
+  ]
+}
