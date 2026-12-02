@@ -1,0 +1,44 @@
+{
+  "stage": "Batch result propagation fix and selection-only causal probe",
+  "offline": {
+    "passed": 1698,
+    "deselected": 24,
+    "exit_code": 0,
+    "source_changed_during_tests": []
+  },
+  "controls_before": {
+    "source": "5d662d2837bdab6d41aadb1af20be2675d05abad",
+    "failed": 3,
+    "log": "before.log"
+  },
+  "original_unchanged_files": 216,
+  "router_changed": false,
+  "catalogue_changed": false,
+  "system_prompt_changed": false,
+  "frozen_corpus_changed": false,
+  "unchanged_handlers": [
+    "fetch_many",
+    "export_project",
+    "plot_components",
+    "Gradio _make_zip"
+  ],
+  "production_changes": [
+    "Copy actual payload output handles into tool log",
+    "Render actual batch handles and per-station failed/refused outcomes",
+    "Record multiple actual batch outputs in session memory"
+  ],
+  "new_tests": {
+    "batch_propagation": 3,
+    "selection_transport_probe": 7
+  },
+  "probe_scope": "12 model calls using 6 exact saved requests; no scientific dispatch or source downloads; preserves historical messages and catalogue",
+  "live_model_probe": "NOT_RUN",
+  "release": "NOT_ACCEPTED",
+  "full_previous_live_suites": "PENDING",
+  "science": "NOT_EVALUATED",
+  "gradio_http": {
+    "status": "PASS",
+    "checks": 9,
+    "scope": "Local deterministic HTTP queue and real file downloads; not live Qwen or service availability"
+  }
+}

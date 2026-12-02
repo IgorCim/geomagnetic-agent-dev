@@ -1,0 +1,41 @@
+{
+  "source_sha256": "c0ce5f415f3d7f88e1861fe97c7732f25c987f341a2b35a2c60f11d13756ea27",
+  "candidate": "5d662d2837bdab6d41aadb1af20be2675d05abad",
+  "target_messages": 32,
+  "counts": {
+    "accepted/original": {
+      "checked": 8,
+      "failed": 0,
+      "blocked": 0
+    },
+    "candidate/original": {
+      "checked": 4,
+      "failed": 2,
+      "blocked": 2
+    },
+    "accepted/natural": {
+      "checked": 5,
+      "failed": 3,
+      "blocked": 0
+    },
+    "candidate/natural": {
+      "checked": 4,
+      "failed": 2,
+      "blocked": 2
+    }
+  },
+  "confirmed": {
+    "TOOL-03 original": "Both real tables fetched, final facts renderer omitted batch output handles",
+    "TOOL-09 and TOOL-05": "Preparation fetched IRT only despite the unchanged IRT+BOU request; downstream tests are blocked, not independent statistics/ZIP failures",
+    "Routing": "All repeated original batch requests selected fetch_supermag_data in the constrained routing stage; schemas recovered later but did not ensure both targets",
+    "CONTEXT-19 original": "Correct capabilities selected but no execution happened; safe incomplete refusal instead of success",
+    "TOOL-18 natural": "BOX substituted for BOU and ABG omitted; station partial-list block is gone but entity resolution is still incorrect"
+  },
+  "remaining": [
+    "Inspect exact saved model requests before another router change",
+    "Causal compare constrained JSON and forced function transport using the same actual messages and catalogue",
+    "Fix verified batch result propagation independently"
+  ],
+  "candidate_status": "REJECTED",
+  "science": "NOT_EVALUATED"
+}

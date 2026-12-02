@@ -8402,6 +8402,8 @@ def run_agent(
                     store.aliases().get(str(args[k]).lower(), str(args[k]).lower())
                     for k in ("df_descriptor", "df1", "df2", "ground_df_descriptor", "solar_wind_df_descriptor", "solar_wind_handle")
                     if isinstance(args.get(k), str) and store.get(args[k]) is not None))
+                if name == "fetch_many" and isinstance(payload, dict):
+                    entry["batch_result"] = {k: payload[k] for k in ("requested", "failed", "refused") if k in payload}
                 if name == "get_statistics" and isinstance(payload, dict):
                     entry["statistics"] = {k: v for k, v in payload.items()
                                            if isinstance(v, dict) and "median" in v and "count" in v}
@@ -8419,6 +8421,8 @@ def run_agent(
                 frame_handles = payload.get("frame_handles")
                 if isinstance(frame_handles, list):
                     produced.extend(h for h in frame_handles if isinstance(h, str))
+                if produced:
+                    entry["frame_handles"] = list(dict.fromkeys(h for h in produced if store.get(h) is not None))
                 metric = str(args.get("metric") or payload.get("metric") or "")
                 for produced_handle in dict.fromkeys(produced):
                     scratchpad.register_handle(

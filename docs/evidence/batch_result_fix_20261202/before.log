@@ -1,0 +1,114 @@
+FFF                                                                      [100%]
+================================== FAILURES ===================================
+___ test_real_batch_results_reach_log_final_facts_and_session_memory[False] ___
+
+store = <agent_core.FrameStore object at 0x00000198816AB9B0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001988031E1B0>
+partial = False
+
+    @pytest.mark.parametrize('partial',[False,True])
+    def test_real_batch_results_reach_log_final_facts_and_session_memory(store,monkeypatch,partial):
+        monkeypatch.setattr(ac,'OFFLINE',False)
+        loaded=[]
+        def fetch(**kw):
+            loaded.append(kw['station_code'])
+            if partial and kw['station_code']=='BOU':
+                return {'ok':False,'error':'controlled_source_failure','message':'Explicit unit fixture'}
+            frame=store.get('raw:irt:2024-09-10').copy()
+            frame.attrs['source']='EXPLICIT LOCAL INPUT FIXTURE'
+            frame.attrs['publication_state']='definitive'
+            return frame
+        monkeypatch.setattr(ac.loader,'fetch_observatory_data',fetch)
+        ac._handle_create_project({'name':'batch_fixture'},store)
+        args={'stations':['IRT','BOU'],'start_date':'2024-09-10','end_date':'2024-09-10','max_downloads':2}
+        brain=ac.ScriptedBrain([
+            {'tool_calls':[tool('plan_request',tools=['fetch_many'],answer='facts')]},
+            {'tool_calls':[tool('fetch_many',**args)]},{'content':'Unverified batch prose'}])
+        result=ac.run_agent('Загрузи станции IRT и BOU за 2024-09-10 одним пакетом. Перечисли таблицы и ошибки.',brain=brain,store=store,verbose=False)
+        assert result['ok'],result
+        expected=['raw:irt:2024-09-10']+([] if partial else ['raw:bou:2024-09-10'])
+        assert loaded==['IRT','BOU']
+>       assert result['tool_calls'][0]['frame_handles']==expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'frame_handles'
+
+test_native_protocol_regressions.py:162: KeyError
+---------------------------- Captured stdout call -----------------------------
+
+[DEBUG] RAW LLM OUTPUT FOR PARSING:
+"{'tool_calls': [{'function': {'name': 'plan_request', 'arguments': {'tools': ['fetch_many'], 'answer': 'facts'}}}]}"
+
+
+[DEBUG] RAW LLM OUTPUT FOR PARSING:
+"{'tool_calls': [{'function': {'name': 'fetch_many', 'arguments': {'stations': ['IRT', 'BOU'], 'start_date': '2024-09-10', 'end_date': '2024-09-10', 'max_downloads': 2}}}]}"
+
+
+[DEBUG] RAW LLM OUTPUT FOR PARSING:
+"{'content': 'Unverified batch prose'}"
+
+___ test_real_batch_results_reach_log_final_facts_and_session_memory[True] ____
+
+store = <agent_core.FrameStore object at 0x00000198816B2540>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000198816B26C0>
+partial = True
+
+    @pytest.mark.parametrize('partial',[False,True])
+    def test_real_batch_results_reach_log_final_facts_and_session_memory(store,monkeypatch,partial):
+        monkeypatch.setattr(ac,'OFFLINE',False)
+        loaded=[]
+        def fetch(**kw):
+            loaded.append(kw['station_code'])
+            if partial and kw['station_code']=='BOU':
+                return {'ok':False,'error':'controlled_source_failure','message':'Explicit unit fixture'}
+            frame=store.get('raw:irt:2024-09-10').copy()
+            frame.attrs['source']='EXPLICIT LOCAL INPUT FIXTURE'
+            frame.attrs['publication_state']='definitive'
+            return frame
+        monkeypatch.setattr(ac.loader,'fetch_observatory_data',fetch)
+        ac._handle_create_project({'name':'batch_fixture'},store)
+        args={'stations':['IRT','BOU'],'start_date':'2024-09-10','end_date':'2024-09-10','max_downloads':2}
+        brain=ac.ScriptedBrain([
+            {'tool_calls':[tool('plan_request',tools=['fetch_many'],answer='facts')]},
+            {'tool_calls':[tool('fetch_many',**args)]},{'content':'Unverified batch prose'}])
+        result=ac.run_agent('Загрузи станции IRT и BOU за 2024-09-10 одним пакетом. Перечисли таблицы и ошибки.',brain=brain,store=store,verbose=False)
+        assert result['ok'],result
+        expected=['raw:irt:2024-09-10']+([] if partial else ['raw:bou:2024-09-10'])
+        assert loaded==['IRT','BOU']
+>       assert result['tool_calls'][0]['frame_handles']==expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'frame_handles'
+
+test_native_protocol_regressions.py:162: KeyError
+---------------------------- Captured stdout call -----------------------------
+
+[DEBUG] RAW LLM OUTPUT FOR PARSING:
+"{'tool_calls': [{'function': {'name': 'plan_request', 'arguments': {'tools': ['fetch_many'], 'answer': 'facts'}}}]}"
+
+
+[DEBUG] RAW LLM OUTPUT FOR PARSING:
+"{'tool_calls': [{'function': {'name': 'fetch_many', 'arguments': {'stations': ['IRT', 'BOU'], 'start_date': '2024-09-10', 'end_date': '2024-09-10', 'max_downloads': 2}}}]}"
+
+
+[DEBUG] RAW LLM OUTPUT FOR PARSING:
+"{'content': 'Unverified batch prose'}"
+
+___ test_memory_and_facts_do_not_claim_unmentioned_or_absent_batch_outputs ____
+
+store = <agent_core.FrameStore object at 0x00000198816B5D30>
+
+    def test_memory_and_facts_do_not_claim_unmentioned_or_absent_batch_outputs(store):
+        from chat_session import Request
+        frame=store.get('raw:irt:2024-09-10')
+        store.put('raw:nvs:2024-09-10',frame.copy())
+        log=[{'tool':'fetch_many','ok':True,'frame_handles':['raw:irt:2024-09-10','raw:absent:2024-09-10']}]
+        store.conversation.record(log,store)
+        text=Request('Перечисли загруженное.').facts(log,store)
+>       assert 'raw:irt:2024-09-10' in text
+E       AssertionError: assert 'raw:irt:2024-09-10' in 'Подтверждённых результатов для этого запроса нет.'
+
+test_native_protocol_regressions.py:181: AssertionError
+=========================== short test summary info ===========================
+FAILED test_native_protocol_regressions.py::test_real_batch_results_reach_log_final_facts_and_session_memory[False]
+FAILED test_native_protocol_regressions.py::test_real_batch_results_reach_log_final_facts_and_session_memory[True]
+FAILED test_native_protocol_regressions.py::test_memory_and_facts_do_not_claim_unmentioned_or_absent_batch_outputs
+3 failed, 14 deselected in 1.92s

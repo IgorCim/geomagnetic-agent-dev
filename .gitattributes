@@ -19,3 +19,4 @@ docs/evidence/request_flow_failure_20261129/live_probe.txt -text -whitespace
 
 docs/evidence/planner_state_live_20261130/live_probe.txt -text -whitespace
 docs/evidence/testing_md_live_20261201/user_log.txt -text
+docs/evidence/native_candidate_live_20261201/user_log.txt -text

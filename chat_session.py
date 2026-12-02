@@ -495,6 +495,7 @@ class Request:
         lines = ["Подтверждённые результаты:"]
         seen_statistics = set()
         handles = list(dict.fromkeys([self.target, self.handle] + [e.get("frame_handle") for e in log if e.get("ok")]
+                                     + [h for e in log if e.get("ok") for h in e.get("frame_handles", [])]
                                      + [h for e in log if e.get("ok") for h in e.get("resolved_handles", [])]))
         for handle in handles:
             if handle and store.get(handle) is not None:
@@ -523,6 +524,11 @@ class Request:
             if entry.get('note') and (entry.get('tool') in self.required_operations
                     or (self.requirements_origin=='explicit_api_and_bindings' and not specialised)):
                 lines.append(f"- {entry['tool']}: {entry['note']}")
+            batch = entry.get('batch_result') or {}
+            for outcome in ('failed','refused'):
+                for item in batch.get(outcome, []):
+                    reason = item.get('error') or item.get('reason') or 'не получено'
+                    lines.append(f"- Не получено: {item.get('station')} {item.get('date')}: {reason}.")
             coordinate = entry.get('coordinate_result')
             if coordinate:
                 if 'mlt_hours' in coordinate:
@@ -624,19 +630,21 @@ class SessionMemory:
         for entry in log:
             if not entry.get("ok"):
                 continue
-            produced = entry.get("frame_handle")
+            declared = [entry.get("frame_handle")] + list(entry.get("frame_handles") or [])
+            produced = list(dict.fromkeys(h for h in declared if isinstance(h,str) and store.get(h) is not None))
             inputs = [h for h in entry.get("resolved_handles", []) if store.get(h) is not None]
             for handle in inputs:
                 self.touch(handle)
-            if produced and store.get(produced) is not None:
+            for handle in produced:
                 if self.first_data is None:
-                    self.first_data = produced
-                if entry.get("tool") == "fetch_observatory_data" and produced not in self.ground:
+                    self.first_data = handle
+                if (entry.get("tool") in {"fetch_observatory_data", "fetch_many"}
+                        and handle.startswith("raw:") and handle not in self.ground):
                     if len(self.ground) < 128:
-                        self.ground.append(produced)
-                self.touch(produced)
+                        self.ground.append(handle)
+                self.touch(handle)
             if produced or inputs:
-                self.last_inputs = ([produced] if produced else inputs)[-12:]
+                self.last_inputs = (produced or inputs)[-12:]
 
     def touch(self, handle: str) -> None:
         self.last_good = handle

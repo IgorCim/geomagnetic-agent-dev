@@ -135,3 +135,50 @@ def test_implicit_schema_retries_also_count_only_changed_availability(store):
     for _ in range(nf.MAX_REVISIONS+3):
         flow.add('plot_components',ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
     assert flow.revisions==1 and flow.answer is None
+
+
+@pytest.mark.parametrize('partial',[False,True])
+def test_real_batch_results_reach_log_final_facts_and_session_memory(store,monkeypatch,partial):
+    monkeypatch.setattr(ac,'OFFLINE',False)
+    loaded=[]
+    def fetch(**kw):
+        loaded.append(kw['station_code'])
+        if partial and kw['station_code']=='BOU':
+            return {'ok':False,'error':'controlled_source_failure','message':'Explicit unit fixture'}
+        frame=store.get('raw:irt:2024-09-10').copy()
+        frame.attrs['source']='EXPLICIT LOCAL INPUT FIXTURE'
+        frame.attrs['publication_state']='definitive'
+        return frame
+    monkeypatch.setattr(ac.loader,'fetch_observatory_data',fetch)
+    ac._handle_create_project({'name':'batch_fixture'},store)
+    args={'stations':['IRT','BOU'],'start_date':'2024-09-10','end_date':'2024-09-10','max_downloads':2}
+    brain=ac.ScriptedBrain([
+        {'tool_calls':[tool('plan_request',tools=['fetch_many'],answer='facts')]},
+        {'tool_calls':[tool('fetch_many',**args)]},{'content':'Unverified batch prose'}])
+    result=ac.run_agent('Загрузи станции IRT и BOU за 2024-09-10 одним пакетом. Перечисли таблицы и ошибки.',brain=brain,store=store,verbose=False)
+    assert result['ok'],result
+    expected=['raw:irt:2024-09-10']+([] if partial else ['raw:bou:2024-09-10'])
+    assert loaded==['IRT','BOU']
+    assert result['tool_calls'][0]['frame_handles']==expected
+    assert all(handle in result['text'] for handle in expected)
+    assert 'Unverified batch prose' not in result['text']
+    if partial:
+        assert 'BOU 2024-09-10: controlled_source_failure' in result['text']
+        assert 'raw:bou:2024-09-10' not in result['text']
+    store.conversation.record(result['tool_calls'],store)
+    assert store.conversation.ground==expected
+    assert store.conversation.first_data==expected[0]
+    assert store.conversation.last_inputs==expected
+
+
+def test_memory_and_facts_do_not_claim_unmentioned_or_absent_batch_outputs(store):
+    from chat_session import Request
+    frame=store.get('raw:irt:2024-09-10')
+    store.put('raw:nvs:2024-09-10',frame.copy())
+    log=[{'tool':'fetch_many','ok':True,'frame_handles':['raw:irt:2024-09-10','raw:absent:2024-09-10']}]
+    store.conversation.record(log,store)
+    text=Request('Перечисли загруженное.').facts(log,store)
+    assert 'raw:irt:2024-09-10' in text
+    assert 'absent' not in text and 'nvs' not in text
+    assert store.conversation.ground==['raw:irt:2024-09-10']
+    assert store.conversation.last_inputs==['raw:irt:2024-09-10']
