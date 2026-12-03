@@ -1,0 +1,16 @@
+{
+  "protected_original_files_checked": 216,
+  "changed": [],
+  "production_files_unchanged_since_rejected_candidate": [
+    "agent_core.py",
+    "native_request_flow.py",
+    "chat_session.py",
+    "gradio_app.py",
+    "project_store.py",
+    "geomag_plotter.py",
+    "geomag_math.py",
+    "physics_engine.py"
+  ],
+  "offline_exit_code": 0,
+  "offline_files_changed_during_test": []
+}

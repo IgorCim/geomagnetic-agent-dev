@@ -1,0 +1,35 @@
+{
+  "scope": "Controlled probe lifecycle, not live language acceptance",
+  "checks": [
+    {
+      "scenario": "normal",
+      "status": "PASS",
+      "real_model_called": false,
+      "original_evidence_modified": false
+    },
+    {
+      "scenario": "missing_selection",
+      "status": "PASS",
+      "real_model_called": false,
+      "original_evidence_modified": false
+    },
+    {
+      "scenario": "wrong_candidate",
+      "status": "PASS",
+      "real_model_called": false,
+      "original_evidence_modified": false
+    },
+    {
+      "scenario": "wrong_version",
+      "status": "PASS",
+      "real_model_called": false,
+      "original_evidence_modified": false
+    },
+    {
+      "scenario": "wrong_repository",
+      "status": "PASS",
+      "real_model_called": false,
+      "original_evidence_modified": false
+    }
+  ]
+}

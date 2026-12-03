@@ -1,0 +1,53 @@
+{
+  "source_kind": "Transcription of user inline console summary; original report.json/model_calls/ZIP not attached",
+  "candidate": "79394b6f2a8da5831f20039012ab313b91f0a40f",
+  "run_dir": "/kaggle/working/geomagnetic_dev_ueo0h0r7/verification/paired_language_xhh_ew0g",
+  "archive": "/kaggle/working/geomag_qa_evidence_3pqfcrzy.zip",
+  "counts": {
+    "accepted/original": {
+      "checked": 1,
+      "failed": 0
+    },
+    "candidate/original": {
+      "checked": 0,
+      "failed": 1
+    },
+    "accepted/natural": {
+      "checked": 0,
+      "failed": 1
+    },
+    "candidate/natural": {
+      "checked": 0,
+      "failed": 1
+    }
+  },
+  "confirmed": [
+    {
+      "case": "candidate/original TOOL-05",
+      "errors": [
+        "project graph absent from archive"
+      ],
+      "archive_project": "qa_tools_round2",
+      "archive_filename": "qa_report.zip",
+      "graphs_in_archive": []
+    },
+    {
+      "case": "candidate/natural TOOL-05",
+      "errors": [
+        "execution incomplete",
+        "no successful export",
+        "archive filename omitted"
+      ],
+      "graphs_in_archive": []
+    }
+  ],
+  "unknowns": [
+    "Whether the graph was never requested by the selector, not executed, not filed, or excluded by export arguments",
+    "Actual selected action and tools for the natural export target"
+  ],
+  "local_code_gap": "With a controlled wrong selection, real H calculation is accepted as ok=True for a natural request to plot H, with no plot. This is a separate completion-contract gap, not proof of the latest live failure mechanism.",
+  "next_step": "Read existing candidate stages; compare the same two saved selection requests with combined vs separated current-user roles. Up to four selection calls, no handlers, no modified request wording or catalogue.",
+  "status": "CANDIDATE_NOT_ACCEPTED",
+  "language_acceptance": "NOT_ACHIEVED",
+  "science": "NOT_EVALUATED"
+}

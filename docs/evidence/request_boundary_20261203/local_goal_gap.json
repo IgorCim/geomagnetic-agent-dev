@@ -1,0 +1,15 @@
+{
+  "scope": "Controlled wrong capability choice with real local calculation, no live model. Demonstrates a code-level acceptance gap, not the cause of the latest run.",
+  "query": "Построй H из derived:irt:2024-09-10 без новой загрузки. Имя файла выбери автоматически. Укажи реально созданный файл.",
+  "selected": [
+    "calculate_derived_components"
+  ],
+  "actual_successful_tools": [
+    "calculate_derived_components"
+  ],
+  "observed_ok": true,
+  "actual_plots": [],
+  "gap_reproduced": true,
+  "language_acceptance": "FAIL",
+  "production_modified": false
+}
