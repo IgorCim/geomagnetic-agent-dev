@@ -24,8 +24,8 @@ with tempfile.TemporaryDirectory(prefix='geomag_trace_reader_') as directory:
         chat_format='fixture';chat_handler=None
         def create_chat_completion(self,*a,**kw):raise AssertionError('reader called a model')
     class Brain:_llm=Backend()
-    for mode in ('directory','zip','wrong_revision'):
-        ns={'brain':Brain(),'qa_evidence_dir':str(root if mode!='zip' else root/'absent'),'qa_evidence_zip':str(archive)}
+    for mode in ('directory','zip','verbose','wrong_revision'):
+        ns={'brain':Brain(),'qa_evidence_dir':str(root if mode!='zip' else root/'absent'),'qa_evidence_zip':str(archive),'qa_trace_verbose':mode=='verbose'}
         if mode=='wrong_revision':
             value=dict(report,source_snapshots={'candidate':{'revision':'0'*40}})
             (root/'report.json').write_text(json.dumps(value),encoding='utf-8')
@@ -39,7 +39,9 @@ with tempfile.TemporaryDirectory(prefix='geomag_trace_reader_') as directory:
             (root/'report.json').write_text(json.dumps(report),encoding='utf-8')
         else:
             assert caught is None
-            assert 'RAW NAMED EXECUTOR RESPONSE' in text and 'EXACT EXECUTOR PROMPT' in text and 'SELECTION RESPONSE' in text
+            assert 'RAW NAMED EXECUTOR RESPONSE' in text and 'SELECTION RESPONSE' in text
+            assert ('EXACT EXECUTOR PROMPT' in text)==(mode=='verbose')
+            assert ('CONTROLLED TEMPLATE' in text)==(mode=='verbose')
             assert 'MUST NOT PRINT OTHER SOURCE' not in text
             assert ns['qa_trace_count']==2 and ns['qa_trace_found']=={('original','tool-05','SETUP-1-TOOL-02')}
         after={str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob('*') if p.is_file()}

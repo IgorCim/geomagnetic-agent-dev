@@ -25,3 +25,5 @@ docs/evidence/function_candidate_live_20261202/user_log.txt -text
 docs/evidence/completion_trace_20261203/user_trace.txt -text -whitespace
 
 docs/evidence/completion_candidate_live_20261203/user_log.txt -text -whitespace
+
+docs/evidence/completion_candidate_live_20261203/user_details.txt -text -whitespace

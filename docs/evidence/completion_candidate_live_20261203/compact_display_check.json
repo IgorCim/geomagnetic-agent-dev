@@ -1,0 +1,9 @@
+{
+  "scope": "Measured request-section display reduction on actual attached trace; not total report size or model context reduction",
+  "saved_requests_summarized": 12,
+  "full_request_display_bytes": 128086,
+  "compact_request_display_bytes": 8182,
+  "responses_checked": 23,
+  "full_function_arguments_preserved": true,
+  "new_model_calls": 0
+}
