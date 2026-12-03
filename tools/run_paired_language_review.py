@@ -65,7 +65,7 @@ def write_json(path, data, redact=lambda s:s):
 
 
 @contextmanager
-def model_server(backend, output, redact=lambda s:s):
+def model_server(backend, output, redact=lambda s:s, *, verbose=True):
     """Same isolation policy for both sources; restore external cache on errors."""
     token=secrets.token_hex(24);lock=threading.RLock();rows=[]
     output=Path(output)
@@ -85,7 +85,7 @@ def model_server(backend, output, redact=lambda s:s):
                     row=dict(id=len(rows)+1,tag=request.get('tag'),request=kwargs,status='STARTED',
                              started_utc=datetime.now(timezone.utc).isoformat())
                     rows.append(row);write_json(output/('%04d.json'%row['id']),row,redact)
-                    print('[MODEL]',row['id'],row['tag'],'tools=',[t['function']['name'] for t in kwargs.get('tools') or []],flush=True)
+                    if verbose:print('[MODEL]',row['id'],row['tag'],'tools=',[t['function']['name'] for t in kwargs.get('tools') or []],flush=True)
                     cache=getattr(backend,'cache',None);setter=getattr(backend,'set_cache',None)
                     if not callable(getattr(backend,'reset',None)):raise RuntimeError('backend.reset required')
                     if cache is not None and not callable(setter):raise RuntimeError('external cache cannot be isolated')
@@ -117,7 +117,7 @@ def model_server(backend, output, redact=lambda s:s):
         server.shutdown();server.server_close();thread.join(timeout=5)
 
 
-def launch_worker(job, path, token, redact, scope='REAL_QWEN_COMPARISON'):
+def launch_worker(job, path, token, redact, scope='REAL_QWEN_COMPARISON', *, compact=False):
     """Only child stdout is forwarded. Existing notebook modules are untouched."""
     path=Path(path);write_json(path,job)
     output=Path(job['output']);output.mkdir(parents=True,exist_ok=True)
@@ -143,7 +143,13 @@ def launch_worker(job, path, token, redact, scope='REAL_QWEN_COMPARISON'):
                         print('Ожидание:',job['source'],job['wording'],'— процесс работает; журнал сохраняется.',flush=True);last=time.monotonic()
                     continue
                 if line is None:break
-                safe=redact(line);console.write(safe);console.flush();print(safe,end='',flush=True);last=time.monotonic()
+                safe=redact(line);console.write(safe);console.flush()
+                display=(not compact or safe.startswith('=== ') or
+                         (safe.startswith('CHECK ') and not safe.startswith('CHECK SETUP-')) or
+                         ' BLOCKED_INPUT:' in safe or safe.startswith('Traceback '))
+                if display:print(safe,end='',flush=True);last=time.monotonic()
+                elif time.monotonic()-last>30:
+                    print('Ожидание:',job['source'],job['wording'],'— полный журнал сохраняется.',flush=True);last=time.monotonic()
         code=process.wait()
         report_path=output/'report.json'
         report=json.loads(report_path.read_text(encoding='utf-8')) if report_path.is_file() else dict(source=job['source'],wording=job['wording'],phases=[],status='NO_REPORT')
@@ -190,7 +196,7 @@ def bundle_evidence(directory, archive):
             ensure_ascii=False,indent=2))
 
 
-def run(brain, *, repository=None, output_parent=None, corpus_kind='video', candidate_revision=None, only_pairs=None):
+def run(brain, *, repository=None, output_parent=None, corpus_kind='video', candidate_revision=None, only_pairs=None, compact=False):
     """Compare immutable baseline/candidate sources with both frozen wordings."""
     candidate_name = 'candidate' if candidate_revision is not None else 'failed_native'
     compared_revision = FAILED_NATIVE if candidate_revision is None else candidate_revision
@@ -246,13 +252,14 @@ def run(brain, *, repository=None, output_parent=None, corpus_kind='video', cand
         python=sys.version,versions=versions,
         inference_policy='One existing parent backend; identical reset and external-cache isolation for both historical source snapshots.',
         source_snapshots={k:dict(revision=v['revision'],source_sha256=v['hashes']) for k,v in snapshots.items()},
+        console_mode='compact' if compact else 'full',
         candidate=('Unaccepted candidate '+compared_revision if candidate_revision else 'Previously rejected native control; NOT A NEW FIX'),science='NOT_EVALUATED')
     write_json(directory/'report.json',report,redact)
     targets=len(selected_ids) if selected_ids else len(corpus['pairs'])
     print('Парное сравнение:',targets,'точных запросов и их естественные эквиваленты × 2 снимка. Подготовка учитывается отдельно.',flush=True)
     print('Эталон 9a9e211 и',candidate_name,compared_revision[:7]+'. Приёмка ещё не выдана.',flush=True)
     try:
-        with model_server(brain._llm,directory/'model_calls',redact) as server:
+        with model_server(brain._llm,directory/'model_calls',redact,verbose=not compact) as server:
             for wording in ('original','natural'):
                 for source in ('accepted',candidate_name):
                     snapshot=snapshots[source];output=directory/'runs'/source/wording
@@ -260,7 +267,7 @@ def run(brain, *, repository=None, output_parent=None, corpus_kind='video', cand
                         output=str(output),endpoint=server['endpoint'],model=model,source_sha256=snapshot['hashes'],
                         criteria=str(criteria_path),archive_checker=str(ROOT/'tools/run_native_acceptance.py'),
                         plan=[p for p in criteria['plan'](wording) if selected_ids is None or p['id'] in {i.lower() for i in selected_ids}],scope='Real existing Qwen through model RPC; isolated complete Git source; unmodified production Gradio Python handler; no browser click.')
-                    row=launch_worker(job,directory/'jobs'/(source+'_'+wording+'.json'),server['token'],redact)
+                    row=launch_worker(job,directory/'jobs'/(source+'_'+wording+'.json'),server['token'],redact,compact=compact)
                     report['jobs'].append(row);write_json(directory/'report.json',report,redact)
             report.update(criteria['summarize'](report['jobs'],only_ids=selected_ids) if selected_ids is not None
                           else criteria['summarize'](report['jobs']))

@@ -42,7 +42,10 @@ def inspect_response(response,case,parse):
             result['argument_error']='invalid_json';result['raw_argument_chars']=len(args['_raw'])
         else:result['arguments']=args
         result['requested_project_matches']=args.get('name')==case['expected_project']
-        if case['id']=='export_project':result['requested_archive_matches']=args.get('archive_name')=='qa_report.zip'
+        if case['id']=='export_project':
+            from project_store import _archive_filename
+            result['requested_archive_matches_raw']=args.get('archive_name')=='qa_report.zip'
+            result['requested_archive_matches']=_archive_filename(args.get('archive_name'),'qa_tools_round2.zip')=='qa_report.zip'
     else:result['argument_error']='no_tool_call'
     # These are observed syntactic/argument properties, not successful operations.
     return result

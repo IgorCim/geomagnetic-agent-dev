@@ -1,0 +1,15 @@
+{
+  "protected_original_files_checked": 216,
+  "changed": [],
+  "accepted_archive_normalization": "qa_report.zip",
+  "accepted_engines_unchanged": [
+    "_handle_export_project",
+    "_handle_plot_components",
+    "_handle_plot_overlay",
+    "_handle_plot_comparison",
+    "project_store.py",
+    "geomag_math.py",
+    "physics_engine.py",
+    "geomag_plotter.py"
+  ]
+}

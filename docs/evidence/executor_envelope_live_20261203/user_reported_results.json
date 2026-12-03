@@ -1,0 +1,118 @@
+{
+  "source_kind": "Transcription of user inline console message; actual raw requests/responses and ZIP not attached",
+  "rows_as_reported": [
+    {
+      "case": "create_project",
+      "mode": "named",
+      "finish_reason": "tool_calls",
+      "calls": 1,
+      "well_formed_call": false,
+      "tool": "create_project",
+      "argument_error": "invalid_json",
+      "raw_argument_chars": 261,
+      "requested_project_matches": false,
+      "elapsed_seconds": 15.075
+    },
+    {
+      "case": "create_project",
+      "mode": "auto",
+      "finish_reason": "stop",
+      "calls": 1,
+      "well_formed_call": true,
+      "tool": "create_project",
+      "arguments": {
+        "name": "qa_tools_round2"
+      },
+      "requested_project_matches": true,
+      "elapsed_seconds": 3.503
+    },
+    {
+      "case": "create_project",
+      "mode": "envelope",
+      "finish_reason": "stop",
+      "calls": 1,
+      "well_formed_call": true,
+      "tool": "create_project",
+      "arguments": {
+        "name": "qa_tools_round2"
+      },
+      "requested_project_matches": true,
+      "elapsed_seconds": 3.783
+    },
+    {
+      "case": "export_project",
+      "mode": "named",
+      "finish_reason": "tool_calls",
+      "calls": 1,
+      "well_formed_call": true,
+      "tool": "export_project",
+      "arguments": {
+        "name": "export_project",
+        "folder_layout": "tree",
+        "sort_by": [
+          "date",
+          "station"
+        ],
+        "source_order": [
+          "irt",
+          "bou"
+        ],
+        "include_index": true
+      },
+      "requested_project_matches": false,
+      "requested_archive_matches": false,
+      "elapsed_seconds": 7.952
+    },
+    {
+      "case": "export_project",
+      "mode": "auto",
+      "finish_reason": "stop",
+      "calls": 2,
+      "well_formed_call": false,
+      "tool": "create_project",
+      "arguments": {
+        "name": "qa-tools-round2"
+      },
+      "requested_project_matches": false,
+      "requested_archive_matches": false,
+      "elapsed_seconds": 14.953
+    },
+    {
+      "case": "export_project",
+      "mode": "envelope",
+      "finish_reason": "stop",
+      "calls": 1,
+      "well_formed_call": true,
+      "tool": "export_project",
+      "arguments": {
+        "name": "qa_tools_round2",
+        "archive_name": "qa_report",
+        "folders": {
+          "Stations": [
+            "irt",
+            "bou"
+          ]
+        },
+        "sort_by": [
+          "date",
+          "station"
+        ],
+        "include_index": true
+      },
+      "requested_project_matches": true,
+      "requested_archive_matches": false,
+      "elapsed_seconds": 9.513
+    }
+  ],
+  "run_dir": "/kaggle/working/geomagnetic_dev_ueo0h0r7/verification/executor_wire_lhhmfzp1/run",
+  "archive": "/kaggle/working/executor_wire_evidence_rpnwrz8p.zip",
+  "interpretation": [
+    "Named produced malformed create_project JSON and confused export function name with requested project name.",
+    "Envelope produced a correct project name in both isolated packets; export included requested folder and sorting arguments.",
+    "The reported raw archive_name mismatch is a diagnostic false negative: existing _archive_filename normalizes qa_report to qa_report.zip. A real controlled export test verifies the resulting archive and historical contract.",
+    "Auto proposed two calls in the export packet. Only the first call arguments are shown; this is not evidence that every auto workflow fails.",
+    "No scientific tool or file operation was executed during the six actual model generations. This is not six completed user tasks or statistical reliability acceptance."
+  ],
+  "next_step": "Integrate exactly the measured envelope constraint for the first native operation. Run unchanged historical/natural project-export sequence against full accepted snapshot. MLT and H delivery remain unresolved.",
+  "status": "TRANSPORT_OBSERVED_CANDIDATE_NOT_ACCEPTED"
+}

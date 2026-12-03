@@ -40,6 +40,17 @@ def discovery_schema(catalogue=True):
         },'required':['tools','action','first_tool']}))
 
 
+def operation_response_format(name, schemas):
+    """Use the measured Qwen call envelope, never a business-value grammar."""
+    matches=[s['function'] for s in schemas if s['function']['name']==name]
+    if name not in registry.CAPABILITIES or len(matches)!=1:
+        raise ValueError('first operation must have exactly one registered schema')
+    return {'type':'json_object','schema':{
+        'type':'object','additionalProperties':False,
+        'properties':{'name':{'const':name},'arguments':copy.deepcopy(matches[0]['parameters'])},
+        'required':['name','arguments']}}
+
+
 def prepare_contract(question, store):
     """Preserve identity/effect constraints; do not invent natural-language goals.
 

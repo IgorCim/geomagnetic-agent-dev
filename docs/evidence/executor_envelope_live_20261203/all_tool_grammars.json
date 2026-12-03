@@ -1,0 +1,292 @@
+[
+  {
+    "tool": "fetch_observatory_data",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 1199,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "create_project",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 439,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "fetch_many",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 1921,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "list_projects",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 241,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "export_project",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 2397,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "create_task_matrix",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 2085,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "process_matrix_batch",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 1799,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "calculate_derived_components",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 776,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "get_statistics",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 1046,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "detect_anomalies",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 1299,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "calculate_derived_math",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 1691,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "calculate_baseline",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 1398,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "evaluate_custom_formula",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 568,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "plot_components",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 1361,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "plot_comparison",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 1030,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "get_station_geomagnetic_coords",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 479,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "calculate_mlt",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 561,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "group_stations_by_mlt",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 957,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "calculate_local_time",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 568,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "apply_physics_formula",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 1616,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "calculate_eej_index",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 816,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "plot_overlay",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 2743,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "plot_space_weather_comparison",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 1279,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "fetch_solar_wind",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 564,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "fetch_geomagnetic_indices",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 573,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "get_noaa_space_weather_context",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 855,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "fetch_supermag_data",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 1034,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "get_iswa_perturbation_map",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 1428,
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "tool": "get_iswa_forecast",
+    "llama_cpp_python": "0.3.35",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "Native grammar initialization and free only; no model loading or sampling.",
+    "accepted": true,
+    "grammar_bytes": 245,
+    "returncode": 0,
+    "stderr": ""
+  }
+]

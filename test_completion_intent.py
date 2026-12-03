@@ -12,13 +12,14 @@ def decision(tools,action='execute',first=None):
     return response(calls=[tool('plan_request',tools=tools,action=action,first_tool=(first or tools[0]) if action=='execute' else None)])
 
 
-def test_model_nominated_first_action_is_forced_with_a_named_choice_not_generic_required(store):
+def test_model_nominated_first_action_uses_full_call_envelope_not_arguments_only(store):
     backend=Backend([decision(['get_statistics','plot_components']),
         response(calls=[tool('get_statistics',df_descriptor='raw:irt:2024-09-10',components=['X'])]),
         response(calls=[tool('plot_components',df_descriptor='raw:irt:2024-09-10',components=['X'])]),response('done')])
     result=ac.run_agent('Дай статистику X и один график без новой загрузки.',brain=ac.LlamaBrain(backend),store=store,verbose=False)
     assert result['ok'] and len(result['plots'])==1
-    assert backend.requests[1]['tool_choice']=={'type':'function','function':{'name':'get_statistics'}}
+    assert 'tool_choice' not in backend.requests[1]
+    assert backend.requests[1]['response_format']==nf.operation_response_format('get_statistics',backend.requests[1]['tools'])
     assert 'tool_choice' not in backend.requests[2] and 'tool_choice' not in backend.requests[3]
     assert result['request_plan']['action']=='execute'
 
@@ -102,7 +103,7 @@ def test_native_history_does_not_repeat_session_state(store):
 
 
 @pytest.mark.parametrize('claim',['Архив qa_report.zip готов.','Статистика рассчитана, график готов.'])
-def test_ignored_named_operation_does_not_turn_prose_into_success(store,claim):
+def test_ignored_first_operation_does_not_turn_prose_into_success(store,claim):
     backend=Backend([decision(['get_statistics']),response(claim)])
     result=ac.run_agent('Посчитай статистику X.',brain=ac.LlamaBrain(backend),store=store,verbose=False)
     assert not result['ok'] and result['error']=='request_incomplete'
@@ -122,7 +123,8 @@ def test_nominated_export_retries_parameters_and_creates_an_actual_archive(store
     assert result['ok'],result
     events=result['tool_calls']
     assert events[0]['error']=='empty_export_folder' and events[1]['ok']
-    assert backend.requests[1]['tool_choice']['function']['name']=='export_project'
+    assert 'tool_choice' not in backend.requests[1]
+    assert backend.requests[1]['response_format']['schema']['properties']['name']=={'const':'export_project'}
     receipt=events[1]['export_result']
     assert Path(receipt['path']).name=='qa_report.zip'
     with zipfile.ZipFile(receipt['path']) as bundle:

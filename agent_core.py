@@ -2932,6 +2932,7 @@ class LlamaBrain:
         tools: list[dict[str, Any]] | None,
         max_tokens: int | None = None,
         tool_choice: Any = None,
+        response_format: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         # One line per call so an over-full window is visible before the model
         # returns an empty answer, not after.
@@ -2946,6 +2947,7 @@ class LlamaBrain:
             flush=True,
         )
         choice_options = {'tool_choice':tool_choice} if tool_choice is not None else {}
+        if response_format is not None:choice_options['response_format']=response_format
         response = self._llm.create_chat_completion(
             messages=messages,
             tools=tools,
@@ -8004,12 +8006,12 @@ def run_agent(
             )
         try:
             if native_flow is not None and native_flow.action=='execute' and not native_flow.first_action_requested:
-                # Intent and first operation came from one model decision. A
-                # prose claim cannot replace that operation. Named choice is
-                # supported by llama-cpp 0.3.35; generic "required" is not.
+                # Named tool_choice constrains only arguments, but this Qwen
+                # template emits a full call. Preserve its name/arguments boundary.
                 native_flow.first_action_requested=True
-                choice={'type':'function','function':{'name':native_flow.first_tool}}
-                if isinstance(brain,LlamaBrain):reply=brain.chat(messages,schemas,tool_choice=choice)
+                from native_request_flow import operation_response_format
+                call_format=operation_response_format(native_flow.first_tool,schemas)
+                if isinstance(brain,LlamaBrain):reply=brain.chat(messages,schemas,response_format=call_format)
                 else:reply=brain.chat(messages,schemas)
             else:reply = brain.chat(messages, schemas)
         except Exception as exc:

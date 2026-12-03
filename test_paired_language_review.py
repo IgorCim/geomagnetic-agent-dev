@@ -266,3 +266,24 @@ def test_candidate_summary_uses_distinct_labels_without_claiming_acceptance():
     result=CASES['summarize'](jobs)
     assert result['status']=='RECORDED_FOR_COMPARISON' and not result['missing_jobs']
     assert 'candidate/original' in result['counts'] and result['release']=='NOT_ACCEPTED'
+
+
+def test_compact_console_preserves_all_wire_inputs_answers_and_full_file_log(tmp_path,capsys):
+    hashes={p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in ROOT.glob('*.py')}
+    requests=[];answers=[];sizes={}
+    for compact in (False,True):
+        capsys.readouterr();backend=Backend();output=tmp_path/str(compact)
+        with RUN['model_server'](backend,tmp_path/('rpc_'+str(compact)),verbose=not compact) as server:
+            job=dict(source='candidate',wording='original',revision='0'*40,snapshot=str(ROOT),output=str(output),
+                endpoint=server['endpoint'],model=dict(temperature=.17,max_tokens=31,n_ctx=16384),source_sha256=hashes,
+                criteria=str(ROOT/'tools/paired_language_cases.py'),archive_checker=str(ROOT/'tools/run_native_acceptance.py'),
+                plan=[dict(id='fixture',cases=[dict(id='FIXTURE',prompt='What does H mean? No execution.',expected=dict(kind='missing'))])],
+                scope='CONTROLLED OUTPUT TEST, NO LIVE QWEN ACCEPTANCE')
+            result=RUN['launch_worker'](job,tmp_path/('job_'+str(compact)+'.json'),server['token'],lambda s:s,compact=compact)
+        captured=capsys.readouterr().out;sizes[compact]=len(captured)
+        full=(output/'console.log').read_text(encoding='utf-8')
+        assert '[web]' in full and 'FINAL FIXTURE' in full and 'CHECK FIXTURE' in full
+        assert 'CHECK FIXTURE' in captured
+        if compact:assert '[web]' not in captured and 'FINAL FIXTURE' not in captured and '[MODEL]' not in captured
+        requests.append(backend.arguments);answers.append(result['phases'][0]['turns'][0]['answer'])
+    assert requests[0]==requests[1] and answers[0]==answers[1] and sizes[True]<sizes[False]
