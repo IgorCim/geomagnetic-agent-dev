@@ -1,0 +1,36 @@
+{
+  "candidate": "ca2e71153a3c1f95712e6f4c17ba1ddfc1d3449a",
+  "pinned_files": {
+    "tools/run_paired_language_review.py": "9598490fc211f0d7354c167dbe184d4667390a1f2590eb8d6aee89e927676547",
+    "tools/paired_language_cases.py": "5a0ca7b7e59681959990165d52e752dc61cf7175aa5d0c243b0cca30c6adf4e5",
+    "tools/paired_language_worker.py": "1696630aeabbdb0a0835e434ed24d79b201f08cc3daf7d96398df02089ab388b",
+    "tools/run_native_acceptance.py": "2ef3e5817ebd99c7b10d5da2960778b0fbe92987c89777d6a6a0acb1fbde0c50",
+    "tools/testing_md_cases.py": "81ff691c3f1f07e4eb40e732013ed38a72747fa0749b8cb054a084bd1b4e7ed3",
+    "tools/reassess_paired_review.py": "b29b17cdad639976877177b8034524b2fd01f98fb2bc63ce3b6bcf5e3fbcebf5",
+    "tests/fixtures/paired_language_v1.json": "32d7c2f2b281724d4b4d04388eb6fd703796990de3a00b2116b676490e138986",
+    "tests/fixtures/testing_md_triplets_v2.json": "85e7b04b074a225b44d09d3fa9bd0dc2544c3bc9b491b109e37664413bf270da"
+  },
+  "scope": "Controlled bootstrap and source integrity; no model, network or browser inference",
+  "checks": [
+    {
+      "scenario": "present",
+      "status": "PASS",
+      "real_model_called": false
+    },
+    {
+      "scenario": "missing",
+      "status": "PASS",
+      "real_model_called": false
+    },
+    {
+      "scenario": "corrupt_download",
+      "status": "PASS",
+      "real_model_called": false
+    },
+    {
+      "scenario": "wrong_repository",
+      "status": "PASS",
+      "real_model_called": false
+    }
+  ]
+}
