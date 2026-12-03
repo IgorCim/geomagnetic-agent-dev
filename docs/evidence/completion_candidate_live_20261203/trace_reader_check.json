@@ -1,0 +1,23 @@
+{
+  "scope": "Controlled trace-reader IO and filtering, not language acceptance",
+  "checks": [
+    {
+      "mode": "directory",
+      "status": "PASS",
+      "new_model_calls": 0,
+      "files_modified_by_reader": []
+    },
+    {
+      "mode": "zip",
+      "status": "PASS",
+      "new_model_calls": 0,
+      "files_modified_by_reader": []
+    },
+    {
+      "mode": "wrong_revision",
+      "status": "PASS",
+      "new_model_calls": 0,
+      "files_modified_by_reader": []
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "source_sha256": "b830415868adf4c811e9f10d68851f5d0cff1fd3c6982288e7063bf5ecf18fff",
+  "source_kind": "Complete user-supplied console log; report.json/model_calls ZIP not attached",
+  "candidate": "ca2e71153a3c1f95712e6f4c17ba1ddfc1d3449a",
+  "run_dir": "/kaggle/working/geomagnetic_dev_clunkxia/verification/paired_language_dwzv70kl",
+  "download_zip": "/kaggle/working/geomag_qa_evidence_wanqv9_o.zip",
+  "counts": {
+    "accepted/original": {
+      "checked": 3,
+      "failed": 0,
+      "blocked": 0
+    },
+    "candidate/original": {
+      "checked": 2,
+      "failed": 1,
+      "blocked": 0
+    },
+    "accepted/natural": {
+      "checked": 1,
+      "failed": 2,
+      "blocked": 0
+    },
+    "candidate/natural": {
+      "checked": 0,
+      "failed": 2,
+      "blocked": 1
+    }
+  },
+  "candidate_targets_total": 6,
+  "candidate_checked": 2,
+  "candidate_failed": 3,
+  "candidate_blocked": 1,
+  "findings": [
+    {
+      "case": "candidate/original TOOL-05",
+      "confirmed": "A real ZIP is created for qa_tools_round2_corrected, not requested qa_tools_round2; required station folders and graph are absent. Earlier forced create_project received malformed arguments; model changed the project name. Setup plotting selected calculate_derived_components instead of plot_components."
+    },
+    {
+      "case": "candidate/natural TOOL-05",
+      "confirmed": "Blocked before target execution: project setup was renamed and the batch did not produce required raw handles after a malformed forced create_project call."
+    },
+    {
+      "case": "candidate/natural TOOL-18",
+      "confirmed": "Model still passed ALG instead of ABG. Partial registry failure is now visible in final facts; no silent substitution, but requested three stations are not grouped."
+    },
+    {
+      "case": "candidate/natural CONTEXT-19",
+      "confirmed": "Real H statistics correct; no plotting call in this target, and final facts deliver no plot. Existing prior plot and draft need examination before deciding whether reuse was attempted."
+    }
+  ],
+  "hypotheses_not_yet_proven": [
+    "Named first-operation arguments grammar conflicts with the executor tool-call envelope format; exact responses, finish reasons and active chat template are needed.",
+    "Old session goals or extra first_tool field may affect plotting capability selection; needs saved input inspection."
+  ],
+  "next_step": "Read existing raw calls for six candidate targets/setup stages. No new inference or production changes until evidence is read.",
+  "status": "CANDIDATE_REJECTED",
+  "science": "NOT_EVALUATED",
+  "full_previous_suites": "PENDING"
+}
