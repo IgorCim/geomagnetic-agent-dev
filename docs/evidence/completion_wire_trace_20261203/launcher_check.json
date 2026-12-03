@@ -1,0 +1,26 @@
+{
+  "scope": "Controlled two-file bootstrap, immutable pins and original-repository refusal",
+  "probe_revision": "ed50be1c2dabe8782db816a1340398588d249133",
+  "checks": [
+    {
+      "scenario": "normal",
+      "status": "PASS",
+      "real_model_called": false
+    },
+    {
+      "scenario": "corrupt_script",
+      "status": "PASS",
+      "real_model_called": false
+    },
+    {
+      "scenario": "corrupt_fixture",
+      "status": "PASS",
+      "real_model_called": false
+    },
+    {
+      "scenario": "wrong_repository",
+      "status": "PASS",
+      "real_model_called": false
+    }
+  ]
+}
