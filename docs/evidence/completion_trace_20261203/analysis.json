@@ -1,0 +1,41 @@
+{
+  "source_sha256": "0d59143118d3ec394d7f2ff071b2dd73a7764636feaf10b537794e2ccceebdf1",
+  "source_kind": "User console extraction of saved model_calls and target results; not the complete evidence ZIP",
+  "candidate": "8fba4cf76453526a762f9658ef16c817c50c89a0",
+  "scope": "Three previously failed target traces; no new model inference",
+  "findings": [
+    {
+      "case": "original TOOL-05",
+      "confirmed": "Executor returned a fabricated export claim, not a tool call. Selection presentation=plan waived factual-result enforcement. No actual archive receipt."
+    },
+    {
+      "case": "natural TOOL-18",
+      "confirmed": "Executor passed ALG for Alibaug. Handler silently skipped the missing registry code, returned two successful stations and omitted the registry error. Model invented an explanation for the omission."
+    },
+    {
+      "case": "natural CONTEXT-19",
+      "confirmed": "Statistics in executor prose matched earlier verified results. The actual prior H plot existed, but history cut its absolute path at 300 characters; the model copied that broken path. finish_reason=stop, 238 completion tokens; not model token exhaustion. Final controller rejected the prose without fresh calls."
+    }
+  ],
+  "changes": [
+    "Separate execution intent from answer presentation; nominate first actual operation with the same model decision.",
+    "Use supported named tool_choice for the first operation; later recovery/choices remain available.",
+    "Keep full tool-issued file references in bounded structured session state, with internal file/input digests; avoid duplicate state and escaped JSON strings.",
+    "Return partial coordinate diagnostics and official registry suggestions, never silently substitute station codes."
+  ],
+  "unchanged": [
+    "SYSTEM_PROMPT",
+    "Capability catalogue entries",
+    "Frozen historical and natural prompt corpus",
+    "Plotting and ZIP engines",
+    "Scientific formula implementations",
+    "Original repository and files"
+  ],
+  "limitations": [
+    "New action/first_tool fields have not yet been accepted by actual Qwen inference.",
+    "No automatic scientific judgement of prose.",
+    "No guarantee that the model resolves Alibaug correctly; live original/natural comparison required.",
+    "All old full suites and browser recordings remain pending for the candidate."
+  ],
+  "status": "IMPLEMENTED_NOT_LIVE_ACCEPTED"
+}

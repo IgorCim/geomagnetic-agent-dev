@@ -236,7 +236,7 @@ def test_candidate_child_really_uses_constrained_routing_before_executor(tmp_pat
             assert self.cache is None
             self.arguments.append(copy.deepcopy(kwargs))
             if kwargs.get('tool_choice'):
-                message={'content':'','tool_calls':[{'function':{'name':'plan_request','arguments':{'tools':[],'answer':'plan'}}}]}
+                message={'content':'','tool_calls':[{'function':{'name':'plan_request','arguments':{'tools':[],'action':'plan','first_tool':None}}}]}
             else:message={'content':'CONTROLLED FIXTURE: research plan, no execution.'}
             return {'choices':[{'message':message}]}
     backend=RoutedBackend();cache=backend.cache

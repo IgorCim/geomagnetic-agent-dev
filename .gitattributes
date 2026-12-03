@@ -21,3 +21,5 @@ docs/evidence/planner_state_live_20261130/live_probe.txt -text -whitespace
 docs/evidence/testing_md_live_20261201/user_log.txt -text
 docs/evidence/native_candidate_live_20261201/user_log.txt -text
 docs/evidence/function_candidate_live_20261202/user_log.txt -text
+
+docs/evidence/completion_trace_20261203/user_trace.txt -text -whitespace

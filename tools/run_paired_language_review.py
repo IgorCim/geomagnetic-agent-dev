@@ -190,7 +190,7 @@ def bundle_evidence(directory, archive):
             ensure_ascii=False,indent=2))
 
 
-def run(brain, *, repository=None, output_parent=None, corpus_kind='video', candidate_revision=None):
+def run(brain, *, repository=None, output_parent=None, corpus_kind='video', candidate_revision=None, only_pairs=None):
     """Compare immutable baseline/candidate sources with both frozen wordings."""
     candidate_name = 'candidate' if candidate_revision is not None else 'failed_native'
     compared_revision = FAILED_NATIVE if candidate_revision is None else candidate_revision
@@ -214,6 +214,11 @@ def run(brain, *, repository=None, output_parent=None, corpus_kind='video', cand
     criteria_path=ROOT/'tools'/('testing_md_cases.py' if corpus_kind=='testing_md' else 'paired_language_cases.py')
     criteria=runpy.run_path(str(criteria_path))
     corpus=criteria['corpus']()
+    selected_ids=None
+    if only_pairs is not None:
+        if corpus_kind!='testing_md':raise ValueError('focused review requires historical triplets')
+        selected_ids=list(dict.fromkeys(only_pairs))
+        if not selected_ids or set(selected_ids)-{p['id'] for p in corpus['pairs']}:raise ValueError('unknown focused pair')
     helper=runpy.run_path(str(repository/'tools/run_chat_acceptance.py'))
     helper['_verify_frozen_source'](repository)
     watched={p.relative_to(repository).as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
@@ -243,7 +248,7 @@ def run(brain, *, repository=None, output_parent=None, corpus_kind='video', cand
         source_snapshots={k:dict(revision=v['revision'],source_sha256=v['hashes']) for k,v in snapshots.items()},
         candidate=('Unaccepted candidate '+compared_revision if candidate_revision else 'Previously rejected native control; NOT A NEW FIX'),science='NOT_EVALUATED')
     write_json(directory/'report.json',report,redact)
-    targets=len(corpus['pairs'])
+    targets=len(selected_ids) if selected_ids else len(corpus['pairs'])
     print('Парное сравнение:',targets,'точных запросов и их естественные эквиваленты × 2 снимка. Подготовка учитывается отдельно.',flush=True)
     print('Эталон 9a9e211 и',candidate_name,compared_revision[:7]+'. Приёмка ещё не выдана.',flush=True)
     try:
@@ -254,10 +259,11 @@ def run(brain, *, repository=None, output_parent=None, corpus_kind='video', cand
                     job=dict(source=source,wording=wording,revision=snapshot['revision'],snapshot=snapshot['path'],
                         output=str(output),endpoint=server['endpoint'],model=model,source_sha256=snapshot['hashes'],
                         criteria=str(criteria_path),archive_checker=str(ROOT/'tools/run_native_acceptance.py'),
-                        plan=criteria['plan'](wording),scope='Real existing Qwen through model RPC; isolated complete Git source; unmodified production Gradio Python handler; no browser click.')
+                        plan=[p for p in criteria['plan'](wording) if selected_ids is None or p['id'] in {i.lower() for i in selected_ids}],scope='Real existing Qwen through model RPC; isolated complete Git source; unmodified production Gradio Python handler; no browser click.')
                     row=launch_worker(job,directory/'jobs'/(source+'_'+wording+'.json'),server['token'],redact)
                     report['jobs'].append(row);write_json(directory/'report.json',report,redact)
-            report.update(criteria['summarize'](report['jobs']))
+            report.update(criteria['summarize'](report['jobs'],only_ids=selected_ids) if selected_ids is not None
+                          else criteria['summarize'](report['jobs']))
             report['input_comparison']=input_comparison(report['jobs'])
             report['inference_errors']=[dict(id=r['id'],tag=r['tag'],error=r.get('error')) for r in server['audit'] if r['status']=='ERROR']
             if report['inference_errors']:report['status']='INFERENCE_ERROR_REVIEW'

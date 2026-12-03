@@ -1,0 +1,15 @@
+{
+  "protected_original_files_checked": 216,
+  "changed": [],
+  "unchanged_AST_since_accepted": [
+    "_handle_export_project",
+    "_handle_plot_components",
+    "_handle_plot_overlay",
+    "_handle_plot_comparison",
+    "geomag_math.py",
+    "physics_engine.py",
+    "geomag_plotter.py",
+    "project_store.py"
+  ],
+  "scope": "Original source hashes; accepted scientific math and plot/export engines; not live model acceptance"
+}

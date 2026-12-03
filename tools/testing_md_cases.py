@@ -76,13 +76,17 @@ def assess(card,record,artifacts):
     return dict(status='FAIL' if errors else 'CHECKED',errors=list(dict.fromkeys(errors)),final_prose_review='REQUIRED',science='NOT_EVALUATED')
 
 
-def summarize(jobs):
+def summarize(jobs,only_ids=None):
+    expected=[p for p in corpus()['pairs'] if only_ids is None or p['id'] in only_ids]
+    if not expected or (only_ids is not None and set(only_ids)-{p['id'] for p in expected}):raise ValueError('unknown focused pair')
     targets=[]
     for job in jobs:
         job=dict(job,phases=[dict(p,turns=[r for r in p['turns'] if r.get('role')=='target']) for p in job.get('phases',[])])
         targets.append(job)
     result=BASE['summarize'](targets)
-    complete=(len(jobs)==4 and not result['missing_jobs'] and all(sum(len(p['turns']) for p in j['phases'])==8 and j.get('status')=='RECORDED' for j in targets))
-    result['status']='RECORDED_FOR_COMPARISON' if complete else 'INCOMPLETE_COMPARISON'
-    result['comparison_rows']=[dict(id=p['id'],historical=p['historical'],current=result['matrix'].get(p['id'],{})) for p in corpus()['pairs']]
+    complete=(len(jobs)==4 and not result['missing_jobs'] and all(sum(len(p['turns']) for p in j['phases'])==len(expected) and j.get('status')=='RECORDED' for j in targets))
+    result['status']=('RECORDED_FOCUSED_COMPARISON' if only_ids is not None else 'RECORDED_FOR_COMPARISON') if complete else 'INCOMPLETE_COMPARISON'
+    result['selected_pairs']=[p['id'] for p in expected]
+    result['full_triplet_comparison']='PENDING' if only_ids is not None else result['status']
+    result['comparison_rows']=[dict(id=p['id'],historical=p['historical'],current=result['matrix'].get(p['id'],{})) for p in expected]
     return result

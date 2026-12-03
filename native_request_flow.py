@@ -26,8 +26,8 @@ def enabled(brain):
 def discovery_schema(catalogue=True):
     description = ('Make registered tools available for the current request; execute nothing. '
                    'tools are available capabilities, NOT mandatory actions. '
-                   'answer selects presentation: facts, explanation, or plan. '
-                   'Answer directly when tools are unnecessary.')
+                   'action is the current user intent: execute requested work, explain existing facts, or propose a plan without execution. '
+                   'For execute, first_tool is the first real operation; otherwise it is null.')
     if catalogue:
         description += '\n' + '\n'.join(k + ': ' + v for k, v in registry.CAPABILITIES.items())
         description += '\nPhysical result definitions:\n'
@@ -35,8 +35,9 @@ def discovery_schema(catalogue=True):
     return dict(type='function', function=dict(name=NAME, description=description, parameters={
         'type':'object', 'additionalProperties':False, 'properties':{
             'tools':{'type':'array','maxItems':8,'items':{'type':'string','enum':list(registry.CAPABILITIES)}},
-            'answer':{'type':'string','enum':['facts','explanation','plan']},
-        },'required':['tools','answer']}))
+            'action':{'type':'string','enum':['execute','explain','plan']},
+            'first_tool':{'type':['string','null'],'enum':list(registry.CAPABILITIES)+[None]},
+        },'required':['tools','action','first_tool']}))
 
 
 def prepare_contract(question, store):
@@ -142,6 +143,9 @@ class Flow:
         self.contract = contract
         self.store = store
         self.answer = None
+        self.action = None
+        self.first_tool = None
+        self.first_action_requested = False
         self.revisions = 0
         self.offered = []
         self.discovery_calls = []
@@ -150,15 +154,20 @@ class Flow:
     def context_snapshot(self):
         if self.store is None:return ''
         memory = self.store.conversation
-        if not (memory.evidence or memory.ground or memory.requested_targets):return ''
+        if not (memory.evidence or memory.ground or memory.requested_targets or memory.file_results):return ''
         data = dict(first_successful_table=memory.first_data,
                     recent_handles=[h for h in memory.recent[-6:] if len(h)<=200],
                     prior_requested_targets=list(memory.requested_targets[-2:]),
-                    previous_observations=memory.evidence_context())
+                    previous_observations=json.loads(memory.evidence_context() or "{}"),
+                    verified_files=memory.file_context(self.store))
         encoded = json.dumps(data,ensure_ascii=False)
         while len(encoded)>MAX_CONTEXT_CHARS:
             if data['prior_requested_targets']:data['prior_requested_targets'].pop(0)
             elif data['recent_handles']:data['recent_handles'].pop(0)
+            elif data['previous_observations'].get('records'):
+                data['previous_observations']['records'].pop(0)
+                data['previous_observations']['omitted_records']=data['previous_observations'].get('omitted_records',0)+1
+            elif data['verified_files']:data['verified_files'].pop()
             else:
                 data['first_successful_table']=None
                 encoded=json.dumps(data,ensure_ascii=False)
@@ -207,6 +216,8 @@ class Flow:
         if len(calls)!=1 or calls[0].get('name')!=NAME:
             raise ValueError('exactly one plan_request discovery call required')
         arguments = calls[0]['arguments']
+        if set(arguments)!={'tools','action','first_tool'}:
+            raise ValueError('current action and first_tool are required before execution')
         schemas, payload = self.select(arguments, all_schemas, prompt, budget)
         self.discovery_calls.append(dict(tool=NAME, args=arguments, ok=True,
                                          executed=False, result=payload,
@@ -215,22 +226,33 @@ class Flow:
         return schemas
 
     def select(self, arguments, all_schemas, prompt, budget):
-        if not isinstance(arguments,dict) or set(arguments) != {'tools','answer'}:
-            raise ValueError('tools and answer are required')
-        names = arguments['tools']
+        if not isinstance(arguments,dict) or set(arguments) not in ({'tools','answer'},{'tools','action','first_tool'}):
+            raise ValueError('tools with action/first_tool are required')
+        names=arguments['tools']
         if (not isinstance(names,list) or len(names)>8
                 or any(not isinstance(n,str) or n not in registry.CAPABILITIES for n in names)):
             raise ValueError('unregistered capability or selection limit')
-        if arguments['answer'] not in ('facts','explanation','plan'):
+        modern='action' in arguments
+        action=arguments.get('action',self.action)
+        if modern:
+            if action not in ('execute','explain','plan'):raise ValueError('invalid action')
+            first=arguments['first_tool']
+            if action=='execute' and (not isinstance(first,str) or first not in names):
+                raise ValueError('first_tool must be a selected real capability')
+            if action!='execute' and first is not None:raise ValueError('nonexecuting intent cannot nominate an operation')
+            if self.action is not None and action!=self.action:raise ValueError('schema discovery cannot change current request intent')
+        if not modern and arguments['answer'] not in ('facts','explanation','plan'):
             raise ValueError('invalid answer presentation')
         # Dependencies are available alternatives, never additional requirements.
-        wanted = set(names)
+        wanted = set(names) if action not in ('explain','plan') else set()
         blocked = []
         if wanted & {'get_statistics','plot_components','calculate_derived_math','calculate_baseline'}:
             wanted.add('calculate_derived_components')
         if self.contract.no_fetch:
             blocked = sorted(wanted & (set(NETWORK_TOOLS) | {'calculate_eej_index'}))
             wanted -= set(blocked)
+        if modern and action=='execute' and arguments['first_tool'] not in wanted:
+            raise ValueError('first operation is blocked by request policy')
         selected = [copy.deepcopy(s) for s in all_schemas if s['function']['name'] in wanted]
         selected.append(discovery_schema(catalogue=False))
         if len(selected)>MAX_SCHEMAS or budget(prompt,selected)['est_tokens']>4000:
@@ -240,7 +262,11 @@ class Flow:
         if changed and self.revisions >= MAX_REVISIONS:
             raise ValueError('capability revision limit')
         self.offered = offered
-        self.answer = arguments['answer']
+        if modern:
+            self.action=action
+            if self.first_tool is None:self.first_tool=arguments['first_tool']
+        self.answer = ({'execute':'facts','explain':'explanation','plan':'plan'}[self.action]
+                       if self.action is not None else arguments['answer'])
         self.revisions += int(changed)
         handles = self.store.names()[-12:] if self.store is not None else []
         bound = self.contract.handle
@@ -261,14 +287,17 @@ class Flow:
 
     def add(self, name, all_schemas, prompt, budget):
         # A refused unoffered call may request its real schema, never execution.
-        names=list(dict.fromkeys(self.offered+[name]))
+        names=list(dict.fromkeys(self.offered+[name]+([self.first_tool] if self.action=='execute' and self.first_tool else [])))
         presentation = self.answer
-        schemas, result = self.select(dict(tools=names,answer=presentation or 'facts'),all_schemas,prompt,budget)
+        decision=(dict(tools=names,action=self.action,first_tool=self.first_tool) if self.action is not None
+                  else dict(tools=names,answer=presentation or 'facts'))
+        schemas, result = self.select(decision,all_schemas,prompt,budget)
         self.answer = presentation  # schema availability does not determine answer intent
         return schemas, result
 
     def result(self):
         return dict(transport='native_capabilities', available=list(self.offered), presentation=self.answer,
+                    action=self.action,first_tool=self.first_tool,
                     discovery_calls=copy.deepcopy(self.discovery_calls),session_context_chars=self.context_chars,
                     schema_revisions=self.revisions,
                     requirements_origin='explicit_api_and_bindings',

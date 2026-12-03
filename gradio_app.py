@@ -234,6 +234,7 @@ def normalize_history(history: Any) -> list[dict[str, str]]:
 def _context_from_history(
     history: list[dict[str, str]] | None,
     store: Any = None,
+    include_session_state: bool = True,
 ) -> str:
     """Build a short recap of previous turns for the stateless agent.
 
@@ -270,7 +271,7 @@ def _context_from_history(
         "История реплик помогает понять продолжение; текст модели не является измерением. "
         "Числа используй из подтверждённых результатов инструментов ниже или получи инструментом, если их нет:\n"
         + "\n".join(turns)
-        + ("\n" + store.conversation.context() if hasattr(store, "conversation") else "")
+        + ("\n" + store.conversation.context() if include_session_state and hasattr(store, "conversation") else "")
         + "\n\nНовый запрос:\n"
     )
 
@@ -738,7 +739,7 @@ def make_chat_handler(brain: Any):
             if intent_plan and intent_plan.get('status') == 'ok':
                 plan.apply_intent(intent_plan)
                 if plan.clarification:return answer_with(plan.clarification)
-            question_with_context = _context_from_history(messages, store) + (question if native else plan.query)
+            question_with_context = _context_from_history(messages, store, include_session_state=not native) + (question if native else plan.query)
             if not native and core.is_bulk_query(question) and not (intent_plan and intent_plan.get('status') == 'ok' and intent_plan['mode'] in ('explain','plan','clarify')):
                 # A matrix-scale request is the planner's job. Sending it to
                 # the single-question loop is what made a 260-cell request

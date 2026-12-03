@@ -83,3 +83,20 @@ def test_regular_project_export_is_not_graded_as_the_three_folder_video_task(tmp
     errors,details=CASES['inspect_project_archive'](dict(tool_calls=[dict(ok=True,tool='export_project',export_result=result)]),expected)
     assert not errors,errors
     assert details['graphs']
+
+
+def test_focused_pairs_keep_the_same_questions_preparation_and_conservative_scope():
+    import runpy
+    from pathlib import Path
+    module=runpy.run_path(str(Path(__file__).parent/'tools/testing_md_cases.py'))
+    selected=['TOOL-05','TOOL-18','CONTEXT-19'];jobs=[]
+    for source in ('accepted','candidate'):
+        for wording in ('original','natural'):
+            plan=[p for p in module['plan'](wording) if p['id'] in {c.lower() for c in selected}]
+            assert sum(len(p['cases']) for p in plan)==9
+            phases=[{'id':p['id'],'turns':[{'id':c['id'],'role':c['role'],'check':{'status':'CHECKED'}} for c in p['cases']]} for p in plan]
+            jobs.append({'source':source,'wording':wording,'status':'RECORDED','phases':phases})
+    result=module['summarize'](jobs,only_ids=selected)
+    assert result['status']=='RECORDED_FOCUSED_COMPARISON' and set(result['matrix'])==set(selected)
+    assert result['full_triplet_comparison']=='PENDING' and result['release']=='NOT_ACCEPTED'
+    assert all(row['total']==3 for row in result['counts'].values())

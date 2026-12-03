@@ -1,4 +1,4 @@
-"""Deploy exactly the transport measured in the isolated user experiment."""
+"""Function transport remains measured; the new intent fields need live acceptance."""
 import copy,json,runpy
 from pathlib import Path
 import pytest
@@ -14,14 +14,20 @@ OBSERVED=[(['fetch_many'],'facts'),(['fetch_many'],'facts'),
 
 
 @pytest.mark.parametrize('index',range(6))
-def test_production_wire_equals_the_observed_function_experiment_without_prompt_changes(store,index):
+def test_production_keeps_function_transport_and_frozen_catalogue_with_explicit_intent_fields(store,index):
     case=FRESH['inputs']()[index];selected,answer=OBSERVED[index]
-    backend=Backend([response(calls=[tool('plan_request',tools=selected,answer=answer)])])
+    backend=Backend([response(calls=[tool('plan_request',tools=selected,action='execute',first_tool=selected[0])])])
     flow=nf.Flow(nf.prepare_contract(case['prompt'],store),store)
     offered=flow.initial_schemas(ac.LlamaBrain(backend),case['prompt'],ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
-    assert backend.requests==[FRESH['CORE']['alternative'](case['arguments'])]
+    expected=FRESH['CORE']['alternative'](case['arguments'])
+    spec=nf.discovery_schema()['function']
+    expected['messages'][0]['content']=spec['description']
+    expected['tools'][0]['function']['description']=spec['description'].split('\n',1)[0]
+    expected['tools'][0]['function']['parameters']=spec['parameters']
+    assert backend.requests==[expected]
+    assert spec['description'].split('\n',1)[1]==case['arguments']['messages'][0]['content'].split('\n',1)[1]
     assert set(selected)<={s['function']['name'] for s in offered}
-    assert flow.answer==answer and flow.discovery_calls[0]['executed'] is False
+    assert flow.action=='execute' and flow.answer=='facts' and flow.discovery_calls[0]['executed'] is False
     assert flow.discovery_calls[0]['transport']=='forced_function'
 
 
@@ -38,17 +44,16 @@ def test_wrong_or_extra_discovery_calls_cannot_execute_science(store,bad,monkeyp
 
 
 def test_default_qwen_tagged_tool_call_is_parsed_like_native_function_calls(store):
-    value={'name':'plan_request','arguments':{'tools':['get_statistics'],'answer':'facts'}}
+    value={'name':'plan_request','arguments':{'tools':['get_statistics'],'action':'execute','first_tool':'get_statistics'}}
     backend=Backend([response('<tool_call>'+json.dumps(value)+'</tool_call>')])
     flow=nf.Flow(nf.prepare_contract('Дай медиану X.',store),store)
     offered=flow.initial_schemas(ac.LlamaBrain(backend),'Дай медиану X.',ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
     assert 'get_statistics' in {s['function']['name'] for s in offered}
 
 
-@pytest.mark.parametrize('style',['facts','explanation','plan'])
-def test_presentation_style_does_not_cancel_real_statistics_and_plot_execution(store,style):
+def test_execution_intent_keeps_statistics_and_plot_as_real_operations(store):
     backend=Backend([
-        response(calls=[tool('plan_request',tools=['get_statistics','plot_components'],answer=style)]),
+        response(calls=[tool('plan_request',tools=['get_statistics','plot_components'],action='execute',first_tool='get_statistics')]),
         response(calls=[tool('get_statistics',df_descriptor='raw:irt:2024-09-10',components=['X']),
                         tool('plot_components',df_descriptor='raw:irt:2024-09-10',components=['X'])]),
         response('Результаты вычисления приведены ниже.')])

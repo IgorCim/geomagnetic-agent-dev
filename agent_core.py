@@ -2931,6 +2931,7 @@ class LlamaBrain:
         messages: list[dict[str, Any]],
         tools: list[dict[str, Any]] | None,
         max_tokens: int | None = None,
+        tool_choice: Any = None,
     ) -> dict[str, Any]:
         # One line per call so an over-full window is visible before the model
         # returns an empty answer, not after.
@@ -2944,11 +2945,13 @@ class LlamaBrain:
             f"est_tokens={budget['est_tokens']} / {budget['n_ctx']}",
             flush=True,
         )
+        choice_options = {'tool_choice':tool_choice} if tool_choice is not None else {}
         response = self._llm.create_chat_completion(
             messages=messages,
             tools=tools,
             temperature=self._temperature,
             max_tokens=self._max_tokens if max_tokens is None else max_tokens,
+            **choice_options,
         )
         message = response["choices"][0]["message"]
         return {
@@ -6360,7 +6363,8 @@ def _handle_get_station_geomagnetic_coords(args, store):
         return _error('invalid_input', 'station_code is required'), 'station_code is required'
     try:
         from intermagnet_loader import get_available_stations
-        rec = get_available_stations().get(code)
+        registry = get_available_stations()
+        rec = registry.get(code)
     except Exception as exc:
         return _error('registry_error', str(exc)), 'registry error'
     if not rec:
@@ -6368,7 +6372,10 @@ def _handle_get_station_geomagnetic_coords(args, store):
             _error(
                 'station_not_found',
                 f'Station {code} is not in the INTERMAGNET registry',
-                hint='Check the IAGA code',
+                hint='Check the requested station against the registry; candidates are suggestions, not substitutions.',
+                candidates=[{'station_code':key,'name':str(registry[key][0])}
+                            for key in difflib.get_close_matches(code,[k for k,v in registry.items()
+                                if isinstance(v,(tuple,list)) and v],n=5,cutoff=0.6)],
             ),
             f'station_not_found: {code}',
         )
@@ -6413,17 +6420,26 @@ def _handle_group_stations_by_mlt(args, store):
     except Exception:
         return _error('invalid_input', 'bin_hours must be an integer'), 'bad bin_hours'
     items = []
+    failures = []
     for sc in stations:
         coords, _ = _handle_get_station_geomagnetic_coords({'station_code': str(sc)}, store)
         if isinstance(coords, dict) and coords.get('error'):
-            continue  # a missing station must not abort the group
+            failures.append(dict(station_code=str(sc).upper(),error=coords.get('error'),
+                                 message=coords.get('message'),candidates=coords.get('candidates',[])))
+            continue  # retain successful stations but never hide failed ones
         mlt = gcoords.magnetic_local_time(float(coords['geo_lon']), str(ts))
         if isinstance(mlt, dict) and mlt.get('mlt_hours') is not None:
             items.append((str(sc).upper(), mlt['mlt_hours']))
+        else:
+            error=mlt if isinstance(mlt,dict) else {}
+            failures.append(dict(station_code=str(sc).upper(),error=error.get('error','mlt_unavailable'),message=error.get('message')))
     res = gcoords.group_by_mlt(items, bin_hours)
     if isinstance(res, dict) and res.get('ok') is False:
         return res, 'grouping failed'
     res['model'] = 'tilted_dipole'
+    if failures:
+        res.update(partial=True,failed_stations=failures,requested_stations=[str(c).upper() for c in stations])
+        return res, f'grouped {len(items)} of {len(stations)} stations by MLT; failed stations are listed with registry diagnostics'
     return res, f'grouped {len(items)} stations by MLT'
 
 
@@ -7987,7 +8003,15 @@ def run_agent(
                 f"Completed: {', '.join(scratchpad.completed_steps) or 'none'}."
             )
         try:
-            reply = brain.chat(messages, schemas)
+            if native_flow is not None and native_flow.action=='execute' and not native_flow.first_action_requested:
+                # Intent and first operation came from one model decision. A
+                # prose claim cannot replace that operation. Named choice is
+                # supported by llama-cpp 0.3.35; generic "required" is not.
+                native_flow.first_action_requested=True
+                choice={'type':'function','function':{'name':native_flow.first_tool}}
+                if isinstance(brain,LlamaBrain):reply=brain.chat(messages,schemas,tool_choice=choice)
+                else:reply=brain.chat(messages,schemas)
+            else:reply = brain.chat(messages, schemas)
         except Exception as exc:
             return _error("brain_failed", f"{type(exc).__name__}: {exc}", round=round_no)
 
@@ -8303,6 +8327,9 @@ def run_agent(
                     note = 'Available capabilities: ' + ', '.join(native_flow.offered)
                 except ValueError as exc:
                     payload = _error('invalid_capability_selection', str(exc))
+            elif native_flow is not None and native_flow.action in ('explain','plan'):
+                payload=_error('execution_not_requested','Текущий запрос требует объяснения или плана без исполнения.')
+                entry['executed']=False
             elif name not in HANDLERS:
                 if offered_names:
                     hint = _self_correction_hint(name, sorted(offered_names))

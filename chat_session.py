@@ -28,7 +28,7 @@ def capture_calculation(entry: dict, name: str, payload: Any) -> None:
     """Preserve only known calculation-result fields, never model prose or credentials."""
     if name in {'calculate_mlt', 'group_stations_by_mlt', 'get_station_geomagnetic_coords'} and isinstance(payload, dict):
         keys = ('mlt_hours', 'mlt_hm', 'bins', 'stations_mlt', 'bin_hours', 'model',
-                'geo_lat', 'geo_lon', 'geomag_lat', 'geomag_lon')
+                'geo_lat', 'geo_lon', 'geomag_lat', 'geomag_lon', 'partial', 'failed_stations', 'requested_stations')
         result = {k: payload[k] for k in keys if k in payload}
         arguments = entry.get('arguments') or {}
         result['station_code'] = arguments.get('station_code')
@@ -542,6 +542,8 @@ class Request:
                         lines.append(f"  {code}: {value} h; сектор: {', '.join(bins)}.")
                 else:
                     lines.append(f"- Координаты {coordinate.get('station_code')}: {coordinate}.")
+                for failure in coordinate.get('failed_stations',[]):
+                    lines.append(f"  Не обработана станция {failure.get('station_code')}: {failure.get('error')}; {failure.get('message')}.")
             exported = entry.get('export_result')
             if exported:
                 members = list((exported.get('source_files') or {}).keys())
@@ -588,6 +590,7 @@ class SessionMemory:
     last_inputs: list[str] = field(default_factory=list)
     evidence: list[dict] = field(default_factory=list)
     requested_targets: list[dict] = field(default_factory=list)
+    file_results: list[dict] = field(default_factory=list)
 
     def remember_request(self, question: str, aliases: dict | None = None) -> None:
         """Retain grounded user targets, separately from any obtained evidence.
@@ -622,6 +625,7 @@ class SessionMemory:
             selected=selected[1:]
 
     def record(self, log: list[dict], store: Any) -> None:
+        self.remember_files(log,store)
         from research_context import merge
         self.evidence = merge(self.evidence, log)
         if any(e.get("ok") for e in log):
@@ -645,6 +649,41 @@ class SessionMemory:
                 self.touch(handle)
             if produced or inputs:
                 self.last_inputs = (produced or inputs)[-12:]
+
+    def remember_files(self, log: list[dict], store: Any) -> None:
+        """Preserve complete paths from actual tool results, never assistant prose."""
+        import hashlib
+        for entry in log:
+            if not entry.get('ok'):continue
+            exported=entry.get('export_result') or {}
+            path=entry.get('plot') or exported.get('path')
+            if not isinstance(path,str):continue
+            try:
+                if not Path(path).is_file():continue
+                digest=hashlib.sha256(Path(path).read_bytes()).hexdigest()
+            except OSError:continue
+            row={'kind':'plot' if entry.get('plot') else 'archive','path':str(Path(path).resolve()),
+                 'sha256':digest,
+                 'inputs':list(entry.get('resolved_handles') or [])}
+            if any(store.get(h) is None for h in row['inputs']):continue
+            row['input_sha256']={h:hashlib.sha256(store.get(h).to_csv(index=False).encode()).hexdigest() for h in row['inputs']}
+            self.file_results=[r for r in self.file_results if r['path']!=row['path']][-11:]+[row]
+
+    def file_context(self, store: Any, max_chars=1100) -> list[dict]:
+        import hashlib,json
+        valid=[]
+        for row in reversed(self.file_results):
+            path=Path(row['path'])
+            try:
+                if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest()!=row['sha256']:continue
+            except OSError:continue
+            if any(store.get(h) is None or hashlib.sha256(store.get(h).to_csv(index=False).encode()).hexdigest()!=sha
+                   for h,sha in row.get('input_sha256',{}).items()):continue
+            visible={k:row[k] for k in ('kind','path','inputs')}
+            candidate=valid+[visible]
+            if len(json.dumps(candidate,ensure_ascii=False))>max_chars:continue
+            valid=candidate
+        return valid  # entries are included whole; no broken path fragments
 
     def touch(self, handle: str) -> None:
         self.last_good = handle

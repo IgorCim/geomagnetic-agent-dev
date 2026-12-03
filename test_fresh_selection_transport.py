@@ -29,13 +29,14 @@ class Backend:
 def test_fresh_inputs_keep_exact_old_questions_catalogue_and_historical_provenance():
     corpus=json.loads((ROOT/'tests/fixtures/testing_md_triplets_v2.json').read_text(encoding='utf-8'))
     pairs={row['id']:row for row in corpus['pairs']}
+    frozen=json.loads((ROOT/'tests/fixtures/native_selection_schema_5d662d2.json').read_text(encoding='utf-8'))['function']
     cases=PROBE['inputs']();assert len(cases)==6
     for case in cases:
         args=case['arguments'];pair=pairs[case['id']]
         assert case['prompt']==pair[case['wording']]
-        assert args['messages']==[{'role':'system','content':nf.discovery_schema()['function']['description']},
+        assert args['messages']==[{'role':'system','content':frozen['description']},
                                   {'role':'user','content':pair[case['wording']]}]
-        assert args['response_format']['schema']==nf.discovery_schema()['function']['parameters']
+        assert args['response_format']['schema']==frozen['parameters']
         assert args['temperature']==0 and args['max_tokens']==256
         assert case['historical_reference']==pair['historical']
         assert pair['historical']['answer'] not in json.dumps(args,ensure_ascii=False)

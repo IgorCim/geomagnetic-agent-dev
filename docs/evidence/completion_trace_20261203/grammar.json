@@ -1,0 +1,9 @@
+{
+  "llama_cpp_python": "0.3.35",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "scope": "Native grammar initialization and free only; no model loading or sampling.",
+  "accepted": true,
+  "grammar_bytes": 1529,
+  "returncode": 0,
+  "stderr": ""
+}
