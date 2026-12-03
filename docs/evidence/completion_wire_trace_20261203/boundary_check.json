@@ -1,0 +1,25 @@
+{
+  "scope": "Controlled public-probe guards, ZIP copy and parameter preservation; no live Qwen",
+  "checks": [
+    {
+      "scenario": "normal",
+      "status": "PASS",
+      "real_model_called": false
+    },
+    {
+      "scenario": "wrong_repository",
+      "status": "PASS",
+      "real_model_called": false
+    },
+    {
+      "scenario": "wrong_template",
+      "status": "PASS",
+      "real_model_called": false
+    },
+    {
+      "scenario": "wrong_version",
+      "status": "PASS",
+      "real_model_called": false
+    }
+  ]
+}

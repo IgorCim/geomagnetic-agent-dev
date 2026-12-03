@@ -1,0 +1,19 @@
+{
+  "source_sha256": "83d863b66063052a41af88459d1a02098c93cc0fa5a32e50f7a640e79d60badd",
+  "printed_bytes": 206526,
+  "complete_printed_requests": 12,
+  "saved_responses_printed": 23,
+  "backend_chat_format": "chat_template.default",
+  "template_sha256": "d5495a1e5db0611132a97e46a65dbb64a642a499421228b9c8b93229097fa9a4",
+  "confirmed": [
+    "Jinja chat_template.default is active; current model template and executor system describe full name/arguments calls. Named tool_choice applies a grammar for only the function arguments and wraps the generated body as arguments.",
+    "create_project call 0020 has an invalid JSON control character in its declared arguments. It contains an escaped full function envelope inside the project-name string. Export call 0035 is syntactically valid but name equals export_project, the function name rather than the project.",
+    "Plot-selection call 0031 selects calculate_derived_components despite the explicit final request to plot. Its input also includes past derivation results and conversational recap.",
+    "Current H input contains the full valid prior plot path; final draft instead uses an invented localhost conversion URL. The deterministic final result omits the plot.",
+    "MLT final draft invents bins inconsistent with the actual results. Deterministic facts retain the two valid stations and report ALG failure; full user task remains incomplete."
+  ],
+  "log_reduction": "Repeated schemas, earlier messages and duplicated response envelopes are archived. Next probe prints one compact row per attempt; complete input/output stays in files.",
+  "next_experiment": "Two actual executor packets x named/auto/full-envelope grammar. Messages, tool schemas, sampling parameters fixed. No scientific handler execution. This does not fix station resolution or certify task completion.",
+  "status": "CAUSAL_TRANSPORT_EXPERIMENT_REQUIRED",
+  "candidate_live_acceptance": "NOT_ACCEPTED"
+}

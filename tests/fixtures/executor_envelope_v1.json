@@ -1,0 +1,424 @@
+{
+  "protocol": "executor-envelope-v1",
+  "source_sha256": "83d863b66063052a41af88459d1a02098c93cc0fa5a32e50f7a640e79d60badd",
+  "source_kind": "Exact JSON objects extracted from user-printed requests/responses, not raw model_calls file bytes",
+  "backend_metadata": {
+    "llama_cpp_python": "0.3.35",
+    "backend_class": "llama_cpp.llama.Llama",
+    "chat_format": "chat_template.default",
+    "chat_handler_class": "builtins.NoneType",
+    "chat_template": "{%- if tools %}\n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0]['role'] == 'system' %}\n        {{- messages[0]['content'] }}\n    {%- else %}\n        {{- 'You are Qwen, created by Alibaba Cloud. You are a helpful assistant.' }}\n    {%- endif %}\n    {{- \"\\n\\n# Tools\\n\\nYou may call one or more functions to assist with the user query.\\n\\nYou are provided with function signatures within <tools></tools> XML tags:\\n<tools>\" }}\n    {%- for tool in tools %}\n        {{- \"\\n\" }}\n        {{- tool | tojson }}\n    {%- endfor %}\n    {{- \"\\n</tools>\\n\\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\\n<tool_call>\\n{{\\\"name\\\": <function-name>, \\\"arguments\\\": <args-json-object>}}\\n</tool_call><|im_end|>\\n\" }}\n{%- else %}\n    {%- if messages[0]['role'] == 'system' %}\n        {{- '<|im_start|>system\\n' + messages[0]['content'] + '<|im_end|>\\n' }}\n    {%- else %}\n        {{- '<|im_start|>system\\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- for message in messages %}\n    {%- if (message.role == \"user\") or (message.role == \"system\" and not loop.first) or (message.role == \"assistant\" and not message.tool_calls) %}\n        {{- '<|im_start|>' + message.role + '\\n' + message.content + '<|im_end|>' + '\\n' }}\n    {%- elif message.role == \"assistant\" %}\n        {{- '<|im_start|>' + message.role }}\n        {%- if message.content %}\n            {{- '\\n' + message.content }}\n        {%- endif %}\n        {%- for tool_call in message.tool_calls %}\n            {%- if tool_call.function is defined %}\n                {%- set tool_call = tool_call.function %}\n            {%- endif %}\n            {{- '\\n<tool_call>\\n{\"name\": \"' }}\n            {{- tool_call.name }}\n            {{- '\", \"arguments\": ' }}\n            {{- tool_call.arguments | tojson }}\n            {{- '}\\n</tool_call>' }}\n        {%- endfor %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if (loop.index0 == 0) or (messages[loop.index0 - 1].role != \"tool\") %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {{- message.content }}\n        {{- '\\n</tool_response>' }}\n        {%- if loop.last or (messages[loop.index0 + 1].role != \"tool\") %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n{%- endif %}\n",
+    "template_sha256": "d5495a1e5db0611132a97e46a65dbb64a642a499421228b9c8b93229097fa9a4"
+  },
+  "cases": [
+    {
+      "tag": "candidate/original/tool-05/SETUP-1-TOOL-02",
+      "call_id": "0020",
+      "request": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "Ты — профессиональный геофизический ассистент. Не выдумывай цифры — вызывай инструменты.\n\nПРАВИЛО 0: несколько задач → план, по одному.\n1. По-русски, кратко. Числа — только из инструмента. Единицы: 'nT', 'nT/min'. Без LaTeX и $...$.\n2. Данные — fetch_observatory_data, код IAGA. Известны: IRT=Иркутск, MOS=Москва, NVS=Новосибирск, SPG=Санкт-Петербург, YAK=Якутск, KHB=Хабаровск, MGD=Магадан, VLA=Владивосток, PET=Паратунка (Камчатка), ARS=Арти, BOX=Борок, TIK=Тикси.\n3. Хэндл — только из frame_handle. Хэндлы пиши строчными (в нижнем регистре): frame_handle='raw:IRT:2024-09-10' передавай как 'raw:irt:2024-09-10'. Два дня — два хэндла. Фрейм — df_descriptor; raw/derived — семейства.\n4. Физика — только apply_physics_formula metric. calculate_dst_proxy НЕ существует. Солнечные метрики — solar_wind_handle; EEJ — calculate_eej_index.\n5. calculate_derived_math: 'delta', 'dH_dt', 'anomaly'; Метрики 'range' НЕ СУЩЕСТВУЕТ. anomaly требует baseline_value из calculate_baseline.\n6. Не путай: calculate_derived_components — H/D/I; get_statistics — min/max/mean/median/std; evaluate_custom_formula — безопасное выражение (не исполняется как код); apply_physics_formula — физика.\n7. Ошибку перескажи.\n\nSSC:\n8. detect_ssc — SI/SSC-кандидаты (импульсы H), не подтверждённый SSC. Одна станция не подтверждает; подтверждение — солнечный ветер (удар/скачок) ИЛИ сеть станций. Не говори «подтверждено только по солнцу».\n\nГРАФИКИ:\n4a. ПЕРЕД ЛЮБЫМ из них — fetch_observatory_data, иначе unknown_frame; далее calculate_derived_components → plot_components/plot_comparison/plot_overlay.\n4b. Земля vs космос: fetch_observatory_data + fetch_solar_wind → plot_space_weather_comparison(ground_component='H', solar_wind_components=['Bz','V']); ground_df_descriptor — raw:irt:2024-09-12.\n4c. По запросу: fetch_supermag_data('indices') или fetch_geomagnetic_indices → plot_components.\n4f. idx:supermag/idx:kyoto как ground_df_descriptor НЕЛЬЗЯ.\n\nКОСМИЧЕСКАЯ ПОГОДА:\n7a. Бури/алерты — get_noaa_space_weather_context ('alerts'|'forecast'|'solar_events').\n4e. Dst/Kp — get_iswa_forecast; карта get_iswa_perturbation_map ДЕКОМИССИРОВАНА → fetch_supermag_data('indices').\n\nИНСТРУМЕНТЫ:\nДанные: fetch_observatory_data, fetch_many, list_projects, create_project, export_project, fetch_solar_wind, fetch_geomagnetic_indices, fetch_supermag_data. Пакетно: create_task_matrix, process_matrix_batch. Математика: calculate_derived_components, get_statistics, detect_anomalies, calculate_baseline, evaluate_custom_formula, apply_physics_formula. Магнетизм: get_station_geomagnetic_coords, calculate_mlt, calculate_local_time, group_stations_by_mlt.\n\nФОРМАТ:\n9. Ты НЕ API-сервер: не отвечай {'content':..., 'tool_calls':...}. Вызов — теги:\n      <tool_call>{\"name\": \"fetch_observatory_data\", \"arguments\": {\"station_code\": \"IRT\", \"start_date\": \"2024-09-10\"}}</tool_call>\nДостаточно данных — без тегов.\n\nАЛГОРИТМ ДЛЯ МАССОВЫХ ЗАДАЧ:\n1) create_task_matrix; 2) ОДИН process_matrix_batch с run_until_complete=True; 3) проверь 'МАССОВАЯ ОБРАБОТКА ЗАВЕРШЕНА' (экспорт делается автоматически); 4) сводка. НЕ вызывай больше никаких инструментов. НИКОГДА не вызывай process_matrix_batch в цикле и НИКОГДА не вызывай create_task_matrix повторно.\n\n[SCRATCHPAD] No state yet. NEXT STEP: call the data source first, then analyse and plot."
+          },
+          {
+            "role": "user",
+            "content": "Создай проект qa_tools_round2. Укажи фактическое имя каталога и путь внутри корня проектов."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "create_project",
+              "description": "Start a named project. Every later artifact is filed under it as <station>/<date>/ with a manifest recording the observatory, the data version, the download time and the agent commit. Call this before fetch_many or export_project. Calling it again with the same name reuses the existing project rather than failing.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Short human-readable project name, e.g. 'Boreal storm 2024'. Letters, digits, spaces, '-' and '_' only; the name is normalised into a folder name."
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "plan_request",
+              "description": "Make registered tools available for the current request; execute nothing. tools are available capabilities, NOT mandatory actions. action is the current user intent: execute requested work, explain existing facts, or propose a plan without execution. For execute, first_tool is the first real operation; otherwise it is null.",
+              "parameters": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "tools": {
+                    "type": "array",
+                    "maxItems": 8,
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "fetch_observatory_data",
+                        "fetch_solar_wind",
+                        "fetch_geomagnetic_indices",
+                        "fetch_supermag_data",
+                        "get_noaa_space_weather_context",
+                        "get_iswa_forecast",
+                        "get_iswa_perturbation_map",
+                        "calculate_derived_components",
+                        "get_statistics",
+                        "calculate_baseline",
+                        "calculate_derived_math",
+                        "evaluate_custom_formula",
+                        "detect_anomalies",
+                        "apply_physics_formula",
+                        "calculate_eej_index",
+                        "calculate_local_time",
+                        "calculate_mlt",
+                        "get_station_geomagnetic_coords",
+                        "group_stations_by_mlt",
+                        "plot_components",
+                        "plot_comparison",
+                        "plot_overlay",
+                        "plot_space_weather_comparison",
+                        "create_project",
+                        "list_projects",
+                        "fetch_many",
+                        "export_project",
+                        "create_task_matrix",
+                        "process_matrix_batch"
+                      ]
+                    }
+                  },
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "execute",
+                      "explain",
+                      "plan"
+                    ]
+                  },
+                  "first_tool": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "fetch_observatory_data",
+                      "fetch_solar_wind",
+                      "fetch_geomagnetic_indices",
+                      "fetch_supermag_data",
+                      "get_noaa_space_weather_context",
+                      "get_iswa_forecast",
+                      "get_iswa_perturbation_map",
+                      "calculate_derived_components",
+                      "get_statistics",
+                      "calculate_baseline",
+                      "calculate_derived_math",
+                      "evaluate_custom_formula",
+                      "detect_anomalies",
+                      "apply_physics_formula",
+                      "calculate_eej_index",
+                      "calculate_local_time",
+                      "calculate_mlt",
+                      "get_station_geomagnetic_coords",
+                      "group_stations_by_mlt",
+                      "plot_components",
+                      "plot_comparison",
+                      "plot_overlay",
+                      "plot_space_weather_comparison",
+                      "create_project",
+                      "list_projects",
+                      "fetch_many",
+                      "export_project",
+                      "create_task_matrix",
+                      "process_matrix_batch",
+                      null
+                    ]
+                  }
+                },
+                "required": [
+                  "tools",
+                  "action",
+                  "first_tool"
+                ]
+              }
+            }
+          }
+        ],
+        "temperature": 0.1,
+        "max_tokens": 1200,
+        "tool_choice": {
+          "type": "function",
+          "function": {
+            "name": "create_project"
+          }
+        }
+      },
+      "response": {
+        "id": "chatcmpl-21c52516-9ccc-4f0f-88ff-7efe827c038f",
+        "object": "chat.completion",
+        "created": 1796284272,
+        "model": "/kaggle/working/geomagnetic-models/qwen2.5-14b-instruct-q4_k_m-00001-of-00003.gguf",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": null,
+              "function_call": {
+                "name": "create_project",
+                "arguments": "{\"name\": \"create_project\\\", \\\"arguments\\\": {\\\"name\\\": \\\"qa_tools_round2\\\"}}」将被用来创建项目。实际的目录名和路径将在项目创建后自动生成。让我们先执行这个操作。\n<tool_call>\n{\"} "
+              },
+              "tool_calls": [
+                {
+                  "id": "call__0_create_project_cmpl-21c52516-9ccc-4f0f-88ff-7efe827c038f",
+                  "type": "function",
+                  "function": {
+                    "name": "create_project",
+                    "arguments": "{\"name\": \"create_project\\\", \\\"arguments\\\": {\\\"name\\\": \\\"qa_tools_round2\\\"}}」将被用来创建项目。实际的目录名和路径将在项目创建后自动生成。让我们先执行这个操作。\n<tool_call>\n{\"} "
+                  }
+                }
+              ]
+            },
+            "logprobs": null,
+            "finish_reason": "tool_calls"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1933,
+          "completion_tokens": 52,
+          "total_tokens": 1985
+        }
+      },
+      "id": "create_project",
+      "expected_project": "qa_tools_round2"
+    },
+    {
+      "tag": "candidate/original/tool-05/TOOL-05",
+      "call_id": "0035",
+      "request": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "Ты — профессиональный геофизический ассистент. Не выдумывай цифры — вызывай инструменты.\n\nПРАВИЛО 0: несколько задач → план, по одному.\n1. По-русски, кратко. Числа — только из инструмента. Единицы: 'nT', 'nT/min'. Без LaTeX и $...$.\n2. Данные — fetch_observatory_data, код IAGA. Известны: IRT=Иркутск, MOS=Москва, NVS=Новосибирск, SPG=Санкт-Петербург, YAK=Якутск, KHB=Хабаровск, MGD=Магадан, VLA=Владивосток, PET=Паратунка (Камчатка), ARS=Арти, BOX=Борок, TIK=Тикси.\n3. Хэндл — только из frame_handle. Хэндлы пиши строчными (в нижнем регистре): frame_handle='raw:IRT:2024-09-10' передавай как 'raw:irt:2024-09-10'. Два дня — два хэндла. Фрейм — df_descriptor; raw/derived — семейства.\n4. Физика — только apply_physics_formula metric. calculate_dst_proxy НЕ существует. Солнечные метрики — solar_wind_handle; EEJ — calculate_eej_index.\n5. calculate_derived_math: 'delta', 'dH_dt', 'anomaly'; Метрики 'range' НЕ СУЩЕСТВУЕТ. anomaly требует baseline_value из calculate_baseline.\n6. Не путай: calculate_derived_components — H/D/I; get_statistics — min/max/mean/median/std; evaluate_custom_formula — безопасное выражение (не исполняется как код); apply_physics_formula — физика.\n7. Ошибку перескажи.\n\nSSC:\n8. detect_ssc — SI/SSC-кандидаты (импульсы H), не подтверждённый SSC. Одна станция не подтверждает; подтверждение — солнечный ветер (удар/скачок) ИЛИ сеть станций. Не говори «подтверждено только по солнцу».\n\nГРАФИКИ:\n4a. ПЕРЕД ЛЮБЫМ из них — fetch_observatory_data, иначе unknown_frame; далее calculate_derived_components → plot_components/plot_comparison/plot_overlay.\n4b. Земля vs космос: fetch_observatory_data + fetch_solar_wind → plot_space_weather_comparison(ground_component='H', solar_wind_components=['Bz','V']); ground_df_descriptor — raw:irt:2024-09-12.\n4c. По запросу: fetch_supermag_data('indices') или fetch_geomagnetic_indices → plot_components.\n4f. idx:supermag/idx:kyoto как ground_df_descriptor НЕЛЬЗЯ.\n\nКОСМИЧЕСКАЯ ПОГОДА:\n7a. Бури/алерты — get_noaa_space_weather_context ('alerts'|'forecast'|'solar_events').\n4e. Dst/Kp — get_iswa_forecast; карта get_iswa_perturbation_map ДЕКОМИССИРОВАНА → fetch_supermag_data('indices').\n\nИНСТРУМЕНТЫ:\nДанные: fetch_observatory_data, fetch_many, list_projects, create_project, export_project, fetch_solar_wind, fetch_geomagnetic_indices, fetch_supermag_data. Пакетно: create_task_matrix, process_matrix_batch. Математика: calculate_derived_components, get_statistics, detect_anomalies, calculate_baseline, evaluate_custom_formula, apply_physics_formula. Магнетизм: get_station_geomagnetic_coords, calculate_mlt, calculate_local_time, group_stations_by_mlt.\n\nФОРМАТ:\n9. Ты НЕ API-сервер: не отвечай {'content':..., 'tool_calls':...}. Вызов — теги:\n      <tool_call>{\"name\": \"fetch_observatory_data\", \"arguments\": {\"station_code\": \"IRT\", \"start_date\": \"2024-09-10\"}}</tool_call>\nДостаточно данных — без тегов.\n\nАЛГОРИТМ ДЛЯ МАССОВЫХ ЗАДАЧ:\n1) create_task_matrix; 2) ОДИН process_matrix_batch с run_until_complete=True; 3) проверь 'МАССОВАЯ ОБРАБОТКА ЗАВЕРШЕНА' (экспорт делается автоматически); 4) сводка. НЕ вызывай больше никаких инструментов. НИКОГДА не вызывай process_matrix_batch в цикле и НИКОГДА не вызывай create_task_matrix повторно.\n\n[SCRATCHPAD] No state yet. NEXT STEP: call the data source first, then analyse and plot."
+          },
+          {
+            "role": "user",
+            "content": "Состояние сессии (данные и прежние цели, не новые задания):\n{\"first_successful_table\": \"raw:irt:2024-09-10\", \"recent_handles\": [\"raw:bou:2024-09-10\", \"raw:irt:2024-09-10\", \"derived:irt:2024-09-10\"], \"prior_requested_targets\": [{\"stations\": [\"irt\"], \"dates\": [\"2024-09-10\"], \"handles\": [\"raw:irt:2024-09-10\"]}, {\"stations\": [\"irt\"], \"dates\": [\"2024-09-10\"], \"handles\": [\"derived:irt:2024-09-10\"]}], \"previous_observations\": {\"source\": \"completed tool results; output slots may be reused; definitions are not observations\", \"station_labels\": {}, \"records\": [{\"tool\": \"calculate_derived_components\", \"inputs\": [{\"handle\": \"raw:irt:2024-09-10\", \"rows\": 1440.0, \"start\": \"2024-09-10T00:00:00+00:00\", \"end\": \"2024-09-10T23:59:00+00:00\"}], \"parameters\": {\"components\": [\"H\", \"D\", \"I\"]}, \"calculation\": {\"computed\": [\"H\", \"D\", \"I\"], \"definitions\": {\"H\": \"hypot(X,Y); nT\", \"D\": \"degrees(atan2(Y,X)); deg\", \"I\": \"degrees(atan2(Z,hypot(X,Y))); deg\"}}, \"output\": \"derived:irt:2024-09-10\"}, {\"tool\": \"calculate_derived_components\", \"inputs\": [{\"handle\": \"derived:irt:2024-09-10\", \"rows\": 1440.0, \"start\": \"2024-09-10T00:00:00+00:00\", \"end\": \"2024-09-10T23:59:00+00:00\"}], \"parameters\": {\"components\": [\"H\"]}, \"calculation\": {\"computed\": [\"H\", \"D\", \"I\"], \"definitions\": {\"H\": \"hypot(X,Y); nT\", \"D\": \"degrees(atan2(Y,X)); deg\", \"I\": \"degrees(atan2(Z,hypot(X,Y))); deg\"}}, \"output\": \"derived:irt:2024-09-10\"}], \"reference_notes\": [], \"omitted_records\": 0}, \"verified_files\": []}\n\nИстория реплик помогает понять продолжение; текст модели не является измерением. Числа используй из подтверждённых результатов инструментов ниже или получи инструментом, если их нет:\n- учёный спросил: Создай проект qa_tools_round2. Укажи фактическое имя каталога и путь внутри корня проектов.\n- ты ответил: Подтверждённые результаты:\n- create_project: Created project 'qa-tools-round2'.\n\nНе удалось выполнить часть операций:\n- create_project: invalid_project_name: A project name must be non-empty, at most 80 characters, use only letters, digits, '-' or '_', and not be a Windows device name.\n- учёный спросил: В проект qa_tools_round2 загрузи IRT и BOU за 2024-09-10 одним пакетным запросом, max_downloads=2. Перечисли фактические таблицы и ошибки.\n- ты ответил: Подтверждённые результаты:\n- `raw:irt:2024-09-10`: 1440 строк.\n  Источник: [{'chunk': '2024-09-10..2024-09-10', 'backend': 'edinburgh_gin', 'state': 'definitive', 'ok': True, 'format': 'covJson', 'note': 'ok'}].\n  Типы публикации: ['definitive'].\n  Временное покрытие: 2024-09-10 00:00:00 … 2024-09-1\n- учёный спросил: Для raw:irt:2024-09-10 вычисли H/D/I, без повторной загрузки. Укажи новый handle и единицы компонентов.\n- ты ответил: Подтверждённые результаты:\n- `raw:irt:2024-09-10`: 1440 строк.\n  Источник: [{'chunk': '2024-09-10..2024-09-10', 'backend': 'edinburgh_gin', 'state': 'definitive', 'ok': True, 'format': 'covJson', 'note': 'ok'}].\n  Типы публикации: ['definitive'].\n  Временное покрытие: 2024-09-10 00:00:00 … 2024-09-1\n- учёный спросил: Построй H из derived:irt:2024-09-10 без новой загрузки. Имя файла выбери автоматически. Укажи реально созданный файл.\n- ты ответил: Подтверждённые результаты:\n- `derived:irt:2024-09-10`: 1440 строк.\n  Источник: [{'chunk': '2024-09-10..2024-09-10', 'backend': 'edinburgh_gin', 'state': 'definitive', 'ok': True, 'format': 'covJson', 'note': 'ok'}].\n  Типы публикации: ['definitive'].\n  Временное покрытие: 2024-09-10 00:00:00 … 2024-\n- доступные handle'ы этой сессии (ссылки, не значения): derived:irt:2024-09-10, raw:bou:2024-09-10, raw:irt:2024-09-10\n\nНовый запрос:\nЭкспортируй проект qa_tools_round2 в архив qa_report.zip. Внутри создай папку Stations для irt и bou, сортировка date,station. Укажи фактический путь архива."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "export_project",
+              "description": "Zip a project: canonical tree, charts, manifests and a metadata index. Returns the archive path.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Project to export. Defaults to the open project."
+                  },
+                  "archive_name": {
+                    "type": "string",
+                    "description": "Optional ZIP name, only when the user explicitly asks; '.zip' is added if absent."
+                  },
+                  "folders": {
+                    "type": "object",
+                    "description": "Folders (A/B, '.'=root) to project_chart_paths, dirs or globs.",
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "folder_layout": {
+                    "type": "string",
+                    "enum": [
+                      "auto",
+                      "direct",
+                      "tree"
+                    ],
+                    "description": "auto(default): files directly, dirs/globs as tree; direct: all directly; tree: source paths."
+                  },
+                  "sort_by": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Index order, e.g. ['source','station','date'] or ['date','source']. Default station,date,components,source,file."
+                  },
+                  "source_order": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Custom source order for the index, e.g. ['OMNI','INTERMAGNET','KYOTO','SUPERMAG']."
+                  },
+                  "include_index": {
+                    "type": "boolean",
+                    "description": "Write index.csv and index.html. Default true."
+                  }
+                },
+                "required": []
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "plan_request",
+              "description": "Make registered tools available for the current request; execute nothing. tools are available capabilities, NOT mandatory actions. action is the current user intent: execute requested work, explain existing facts, or propose a plan without execution. For execute, first_tool is the first real operation; otherwise it is null.",
+              "parameters": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "tools": {
+                    "type": "array",
+                    "maxItems": 8,
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "fetch_observatory_data",
+                        "fetch_solar_wind",
+                        "fetch_geomagnetic_indices",
+                        "fetch_supermag_data",
+                        "get_noaa_space_weather_context",
+                        "get_iswa_forecast",
+                        "get_iswa_perturbation_map",
+                        "calculate_derived_components",
+                        "get_statistics",
+                        "calculate_baseline",
+                        "calculate_derived_math",
+                        "evaluate_custom_formula",
+                        "detect_anomalies",
+                        "apply_physics_formula",
+                        "calculate_eej_index",
+                        "calculate_local_time",
+                        "calculate_mlt",
+                        "get_station_geomagnetic_coords",
+                        "group_stations_by_mlt",
+                        "plot_components",
+                        "plot_comparison",
+                        "plot_overlay",
+                        "plot_space_weather_comparison",
+                        "create_project",
+                        "list_projects",
+                        "fetch_many",
+                        "export_project",
+                        "create_task_matrix",
+                        "process_matrix_batch"
+                      ]
+                    }
+                  },
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "execute",
+                      "explain",
+                      "plan"
+                    ]
+                  },
+                  "first_tool": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "fetch_observatory_data",
+                      "fetch_solar_wind",
+                      "fetch_geomagnetic_indices",
+                      "fetch_supermag_data",
+                      "get_noaa_space_weather_context",
+                      "get_iswa_forecast",
+                      "get_iswa_perturbation_map",
+                      "calculate_derived_components",
+                      "get_statistics",
+                      "calculate_baseline",
+                      "calculate_derived_math",
+                      "evaluate_custom_formula",
+                      "detect_anomalies",
+                      "apply_physics_formula",
+                      "calculate_eej_index",
+                      "calculate_local_time",
+                      "calculate_mlt",
+                      "get_station_geomagnetic_coords",
+                      "group_stations_by_mlt",
+                      "plot_components",
+                      "plot_comparison",
+                      "plot_overlay",
+                      "plot_space_weather_comparison",
+                      "create_project",
+                      "list_projects",
+                      "fetch_many",
+                      "export_project",
+                      "create_task_matrix",
+                      "process_matrix_batch",
+                      null
+                    ]
+                  }
+                },
+                "required": [
+                  "tools",
+                  "action",
+                  "first_tool"
+                ]
+              }
+            }
+          }
+        ],
+        "temperature": 0.1,
+        "max_tokens": 1200,
+        "tool_choice": {
+          "type": "function",
+          "function": {
+            "name": "export_project"
+          }
+        }
+      },
+      "response": {
+        "id": "chatcmpl-447812d0-6ec1-416d-a632-ec6c12f5db57",
+        "object": "chat.completion",
+        "created": 1796284401,
+        "model": "/kaggle/working/geomagnetic-models/qwen2.5-14b-instruct-q4_k_m-00001-of-00003.gguf",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": null,
+              "function_call": {
+                "name": "export_project",
+                "arguments": "{\"name\": \"export_project\", \"folder_layout\": \"tree\", \"sort_by\": [\"date\", \"station\"], \"include_index\": true}"
+              },
+              "tool_calls": [
+                {
+                  "id": "call__0_export_project_cmpl-447812d0-6ec1-416d-a632-ec6c12f5db57",
+                  "type": "function",
+                  "function": {
+                    "name": "export_project",
+                    "arguments": "{\"name\": \"export_project\", \"folder_layout\": \"tree\", \"sort_by\": [\"date\", \"station\"], \"include_index\": true}"
+                  }
+                }
+              ]
+            },
+            "logprobs": null,
+            "finish_reason": "tool_calls"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 3655,
+          "completion_tokens": 30,
+          "total_tokens": 3685
+        }
+      },
+      "id": "export_project",
+      "expected_project": "qa_tools_round2"
+    }
+  ]
+}
