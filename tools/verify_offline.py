@@ -33,7 +33,7 @@ def main() -> int:
         'tools/probe_native_selection_transport.py', 'tools/recover_selection_inputs.py',
         'tools/probe_fresh_selection_transport.py', 'tests/fixtures/native_selection_schema_5d662d2.json',
         'tools/probe_executor_envelope.py', 'tests/fixtures/executor_envelope_v1.json',
-        'tools/probe_request_boundary.py',
+        'tools/probe_request_boundary.py', 'tools/print_candidate_failure_details.py',
         'tools/run_native_acceptance.py', 'cases/long_prompts/video_1.md',
         'tools/paired_language_cases.py', 'tools/paired_language_worker.py', 'tools/run_paired_language_review.py',
         'tests/fixtures/paired_language_v1.json', 'tests/fixtures/testing_md_triplets_v2.json',

@@ -1,0 +1,97 @@
+Скачиваю отдельный сравнитель. Исходники установленного агента и веса не заменяются.
+Грамматика: discovery PASS
+Грамматика: chart_helpers PASS
+Грамматика: archive PASS
+Грамматика: largest_budgeted_selection PASS
+Нативный форматтер: PASS
+Сравнение по TESTING.md: H-график, ZIP и повторное использование данных. 48 сообщений, 12 целевых. Точные прежние запросы и разговорный эквивалент; эталон и новый кандидат.
+Парное сравнение: 3 точных запросов и их естественные эквиваленты × 2 снимка. Подготовка учитывается отдельно.
+Эталон 9a9e211 и candidate 8ae52e3. Приёмка ещё не выдана.
+=== accepted original CHAT tool-14 ===
+Ожидание: accepted original — процесс работает; журнал сохраняется.
+Ожидание: accepted original — полный журнал сохраняется.
+CHECK TOOL-14 CHECKED []
+=== accepted original CHAT tool-05 ===
+Ожидание: accepted original — процесс работает; журнал сохраняется.
+Ожидание: accepted original — процесс работает; журнал сохраняется.
+Ожидание: accepted original — полный журнал сохраняется.
+CHECK TOOL-05 CHECKED []
+=== accepted original CHAT context-19 ===
+Ожидание: accepted original — процесс работает; журнал сохраняется.
+Ожидание: accepted original — полный журнал сохраняется.
+CHECK CONTEXT-19 CHECKED []
+=== candidate original CHAT tool-14 ===
+Ожидание: candidate original — процесс работает; журнал сохраняется.
+Ожидание: candidate original — процесс работает; журнал сохраняется.
+CHECK TOOL-14 CHECKED []
+=== candidate original CHAT tool-05 ===
+Ожидание: candidate original — процесс работает; журнал сохраняется.
+Ожидание: candidate original — процесс работает; журнал сохраняется.
+Ожидание: candidate original — полный журнал сохраняется.
+CHECK TOOL-05 FAIL ['project graph absent from archive']
+=== candidate original CHAT context-19 ===
+Ожидание: candidate original — процесс работает; журнал сохраняется.
+Ожидание: candidate original — процесс работает; журнал сохраняется.
+CHECK CONTEXT-19 CHECKED []
+=== accepted natural CHAT tool-14 ===
+Ожидание: accepted natural — полный журнал сохраняется.
+Ожидание: accepted natural — процесс работает; журнал сохраняется.
+CHECK TOOL-14 CHECKED []
+=== accepted natural CHAT tool-05 ===
+Ожидание: accepted natural — процесс работает; журнал сохраняется.
+Ожидание: accepted natural — процесс работает; журнал сохраняется.
+Ожидание: accepted natural — процесс работает; журнал сохраняется.
+CHECK TOOL-05 FAIL ['wrong sorting']
+=== accepted natural CHAT context-19 ===
+Ожидание: accepted natural — процесс работает; журнал сохраняется.
+Ожидание: accepted natural — процесс работает; журнал сохраняется.
+Ожидание: accepted natural — процесс работает; журнал сохраняется.
+CHECK CONTEXT-19 CHECKED []
+=== candidate natural CHAT tool-14 ===
+Ожидание: candidate natural — процесс работает; журнал сохраняется.
+Ожидание: candidate natural — процесс работает; журнал сохраняется.
+CHECK TOOL-14 CHECKED []
+=== candidate natural CHAT tool-05 ===
+Ожидание: candidate natural — процесс работает; журнал сохраняется.
+Ожидание: candidate natural — процесс работает; журнал сохраняется.
+Ожидание: candidate natural — процесс работает; журнал сохраняется.
+CHECK TOOL-05 FAIL ['requested raw station/day not archived', 'unexpected top-level user folder', 'project graph absent from archive']
+=== candidate natural CHAT context-19 ===
+Ожидание: candidate natural — процесс работает; журнал сохраняется.
+Ожидание: candidate natural — процесс работает; журнал сохраняется.
+CHECK CONTEXT-19 CHECKED []
+Результаты: /kaggle/working/geomagnetic_dev_awgrkleh/verification/paired_language_uag187c6 
+ZIP журналов: /kaggle/working/geomagnetic_dev_awgrkleh/verification/paired_language_uag187c6.zip
+TOOL-14 {"accepted/original": "CHECKED", "candidate/original": "CHECKED", "accepted/natural": "CHECKED", "candidate/natural": "CHECKED"}
+TOOL-05 {"accepted/original": "CHECKED", "candidate/original": "FAIL", "accepted/natural": "FAIL", "candidate/natural": "FAIL"}
+CONTEXT-19 {"accepted/original": "CHECKED", "candidate/original": "CHECKED", "accepted/natural": "CHECKED", "candidate/natural": "CHECKED"}
+Общий PASS не выдан. Нужны сравнение ответов, полная прежняя регрессия и стресс.
+Все результаты: /kaggle/working/geomagnetic_dev_awgrkleh/verification/paired_language_uag187c6
+ZIP журналов, HTML и проектных архивов: /kaggle/working/geomagnetic_dev_awgrkleh/verification/paired_language_uag187c6.zip
+СКАЧАЙ ЭТОТ ZIP ДО ЗАВЕРШЕНИЯ СЕАНСА: /kaggle/working/geomag_qa_evidence_jkx_lo51.zip
+Итоги по целевым сообщениям: {"accepted/original": {"checked": 3, "failed": 0, "blocked": 0, "total": 3, "worker_status": "RECORDED"}, "candidate/original": {"checked": 2, "failed": 1, "blocked": 0, "total": 3, "worker_status": "RECORDED"}, "accepted/natural": {"checked": 2, "failed": 1, "blocked": 0, "total": 3, "worker_status": "RECORDED"}, "candidate/natural": {"checked": 2, "failed": 1, "blocked": 0, "total": 3, "worker_status": "RECORDED"}}
+Короткая проверка не заменяет полную приёмку. Пришли вывод ячейки и сохрани ZIP.
+Доставка: {"source": "accepted", "wording": "original", "check": {"status": "CHECKED", "errors": [], "final_prose_review": "REQUIRED", "science": "NOT_EVALUATED"}, "ZIP": [], "graphs_in_archive": [], "missing_inputs": []}
+Доставка: {"source": "accepted", "wording": "original", "check": {"status": "CHECKED", "errors": [], "final_prose_review": "REQUIRED", "science": "NOT_EVALUATED"}, "ZIP": [{"project": "qa_tools_round2", "filename": "qa_report.zip"}], "graphs_in_archive": ["Stations/irt/2024-09-10/auto_INTERMAGNET.html"], "missing_inputs": []}
+Доставка: {"source": "accepted", "wording": "original", "check": {"status": "CHECKED", "errors": [], "final_prose_review": "REQUIRED", "science": "NOT_EVALUATED"}, "ZIP": [], "graphs_in_archive": [], "missing_inputs": []}
+Доставка: {"source": "candidate", "wording": "original", "check": {"status": "CHECKED", "errors": [], "final_prose_review": "REQUIRED", "science": "NOT_EVALUATED"}, "ZIP": [], "graphs_in_archive": [], "missing_inputs": []}
+Доставка: {"source": "candidate", "wording": "original", "check": {"status": "FAIL", "errors": ["project graph absent from archive"], "final_prose_review": "REQUIRED", "science": "NOT_EVALUATED"}, "ZIP": [{"project": "qa_tools_round2", "filename": "qa_report.zip"}], "graphs_in_archive": [], "missing_inputs": []}
+Доставка: {"source": "candidate", "wording": "original", "check": {"status": "CHECKED", "errors": [], "final_prose_review": "REQUIRED", "science": "NOT_EVALUATED"}, "ZIP": [], "graphs_in_archive": [], "missing_inputs": []}
+Доставка: {"source": "accepted", "wording": "natural", "check": {"status": "CHECKED", "errors": [], "final_prose_review": "REQUIRED", "science": "NOT_EVALUATED"}, "ZIP": [], "graphs_in_archive": [], "missing_inputs": []}
+Доставка: {"source": "accepted", "wording": "natural", "check": {"status": "FAIL", "errors": ["wrong sorting"], "final_prose_review": "REQUIRED", "science": "NOT_EVALUATED"}, "ZIP": [{"project": "qa_tools_round2", "filename": "qa_report.zip"}], "graphs_in_archive": ["Stations/irt/2024-09-10/auto_INTERMAGNET.html"], "missing_inputs": []}
+Доставка: {"source": "accepted", "wording": "natural", "check": {"status": "CHECKED", "errors": [], "final_prose_review": "REQUIRED", "science": "NOT_EVALUATED"}, "ZIP": [], "graphs_in_archive": [], "missing_inputs": []}
+Доставка: {"source": "candidate", "wording": "natural", "check": {"status": "CHECKED", "errors": [], "final_prose_review": "REQUIRED", "science": "NOT_EVALUATED"}, "ZIP": [], "graphs_in_archive": [], "missing_inputs": []}
+Доставка: {"source": "candidate", "wording": "natural", "check": {"status": "FAIL", "errors": ["requested raw station/day not archived", "unexpected top-level user folder", "project graph absent from archive"], "final_prose_review": "REQUIRED", "science": "NOT_EVALUATED"}, "ZIP": [{"project": "qa_tools_round2", "filename": "qa_report.zip"}], "graphs_in_archive": [], "missing_inputs": []}
+Доставка: {"source": "candidate", "wording": "natural", "check": {"status": "CHECKED", "errors": [], "final_prose_review": "REQUIRED", "science": "NOT_EVALUATED"}, "ZIP": [], "graphs_in_archive": [], "missing_inputs": []}
+Результат: {"source": "accepted", "wording": "original", "case": "TOOL-14", "outputs": [null], "actual_tools": [["plot_components"]], "check": {"status": "CHECKED", "errors": [], "final_prose_review": "REQUIRED", "science": "NOT_EVALUATED"}}
+Результат: {"source": "accepted", "wording": "original", "case": "TOOL-05", "outputs": [null], "actual_tools": [["export_project"]], "check": {"status": "CHECKED", "errors": [], "final_prose_review": "REQUIRED", "science": "NOT_EVALUATED"}}
+Результат: {"source": "accepted", "wording": "original", "case": "CONTEXT-19", "outputs": [null], "actual_tools": [["get_statistics", "plot_components"]], "check": {"status": "CHECKED", "errors": [], "final_prose_review": "REQUIRED", "science": "NOT_EVALUATED"}}
+Результат: {"source": "candidate", "wording": "original", "case": "TOOL-14", "outputs": [["chart"]], "actual_tools": [["plot_components"]], "check": {"status": "CHECKED", "errors": [], "final_prose_review": "REQUIRED", "science": "NOT_EVALUATED"}}
+Результат: {"source": "candidate", "wording": "original", "case": "TOOL-05", "outputs": [["archive"]], "actual_tools": [["export_project"]], "check": {"status": "FAIL", "errors": ["project graph absent from archive"], "final_prose_review": "REQUIRED", "science": "NOT_EVALUATED"}}
+Результат: {"source": "candidate", "wording": "original", "case": "CONTEXT-19", "outputs": [["statistics", "chart"]], "actual_tools": [["get_statistics", "plot_components"]], "check": {"status": "CHECKED", "errors": [], "final_prose_review": "REQUIRED", "science": "NOT_EVALUATED"}}
+Результат: {"source": "accepted", "wording": "natural", "case": "TOOL-14", "outputs": [null], "actual_tools": [["plot_components"]], "check": {"status": "CHECKED", "errors": [], "final_prose_review": "REQUIRED", "science": "NOT_EVALUATED"}}
+Результат: {"source": "accepted", "wording": "natural", "case": "TOOL-05", "outputs": [null], "actual_tools": [["export_project", "export_project"]], "check": {"status": "FAIL", "errors": ["wrong sorting"], "final_prose_review": "REQUIRED", "science": "NOT_EVALUATED"}}
+Результат: {"source": "accepted", "wording": "natural", "case": "CONTEXT-19", "outputs": [null], "actual_tools": [["calculate_derived_components", "get_statistics", "plot_components"]], "check": {"status": "CHECKED", "errors": [], "final_prose_review": "REQUIRED", "science": "NOT_EVALUATED"}}
+Результат: {"source": "candidate", "wording": "natural", "case": "TOOL-14", "outputs": [["chart"]], "actual_tools": [["plot_components"]], "check": {"status": "CHECKED", "errors": [], "final_prose_review": "REQUIRED", "science": "NOT_EVALUATED"}}
+Результат: {"source": "candidate", "wording": "natural", "case": "TOOL-05", "outputs": [["archive"]], "actual_tools": [["export_project"]], "check": {"status": "FAIL", "errors": ["requested raw station/day not archived", "unexpected top-level user folder", "project graph absent from archive"], "final_prose_review": "REQUIRED", "science": "NOT_EVALUATED"}}
+Результат: {"source": "candidate", "wording": "natural", "case": "CONTEXT-19", "outputs": [["statistics", "chart"]], "actual_tools": [["get_statistics", "plot_components"]], "check": {"status": "CHECKED", "errors": [], "final_prose_review": "REQUIRED", "science": "NOT_EVALUATED"}}

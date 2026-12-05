@@ -1,0 +1,31 @@
+{
+  "offline_tests_passed": 1795,
+  "deselected": 24,
+  "source_changed_during_tests": [],
+  "runtime_and_frozen_corpus_unchanged": {
+    "agent_core.py": true,
+    "chat_session.py": true,
+    "native_request_flow.py": true,
+    "project_store.py": true,
+    "geomag_plotter.py": true,
+    "geomag_math.py": true,
+    "physics_engine.py": true,
+    "docs/TESTING.md": true,
+    "tests/fixtures/testing_md_triplets_v2.json": true
+  },
+  "protected_original_files_checked": 216,
+  "protected_original_changed": [],
+  "diagnostic_controls": [
+    "directory and ZIP input parity",
+    "graph built vs project filing vs export selection kept separate",
+    "wrong candidate rejected",
+    "missing project archive reported",
+    "manifest hash checked",
+    "no archive extraction or source writes",
+    "no system prompt or secret argument values printed",
+    "truncated feedback not invented as a receipt"
+  ],
+  "new_model_calls": 0,
+  "language_acceptance": "STILL_FAILING_ON_SAVED_LIVE_ARCHIVE_CASES",
+  "next_step": "Inspect actual saved setup and export parameters before proposing a production correction."
+}

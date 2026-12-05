@@ -1,0 +1,273 @@
+{
+  "source_sha256": "755acc5f829029ca585c82a478c84021b8c8cb2cf5a2e7278c5efaca30679070",
+  "candidate": "8ae52e339f54dd6cf2bc5ee496c5825e2fde2853",
+  "native_runtime_gate": "PASS_REPORTED_IN_USER_LOG",
+  "target_results": [
+    {
+      "source": "accepted",
+      "wording": "original",
+      "case": "TOOL-14",
+      "outputs": [
+        null
+      ],
+      "actual_tools": [
+        [
+          "plot_components"
+        ]
+      ],
+      "check": {
+        "status": "CHECKED",
+        "errors": [],
+        "final_prose_review": "REQUIRED",
+        "science": "NOT_EVALUATED"
+      }
+    },
+    {
+      "source": "accepted",
+      "wording": "original",
+      "case": "TOOL-05",
+      "outputs": [
+        null
+      ],
+      "actual_tools": [
+        [
+          "export_project"
+        ]
+      ],
+      "check": {
+        "status": "CHECKED",
+        "errors": [],
+        "final_prose_review": "REQUIRED",
+        "science": "NOT_EVALUATED"
+      }
+    },
+    {
+      "source": "accepted",
+      "wording": "original",
+      "case": "CONTEXT-19",
+      "outputs": [
+        null
+      ],
+      "actual_tools": [
+        [
+          "get_statistics",
+          "plot_components"
+        ]
+      ],
+      "check": {
+        "status": "CHECKED",
+        "errors": [],
+        "final_prose_review": "REQUIRED",
+        "science": "NOT_EVALUATED"
+      }
+    },
+    {
+      "source": "candidate",
+      "wording": "original",
+      "case": "TOOL-14",
+      "outputs": [
+        [
+          "chart"
+        ]
+      ],
+      "actual_tools": [
+        [
+          "plot_components"
+        ]
+      ],
+      "check": {
+        "status": "CHECKED",
+        "errors": [],
+        "final_prose_review": "REQUIRED",
+        "science": "NOT_EVALUATED"
+      }
+    },
+    {
+      "source": "candidate",
+      "wording": "original",
+      "case": "TOOL-05",
+      "outputs": [
+        [
+          "archive"
+        ]
+      ],
+      "actual_tools": [
+        [
+          "export_project"
+        ]
+      ],
+      "check": {
+        "status": "FAIL",
+        "errors": [
+          "project graph absent from archive"
+        ],
+        "final_prose_review": "REQUIRED",
+        "science": "NOT_EVALUATED"
+      }
+    },
+    {
+      "source": "candidate",
+      "wording": "original",
+      "case": "CONTEXT-19",
+      "outputs": [
+        [
+          "statistics",
+          "chart"
+        ]
+      ],
+      "actual_tools": [
+        [
+          "get_statistics",
+          "plot_components"
+        ]
+      ],
+      "check": {
+        "status": "CHECKED",
+        "errors": [],
+        "final_prose_review": "REQUIRED",
+        "science": "NOT_EVALUATED"
+      }
+    },
+    {
+      "source": "accepted",
+      "wording": "natural",
+      "case": "TOOL-14",
+      "outputs": [
+        null
+      ],
+      "actual_tools": [
+        [
+          "plot_components"
+        ]
+      ],
+      "check": {
+        "status": "CHECKED",
+        "errors": [],
+        "final_prose_review": "REQUIRED",
+        "science": "NOT_EVALUATED"
+      }
+    },
+    {
+      "source": "accepted",
+      "wording": "natural",
+      "case": "TOOL-05",
+      "outputs": [
+        null
+      ],
+      "actual_tools": [
+        [
+          "export_project",
+          "export_project"
+        ]
+      ],
+      "check": {
+        "status": "FAIL",
+        "errors": [
+          "wrong sorting"
+        ],
+        "final_prose_review": "REQUIRED",
+        "science": "NOT_EVALUATED"
+      }
+    },
+    {
+      "source": "accepted",
+      "wording": "natural",
+      "case": "CONTEXT-19",
+      "outputs": [
+        null
+      ],
+      "actual_tools": [
+        [
+          "calculate_derived_components",
+          "get_statistics",
+          "plot_components"
+        ]
+      ],
+      "check": {
+        "status": "CHECKED",
+        "errors": [],
+        "final_prose_review": "REQUIRED",
+        "science": "NOT_EVALUATED"
+      }
+    },
+    {
+      "source": "candidate",
+      "wording": "natural",
+      "case": "TOOL-14",
+      "outputs": [
+        [
+          "chart"
+        ]
+      ],
+      "actual_tools": [
+        [
+          "plot_components"
+        ]
+      ],
+      "check": {
+        "status": "CHECKED",
+        "errors": [],
+        "final_prose_review": "REQUIRED",
+        "science": "NOT_EVALUATED"
+      }
+    },
+    {
+      "source": "candidate",
+      "wording": "natural",
+      "case": "TOOL-05",
+      "outputs": [
+        [
+          "archive"
+        ]
+      ],
+      "actual_tools": [
+        [
+          "export_project"
+        ]
+      ],
+      "check": {
+        "status": "FAIL",
+        "errors": [
+          "requested raw station/day not archived",
+          "unexpected top-level user folder",
+          "project graph absent from archive"
+        ],
+        "final_prose_review": "REQUIRED",
+        "science": "NOT_EVALUATED"
+      }
+    },
+    {
+      "source": "candidate",
+      "wording": "natural",
+      "case": "CONTEXT-19",
+      "outputs": [
+        [
+          "statistics",
+          "chart"
+        ]
+      ],
+      "actual_tools": [
+        [
+          "get_statistics",
+          "plot_components"
+        ]
+      ],
+      "check": {
+        "status": "CHECKED",
+        "errors": [],
+        "final_prose_review": "REQUIRED",
+        "science": "NOT_EVALUATED"
+      }
+    }
+  ],
+  "candidate_checked": 4,
+  "candidate_failed": 2,
+  "acceptance": "NOT_ACCEPTED",
+  "root_cause": "NOT_ESTABLISHED_FROM_CONSOLE_SUMMARY",
+  "missing_evidence": [
+    "actual setup tool arguments and outcomes",
+    "plot project filing receipts",
+    "export arguments and archive manifest"
+  ],
+  "next_step": "Read saved run or ZIP; zero new model calls. Do not modify archive selection semantics based on these aggregate errors."
+}
