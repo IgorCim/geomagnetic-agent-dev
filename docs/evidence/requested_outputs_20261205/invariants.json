@@ -1,0 +1,19 @@
+{
+  "unchanged": {
+    "SYSTEM_PROMPT": true,
+    "TOOL_SCHEMAS": true,
+    "geomag_math.py": true,
+    "geomag_plotter.py": true,
+    "physics_engine.py": true,
+    "project_store.py": true,
+    "tests/fixtures/testing_md_triplets_v2.json": true,
+    "docs/TESTING.md": true
+  },
+  "protected_original_files_checked": 216,
+  "protected_original_changed": [],
+  "discovery_schema_json_chars": {
+    "before": 4178,
+    "after": 3569
+  },
+  "scope": "Source invariants only; no model generation or language acceptance."
+}

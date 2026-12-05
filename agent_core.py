@@ -5288,8 +5288,20 @@ def _handle_export_project(args: dict[str, Any], store: FrameStore) -> tuple[Any
         if result.get("error") in {"empty_export_folder", "invalid_folder_pattern"}:
             paths = sorted({row["relative_path"] for row in projects.read_chart_index(name, root=store.workspace.root)
                             if row.get("relative_path")})
+            tree = projects.project_tree(name, root=store.workspace.root)
+            # Include whole paths only, with a bounded response. Table handles
+            # and standalone plot paths are different namespaces from these.
+            project_paths = []
+            for row in tree:
+                value = row['path']
+                if len(_dumps(project_paths + [value])) > 1600:
+                    break
+                project_paths.append(value)
+            result['project_paths'] = project_paths
+            result['project_paths_omitted'] = len(tree) - len(project_paths)
             result["hint"] = (
-                "Use exact project-relative chart paths in folders. Standalone plot paths cannot be exported. "
+                "folders selects project-relative file/directory paths, not table handles or standalone plot paths. "
+                + f"Project paths: {project_paths}. "
                 + (f"Project chart paths: {paths[:20]}" if paths else "No charts are filed in this project.")
             )
         return result, f"export_project failed: {result['error']}"
@@ -8010,7 +8022,7 @@ def run_agent(
                 # template emits a full call. Preserve its name/arguments boundary.
                 native_flow.first_action_requested=True
                 from native_request_flow import operation_response_format
-                call_format=operation_response_format(native_flow.first_tool,schemas)
+                call_format=operation_response_format(None,schemas)
                 if isinstance(brain,LlamaBrain):reply=brain.chat(messages,schemas,response_format=call_format)
                 else:reply=brain.chat(messages,schemas)
             else:reply = brain.chat(messages, schemas)
@@ -8036,7 +8048,7 @@ def run_agent(
                                 "Не объявляй несуществующие результаты готовыми."
                             )})
                         continue
-                    if not (intent_plan and intent_plan.get('transport') == 'json_schema'):
+                    if native_flow is None and not (intent_plan and intent_plan.get('transport') == 'json_schema'):
                         return {
                             "ok": False, "error": "request_incomplete", "stop_reason": "request_incomplete",
                             "text": _with_tool_failures("Запрос выполнен не полностью. Не выполнено: "
@@ -8146,12 +8158,14 @@ def run_agent(
                 factual = native_flow.answer not in ('explanation', 'plan')
                 refusals = [e for e in log if e.get('tool')!='plan_request' and e.get('error')
                             and e.get('error')!='capability_schema_added']
-                if factual and not actual and not missing and refusals:
+                checked_validation = ('validation' in (native_flow.outputs or ())
+                                      and set(native_flow.outputs)<={'validation','text'} and not missing)
+                if factual and not actual and not missing and refusals and not checked_validation:
                     return {'ok':False,'error':'operation_refused','stop_reason':'operation_refused',
                             'text':_with_tool_failures('Инструмент вернул отказ; вычисленный результат не создан.',log),
                             'plots':plots,'tool_calls':[e for e in log if e.get('tool')!='plan_request'],
                             'rounds':round_no,'request_plan':native_flow.result(),'draft_text':draft_text}
-                if factual and not actual:
+                if factual and not actual and not checked_validation:
                     missing.append('получить фактический результат: выбранные возможности сами не являются вычислением')
                 if factual:
                     text = facts

@@ -131,6 +131,7 @@ class Request:
     allowed_stations: tuple[str, ...] = ()
     allowed_dates: tuple[str, ...] = ()
     utc_instant: str | None = None
+    requested_outputs: tuple[str, ...] = ()  # native result contract; legacy default is unchanged
 
     def apply_intent(self, intent: dict) -> None:
         """Apply a validated semantic decision; keep explicit prohibitions/handles."""
@@ -433,6 +434,9 @@ class Request:
 
     def missing(self, log: list[dict], store: Any) -> list[str]:
         missing = []
+        validation = 'validation' in self.requested_outputs and any(
+            e.get('tool') == 'evaluate_custom_formula' and e.get('executed') is True
+            and (e.get('ok') or e.get('error') in {'formula_parse_error','formula_eval_error'}) for e in log)
         expected = explicit_chart_pairs(self.query)
         exports = [e['export_result'] for e in log if e.get('ok') and e.get('export_result')]
         if expected and exports:
@@ -440,7 +444,7 @@ class Request:
             if absent:
                 missing.append(f'включить в архив графики запрошенных пар: {sorted(absent)}')
         for tool in self.required_operations:
-            if tool in self.waived_methods:continue
+            if tool in self.waived_methods or (validation and tool=='evaluate_custom_formula'):continue
             if tool not in self.calculation_tools and not any(e.get('ok') and e.get('tool') == tool for e in log):
                 missing.append(f'выполнить {tool} и получить фактический результат')
         for metric in (self.intent or {}).get('required_metrics', []):
@@ -449,7 +453,7 @@ class Request:
         for tool in self.calculation_tools:
             if self.requirements_origin == 'explicit_api_and_bindings' and tool not in self.required_operations:
                 continue  # binding constraints are not automatically requested outcomes
-            if tool in self.waived_methods:continue
+            if tool in self.waived_methods or (validation and tool=='evaluate_custom_formula'):continue
             if not any(e.get("ok") and e.get("tool") == tool and e.get("calculation") for e in log):
                 missing.append(f"выполнить {tool} и получить фактический результат")
         if self.wants_local_time and not any(e.get("ok") and e.get("tool") == "calculate_local_time" for e in log):
@@ -489,6 +493,32 @@ class Request:
                     missing.append(f'получить статистику {target} для запрошенных компонент')
         if self.wants_plot and not any(e.get("ok") and e.get("plot") and Path(e["plot"]).is_file() for e in log):
             missing.append("построить запрошенный график")
+        # Availability of helpers is not proof of the requested result. These
+        # are output types from the one native selection, not lexical guesses.
+        successful = [e for e in log if e.get('ok') and e.get('tool') != 'plan_request']
+        for output in self.requested_outputs:
+            if output in {'statistics', 'chart'}:
+                continue  # detailed statistics and actual-file checks above
+            if output == 'table':
+                present = any(store.get(h) is not None and len(store.get(h)) > 0 for e in successful
+                              for h in [e.get('frame_handle'), *(e.get('frame_handles') or [])] if h)
+            elif output == 'archive':
+                import zipfile
+                present = any(Path(r.get('path', '')).is_file() and zipfile.is_zipfile(r['path']) for r in exports)
+            elif output == 'calculation':
+                present = any(e.get('calculation') or e.get('coordinate_result')
+                              or e.get('tool') == 'calculate_local_time' for e in successful)
+            elif output == 'project':
+                present = any(e.get('tool') in {'create_project','list_projects','create_task_matrix','process_matrix_batch'}
+                              for e in successful)
+            elif output == 'validation':
+                # A refusal is a check result only when a real handler checked
+                # the submitted expression. Routing/policy/transport errors are not.
+                present = validation
+            else:
+                continue  # text is presentation, never evidence of computation
+            if not present:
+                missing.append('получить запрошенный результат: ' + output)
         return missing
 
     def facts(self, log: list[dict], store: Any) -> str:

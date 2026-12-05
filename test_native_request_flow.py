@@ -157,7 +157,7 @@ def test_unoffered_call_is_not_executed_then_real_schema_can_be_used(native):
 def test_native_schema_stays_bounded_and_reuses_unchanged_catalogue(native):
     schema=nf.discovery_schema()
     assert ac.prompt_budget(ac.SYSTEM_PROMPT,[schema])['est_tokens']<4000
-    assert set(schema['function']['parameters']['properties'])=={'tools','action','first_tool'}
+    assert set(schema['function']['parameters']['properties'])=={'tools','action','outputs'}
     assert all(purpose in schema['function']['description'] for purpose in nf.registry.CAPABILITIES.values())
     flow=nf.Flow(nf.prepare_contract('Получить числа.',native))
     for _ in range(nf.MAX_REVISIONS):flow.select(dict(tools=['get_statistics'],answer='facts'),ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)

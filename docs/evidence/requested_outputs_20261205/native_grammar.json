@@ -1,0 +1,30 @@
+{
+  "discovery": {
+    "accepted": false,
+    "runtime_unavailable": true,
+    "error": "RuntimeError: Failed to load shared library 'C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\llama_cpp\\lib\\llama.dll': [WinError 4551] Политика управления приложениями заблокировала этот файл",
+    "returncode": 3,
+    "stderr": ""
+  },
+  "chart_helpers": {
+    "accepted": false,
+    "runtime_unavailable": true,
+    "error": "RuntimeError: Failed to load shared library 'C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\llama_cpp\\lib\\llama.dll': [WinError 4551] Политика управления приложениями заблокировала этот файл",
+    "returncode": 3,
+    "stderr": ""
+  },
+  "archive": {
+    "accepted": false,
+    "runtime_unavailable": true,
+    "error": "RuntimeError: Failed to load shared library 'C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\llama_cpp\\lib\\llama.dll': [WinError 4551] Политика управления приложениями заблокировала этот файл",
+    "returncode": 3,
+    "stderr": ""
+  },
+  "largest_budgeted_selection": {
+    "accepted": false,
+    "runtime_unavailable": true,
+    "error": "RuntimeError: Failed to load shared library 'C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\llama_cpp\\lib\\llama.dll': [WinError 4551] Политика управления приложениями заблокировала этот файл",
+    "returncode": 3,
+    "stderr": ""
+  }
+}

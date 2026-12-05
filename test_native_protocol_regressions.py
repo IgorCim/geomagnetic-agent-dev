@@ -40,7 +40,7 @@ def store(tmp_path, monkeypatch):
 
 
 def test_real_backend_selects_before_first_execution_with_unchanged_catalogue(store):
-    backend=Backend([response(calls=[tool('plan_request',tools=['get_statistics'],action='execute',first_tool='get_statistics')]),
+    backend=Backend([response(calls=[tool('plan_request',tools=['get_statistics'],action='execute',outputs=['statistics'])]),
         response(calls=[tool('get_statistics',df_descriptor='raw:irt:2024-09-10',components=['Y'])]),
         response('Invented prose is not scientific evidence.')])
     result=ac.run_agent('Нужна медиана Y из raw:irt:2024-09-10 без загрузки.',
@@ -62,8 +62,8 @@ def test_real_backend_selects_before_first_execution_with_unchanged_catalogue(st
 
 @pytest.mark.parametrize('reply',[
     response('not a function call'),response(calls=[tool('plan_request',tools=['get_statistics'])]),
-    response(calls=[tool('plan_request',tools=['invented_tool'],action='execute',first_tool='invented_tool')]),
-    response(calls=[tool('plan_request',tools=['get_statistics'],action='execute',first_tool='get_statistics')],finish='length')])
+    response(calls=[tool('plan_request',tools=['invented_tool'],action='execute',outputs=['invented'])]),
+    response(calls=[tool('plan_request',tools=['get_statistics'],action='execute',outputs=['statistics'])],finish='length')])
 def test_broken_routing_cannot_fall_back_to_unchecked_success(store,reply):
     backend=Backend([reply])
     result=ac.run_agent('Посчитай медиану.',brain=ac.LlamaBrain(backend),store=store,verbose=False)
@@ -79,7 +79,7 @@ def test_unexecuted_file_claim_is_not_a_success_even_without_optional_discovery(
 
 
 def test_direct_conceptual_reply_can_select_no_tools(store):
-    backend=Backend([response(calls=[tool('plan_request',tools=[],action='explain',first_tool=None)]),response('H — горизонтальная компонента поля.')])
+    backend=Backend([response(calls=[tool('plan_request',tools=[],action='explain',outputs=['text'])]),response('H — горизонтальная компонента поля.')])
     result=ac.run_agent('Что означает H? Ничего не рассчитывай.',brain=ac.LlamaBrain(backend),store=store,verbose=False)
     assert result['ok'] and result['text'].startswith('H —') and not result['tool_calls']
 
@@ -108,7 +108,7 @@ def test_invalid_export_arguments_do_not_prevent_receiving_the_real_schema(store
         return {'ok':True},'Controlled export fixture'
     from unittest.mock import patch
     brain=ac.ScriptedBrain([
-        {'tool_calls':[tool('plan_request',tools=['get_statistics'],action='execute',first_tool='get_statistics')]},
+        {'tool_calls':[tool('plan_request',tools=['get_statistics'],action='execute',outputs=['statistics'])]},
         {'tool_calls':[tool('export_project',name='p')]},
         {'tool_calls':[tool('export_project',name='p',folders={'1':['irt/2024-09-10/x.html']})]},
         {'content':'done'}])

@@ -1,0 +1,11 @@
+{
+  "source_attachment": "C:\\Users\\User\\.codex\\attachments\\fa9cb93f-7ea3-4a0e-8968-6316eba991b5\\Pasted text.txt",
+  "sha256": "098790273ef178b895e7be7ad89eb93041ef07f07838501eeb968be21bb51a42",
+  "production_revision": "79394b6f2a8da5831f20039012ab313b91f0a40f",
+  "findings": [
+    "Both H plot requests selected and executed only a derived calculation yet were accepted as complete.",
+    "Natural export used table handles as project paths and stopped after failure.",
+    "Moving history out of the user role did not change selection in either probed case."
+  ],
+  "scope": "10 saved stages and 4 selection-only calls; not a whole-agent acceptance."
+}

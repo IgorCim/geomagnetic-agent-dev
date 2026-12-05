@@ -8,18 +8,18 @@ import native_request_flow as nf
 from test_native_protocol_regressions import Backend,response,tool,store
 
 
-def decision(tools,action='execute',first=None):
-    return response(calls=[tool('plan_request',tools=tools,action=action,first_tool=(first or tools[0]) if action=='execute' else None)])
+def decision(tools,action='execute',outputs=None):
+    return response(calls=[tool('plan_request',tools=tools,action=action,outputs=outputs or ([{'get_statistics':'statistics','plot_components':'chart','export_project':'archive','fetch_many':'table'}[t] for t in tools] if action=='execute' else ['text']))])
 
 
-def test_model_nominated_first_action_uses_full_call_envelope_not_arguments_only(store):
+def test_executor_chooses_operation_using_full_call_envelopes_not_arguments_only(store):
     backend=Backend([decision(['get_statistics','plot_components']),
         response(calls=[tool('get_statistics',df_descriptor='raw:irt:2024-09-10',components=['X'])]),
         response(calls=[tool('plot_components',df_descriptor='raw:irt:2024-09-10',components=['X'])]),response('done')])
     result=ac.run_agent('Дай статистику X и один график без новой загрузки.',brain=ac.LlamaBrain(backend),store=store,verbose=False)
     assert result['ok'] and len(result['plots'])==1
     assert 'tool_choice' not in backend.requests[1]
-    assert backend.requests[1]['response_format']==nf.operation_response_format('get_statistics',backend.requests[1]['tools'])
+    assert backend.requests[1]['response_format']==nf.operation_response_format(None,backend.requests[1]['tools'])
     assert 'tool_choice' not in backend.requests[2] and 'tool_choice' not in backend.requests[3]
     assert result['request_plan']['action']=='execute'
 
@@ -36,11 +36,11 @@ def test_nonexecuting_actions_never_offer_or_run_science_even_if_helpers_selecte
 
 
 @pytest.mark.parametrize('args',[
-    {'tools':['get_statistics'],'action':'execute','first_tool':None},
-    {'tools':['get_statistics'],'action':'execute','first_tool':'fetch_many'},
-    {'tools':['get_statistics'],'action':'explain','first_tool':'get_statistics'},
-    {'tools':None,'action':'execute','first_tool':'get_statistics'}])
-def test_invalid_first_action_is_rejected_without_backend_execution(store,args):
+    {'tools':['get_statistics'],'action':'execute','outputs':None},
+    {'tools':['get_statistics'],'action':'execute','outputs':['unregistered']},
+    {'tools':['get_statistics'],'action':'execute','outputs':[]},
+    {'tools':None,'action':'execute','outputs':['statistics']}])
+def test_invalid_result_contract_is_rejected_without_backend_execution(store,args):
     backend=Backend([response(calls=[tool('plan_request',**args)])])
     result=ac.run_agent('Нужна статистика.',brain=ac.LlamaBrain(backend),store=store,verbose=False)
     assert not result['ok'] and result['error']=='capability_selection_failed' and len(backend.requests)==1
@@ -54,9 +54,9 @@ def test_prohibition_blocks_first_action_before_it_can_be_forced(store):
 
 def test_schema_recovery_cannot_change_user_intent(store):
     flow=nf.Flow(nf.prepare_contract('Дай медиану X.',store),store)
-    flow.select({'tools':['get_statistics'],'action':'execute','first_tool':'get_statistics'},ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
+    flow.select({'tools':['get_statistics'],'action':'execute','outputs':['statistics']},ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
     with pytest.raises(ValueError,match='cannot change'):
-        flow.select({'tools':[],'action':'plan','first_tool':None},ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
+        flow.select({'tools':[],'action':'plan','outputs':['text']},ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
     flow.select({'tools':['get_statistics'],'answer':'plan'},ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
     assert flow.action=='execute' and flow.answer=='facts'
 
@@ -104,7 +104,7 @@ def test_native_history_does_not_repeat_session_state(store):
 
 @pytest.mark.parametrize('claim',['Архив qa_report.zip готов.','Статистика рассчитана, график готов.'])
 def test_ignored_first_operation_does_not_turn_prose_into_success(store,claim):
-    backend=Backend([decision(['get_statistics']),response(claim)])
+    backend=Backend([decision(['get_statistics']),response(claim),response(claim),response(claim)])
     result=ac.run_agent('Посчитай статистику X.',brain=ac.LlamaBrain(backend),store=store,verbose=False)
     assert not result['ok'] and result['error']=='request_incomplete'
     assert not result['tool_calls'] and claim not in result['text']
@@ -150,5 +150,5 @@ def test_context_budget_keeps_paths_complete_without_hashes_or_duplicate_state(s
     assert len(text)<=nf.MAX_CONTEXT_CHARS and data['verified_files']
     for row in data['verified_files']:
         assert set(row)=={'kind','path','inputs'} and Path(row['path']).is_file()
-    schemas=flow.select({'tools':['get_statistics','plot_components'],'action':'execute','first_tool':'get_statistics'},ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)[0]
+    schemas=flow.select({'tools':['get_statistics','plot_components'],'action':'execute','outputs':['statistics']},ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)[0]
     assert ac.prompt_budget(ac.SYSTEM_PROMPT,schemas)['est_tokens']<=4000

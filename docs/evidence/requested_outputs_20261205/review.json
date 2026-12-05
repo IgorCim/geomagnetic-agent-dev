@@ -1,0 +1,42 @@
+{
+  "status": "NOT_ACCEPTED",
+  "changes": [
+    "One plan_request now identifies action and output kinds before capabilities; first_tool removed.",
+    "Helpers remain optional. Requested outputs are checked against actual receipts.",
+    "The first executor call keeps the full function envelope and can choose among paired name/argument schemas.",
+    "Archive repair receives bounded actual paths of the current project. No automatic path substitution.",
+    "Incomplete native replies retain discovery metadata and exclude discovery from executed tool receipts."
+  ],
+  "root_causes": [
+    "New selection retained helper capabilities but discarded the required artifact; successful H derivation falsely completed a plot request.",
+    "New archive flow stopped after failure where legacy could correct table handles to project paths.",
+    "Previous mocked execution successes and isolated selection success did not establish end-to-end human-language acceptance."
+  ],
+  "not_a_fix": [
+    "No keyword alias expansion, request-specific project/station/date constants, rewritten historical prompts or test-answer injection.",
+    "Role separation alone failed the live causal probe and was not deployed as a solution."
+  ],
+  "active_runtime": "Opt-in native path uses one bounded semantic selection, scientific execution and deterministic receipt checks. Old experimental diagnostics are not injected into the model context. Legacy remains default and historical comparison control.",
+  "offline": {
+    "passed": 1773,
+    "skipped": 8,
+    "failed_by_windows_runtime": [
+      {
+        "test": "test_executor_envelope_probe.test_actual_llama_chat_renderer_preserves_prompt_but_changes_argument_boundary[0]",
+        "reason": "RuntimeError: Failed to load shared library 'C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\llama_cpp\\lib\\llama.dll': [WinError 4551] Политика управления приложениями заблокировала этот файл"
+      },
+      {
+        "test": "test_executor_envelope_probe.test_actual_llama_chat_renderer_preserves_prompt_but_changes_argument_boundary[1]",
+        "reason": "RuntimeError: Failed to load shared library 'C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\llama_cpp\\lib\\llama.dll': [WinError 4551] Политика управления приложениями заблокировала этот файл"
+      }
+    ],
+    "deselected": 24,
+    "source_changed_during_test": []
+  },
+  "pending": [
+    "Native grammar parsing and the two actual formatter tests in working Kaggle runtime.",
+    "Frozen TESTING.md historical / current exact / current natural comparisons on real Qwen.",
+    "Full matched regression, held-out natural requests and previous stress/browser gates before acceptance."
+  ],
+  "limits": "Output kinds do not prove arbitrary scientific interpretation, exact component coverage or every prose detail. These remain reviewed by unchanged acceptance criteria."
+}
