@@ -16,6 +16,7 @@ NAME = 'plan_request'
 MAX_SCHEMAS = 10
 MAX_REVISIONS = 4
 MAX_CONTEXT_CHARS = 2400
+MAX_REFERENCE_CHARS = 700
 
 
 def enabled(brain):
@@ -173,15 +174,58 @@ class Flow:
         self.discovery_calls = []
         self.context_chars = 0
 
+    def reference_context(self):
+        """Identities for resolving this turn, without past tasks or numerical prose."""
+        if self.store is None:return ''
+        memory=self.store.conversation
+        data={'available_handles':[h for h in self.store.names()[-6:] if len(h)<=200],
+              'last_inputs':[h for h in memory.last_inputs[-4:] if self.store.get(h) is not None and len(h)<=200],
+              'resolved_reference':self.contract.handle,
+              'current_project':getattr(self.store.workspace,'project',None),
+              'recent_results':(['statistics'] if memory.last_stats else []) + (['chart'] if memory.last_plot else [])}
+        while len(json.dumps(data,ensure_ascii=False))>MAX_REFERENCE_CHARS:
+            if data['available_handles']:data['available_handles'].pop(0)
+            elif data['last_inputs']:data['last_inputs'].pop(0)
+            else:raise ValueError('reference context exceeds budget')
+        return json.dumps(data,ensure_ascii=False) if any(data.values()) else ''
+
+    def discovery_messages(self, query):
+        messages=[{'role':'system','content':discovery_schema()['function']['description']}]
+        references=self.reference_context()
+        if references:messages.append({'role':'assistant','content':json.dumps({'session_references':json.loads(references)},ensure_ascii=False)})
+        messages.append({'role':'user','content':query})
+        return messages
+
+    def execution_messages(self, prompt, current, combined, snapshot):
+        # Current request remains verbatim. The old recap is reference material,
+        # never a second/current user command or a replacement for tool facts.
+        messages=[{'role':'system','content':prompt}]
+        context={}
+        if combined!=current:
+            context['conversation_reference']=(combined[:-len(current)] if current and combined.endswith(current) else combined)
+        if snapshot:context['verified_session']=json.loads(snapshot)
+        if context:messages.append({'role':'assistant','content':json.dumps(context,ensure_ascii=False)})
+        messages.append({'role':'user','content':current})
+        return messages
+
     def context_snapshot(self):
         if self.store is None:return ''
         memory = self.store.conversation
-        if not (memory.evidence or memory.ground or memory.requested_targets or memory.file_results):return ''
+        project=getattr(self.store.workspace,'project',None)
+        if not (memory.evidence or memory.ground or memory.requested_targets or memory.file_results or project or self.store.names()):return ''
         data = dict(first_successful_table=memory.first_data,
-                    recent_handles=[h for h in memory.recent[-6:] if len(h)<=200],
+                    recent_handles=[h for h in (memory.recent or self.store.names())[-6:] if len(h)<=200 and self.store.get(h) is not None],
                     prior_requested_targets=list(memory.requested_targets[-2:]),
                     previous_observations=json.loads(memory.evidence_context() or "{}"),
                     verified_files=memory.file_context(self.store))
+        if project:
+            import project_store
+            rows=project_store.project_tree(project,root=self.store.workspace.root)
+            paths=[]
+            for row in rows:
+                if len(json.dumps(paths+[row['path']],ensure_ascii=False))>700:break
+                paths.append(row['path'])
+            data['current_project']={'name':project,'relative_paths':paths,'omitted_paths':len(rows)-len(paths)}
         encoded = json.dumps(data,ensure_ascii=False)
         while len(encoded)>MAX_CONTEXT_CHARS:
             if data['prior_requested_targets']:data['prior_requested_targets'].pop(0)
@@ -225,8 +269,7 @@ class Flow:
         function = dict(name=NAME, description=spec['description'].split('\n',1)[0],
                         parameters=spec['parameters'])
         response = backend.create_chat_completion(
-            messages=[dict(role='system', content=spec['description']),
-                      dict(role='user', content=query)],
+            messages=self.discovery_messages(query),
             tools=[dict(type='function',function=function)],
             tool_choice=dict(type='function',function=dict(name=NAME)),
             temperature=0.0, max_tokens=256)

@@ -2448,6 +2448,7 @@ class Scratchpad:
 def _trim_history(
     messages: list[dict[str, Any]],
     keep_exchanges: int = HISTORY_KEEP_EXCHANGES,
+    preamble_count: int = 2,
 ) -> int:
     """Drop the oldest tool exchanges from the LLM context.
 
@@ -2461,23 +2462,23 @@ def _trim_history(
 
     Returns the number of messages removed.
     """
-    if len(messages) <= 2:
+    if len(messages) <= preamble_count:
         return 0
     keep = max(1, int(keep_exchanges))
     starts = [
         index
         for index, message in enumerate(messages)
-        if index >= 2
+        if index >= preamble_count
         and message.get("role") == "assistant"
         and message.get("tool_calls")
     ]
     if len(starts) <= keep:
         return 0
     cut = starts[-keep]
-    if cut <= 2:
+    if cut <= preamble_count:
         return 0
-    removed = cut - 2
-    del messages[2:cut]
+    removed = cut - preamble_count
+    del messages[preamble_count:cut]
     return removed
 
 
@@ -7863,8 +7864,6 @@ def run_agent(
         contract = native_flow.contract
         context_snapshot = native_flow.context_snapshot()
         native_flow.remember_targets()
-        if context_snapshot:
-            user_query = 'Состояние сессии (данные и прежние цели, не новые задания):\n' + context_snapshot + '\n\n' + user_query
         if contract.clarification:
             return {'ok':False,'text':contract.clarification,'plots':[],'tool_calls':[], 'stop_reason':'clarification'}
         # Reuse the loaded weights with isolated inference state, not a second model.
@@ -7909,7 +7908,7 @@ def run_agent(
     # many tokens the schemas cost).
     if native_flow is not None:
         try:
-            schemas = native_flow.initial_schemas(brain, user_query, TOOL_SCHEMAS, prompt, prompt_budget)
+            schemas = native_flow.initial_schemas(brain, current_query, TOOL_SCHEMAS, prompt, prompt_budget)
         except (ValueError, TypeError, KeyError, RuntimeError) as exc:
             if verbose:print('[CAPABILITY SELECTION FAILED]', type(exc).__name__)
             return {'ok':False, 'error':'capability_selection_failed',
@@ -7967,6 +7966,9 @@ def run_agent(
         {"role": "system", "content": prompt},
         {"role": "user", "content": user_query},
     ]
+    if native_flow is not None:
+        messages = native_flow.execution_messages(prompt,current_query,user_query,context_snapshot)
+    preamble_count = len(messages)
 
     spent = 0
     stop_reason = "no_tool_calls"
@@ -7986,7 +7988,7 @@ def run_agent(
         # Drop the oldest whole tool exchanges before the next call. The
         # Scratchpad keeps every live handle and completed step, so the model
         # loses stale payload text, not the state it needs to continue.
-        removed = _trim_history(messages)
+        removed = (_trim_history(messages,preamble_count=preamble_count) if native_flow is not None else _trim_history(messages))
         if removed:
             scratchpad.note_elided(removed)
             print(

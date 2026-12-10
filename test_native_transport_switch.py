@@ -21,7 +21,7 @@ def test_production_keeps_function_transport_and_frozen_catalogue_with_explicit_
     offered=flow.initial_schemas(ac.LlamaBrain(backend),case['prompt'],ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
     expected=FRESH['CORE']['alternative'](case['arguments'])
     spec=nf.discovery_schema()['function']
-    expected['messages'][0]['content']=spec['description']
+    expected['messages']=flow.discovery_messages(case['prompt'])
     expected['tools'][0]['function']['description']=spec['description'].split('\n',1)[0]
     expected['tools'][0]['function']['parameters']=spec['parameters']
     assert backend.requests==[expected]

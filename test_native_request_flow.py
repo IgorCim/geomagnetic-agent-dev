@@ -64,8 +64,8 @@ def test_natural_statistics_without_graph_has_no_invented_obligation(native,endi
     assert 'медиана: -2.0' in result['text'] and 'Непроверенная' not in result['text']
     assert [c['tool'] for c in result['tool_calls']]==['get_statistics']
     assert result['request_plan']['discovery_calls'][0]['tool']=='plan_request'
-    assert all(len([m for m in r['messages'] if m['role']=='user'])==1 and r['messages'][1]['content'].endswith(query) for r in brain.requests)
-    assert all('components=' not in r['messages'][1]['content'] for r in brain.requests)
+    assert all(len([m for m in r['messages'] if m['role']=='user'])==1 and [m for m in r['messages'] if m['role']=='user'][0]['content']==query for r in brain.requests)
+    assert all('components=' not in [m for m in r['messages'] if m['role']=='user'][0]['content'] for r in brain.requests)
 
 
 def test_selected_helpers_are_not_required_but_empty_evidence_is_not_success(native):
@@ -98,7 +98,7 @@ def test_explicit_required_tool_is_still_enforced_without_forging_user_messages(
     brain=Brain(choose('plot_components'),{'content':'Готово.'},{'content':'Готово.'},{'content':'Готово.'})
     result=ac.run_agent(query,brain=brain,store=native,max_rounds=5,verbose=False)
     assert not result['ok'] and 'plot_components' in result['text']
-    assert all(len([m for m in r['messages'] if m['role']=='user'])==1 and r['messages'][1]['content'].endswith(query) for r in brain.requests)
+    assert all(len([m for m in r['messages'] if m['role']=='user'])==1 and [m for m in r['messages'] if m['role']=='user'][0]['content']==query for r in brain.requests)
     assert any('explicit_request_checker' in str(r['messages']) for r in brain.requests)
 
 
@@ -209,8 +209,8 @@ def test_gradio_uses_native_flow_and_reuses_one_contract(native,monkeypatch):
     response=ga.make_chat_handler(brain)(query,[],[],native)
     text=response[0][-1]['content']
     assert 'медиана: -2.0' in text and 'wrong prose' not in text
-    assert all(r['messages'][1]['content'].endswith(query) for r in brain.requests)
-    assert all('components=' not in r['messages'][1]['content'] for r in brain.requests)
+    assert all([m for m in r['messages'] if m['role']=='user'][0]['content']==query for r in brain.requests)
+    assert all('components=' not in [m for m in r['messages'] if m['role']=='user'][0]['content'] for r in brain.requests)
 
 
 def test_two_native_sessions_do_not_share_handles(native,tmp_path):
@@ -354,7 +354,7 @@ def test_previous_numbers_enter_bounded_context_from_tool_records_not_assistant_
     native.conversation.record(first['tool_calls'],native)
     brain=Brain({'content':'TEST FIXTURE explanation without recomputation'})
     result=ac.run_agent('Объясни полученное, новых действий не выполняй.',brain=brain,store=native,verbose=False)
-    received=brain.requests[0]['messages'][1]['content']
+    received='\n'.join(m['content'] for m in brain.requests[0]['messages'] if m['role']=='assistant')
     assert '-2.0' in received and h in received and 'UNTRUSTED 999999' not in received
     assert not result['tool_calls']
     assert result['request_plan']['session_context_chars']<=nf.MAX_CONTEXT_CHARS
