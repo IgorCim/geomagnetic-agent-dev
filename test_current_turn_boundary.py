@@ -10,7 +10,7 @@ ROOT=Path(__file__).parent
 CORPUS=runpy.run_path(str(ROOT/'tools/testing_md_cases.py'))['corpus']()
 
 
-def decision(outputs,tools):return response(calls=[tool('plan_request',action='execute',outputs=outputs,tools=tools)])
+def decision(outputs,tools):return response(calls=[tool('plan_request',action='execute',work=[{'tool':t,'required':True} for t in tools])])
 
 
 @pytest.mark.parametrize('case_id',['TOOL-14','TOOL-05','CONTEXT-19'])

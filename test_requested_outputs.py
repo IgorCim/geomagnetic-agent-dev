@@ -14,7 +14,11 @@ CORPUS=runpy.run_path(str(ROOT/'tools/testing_md_cases.py'))['corpus']()
 
 
 def select(outputs, tools):
-    return response(calls=[tool('plan_request', action='execute', outputs=outputs, tools=tools)])
+    goals={'chart':'plot_components','statistics':'get_statistics','archive':'export_project',
+           'calculation':'calculate_derived_components','table':'fetch_many','validation':'evaluate_custom_formula','project':'create_project'}
+    required=[goals[k] for k in outputs if k in goals]
+    names=list(dict.fromkeys(tools+required))
+    return response(calls=[tool('plan_request',action='execute',work=[{'tool':t,'required':t in required} for t in names])])
 
 
 @pytest.mark.parametrize('wording',['original','natural'])
@@ -83,11 +87,11 @@ def test_historical_archive_and_natural_equivalent_recover_after_bad_handle_path
 
 def test_output_contract_cannot_be_discarded_by_discovery_or_mutated_by_call_arguments(store):
     flow=nf.Flow(nf.prepare_contract('Покажи кривую.',store),store)
-    args={'action':'execute','outputs':['chart'],'tools':['calculate_derived_components']}
+    args={'action': 'execute', 'work': [{'tool': 'plot_components', 'required': True}, {'tool': 'calculate_derived_components', 'required': False}]}
     flow.select(args,ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
-    args['outputs'].clear()
+    args['work'].clear()
     with pytest.raises(ValueError,match='cannot change'):
-        flow.select({'action':'execute','outputs':['calculation'],'tools':['calculate_derived_components']},ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
+        flow.select({'action': 'execute', 'work': [{'tool': 'calculate_derived_components', 'required': True}]},ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
     flow.add('calculate_baseline',ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
     assert flow.outputs==('chart',) and flow.contract.requested_outputs==('chart',)
     assert flow.contract.wants_plot
@@ -107,7 +111,7 @@ def test_result_contract_rejects_missing_artifact_and_old_table_without_current_
 
 @pytest.mark.parametrize('action',['explain','plan'])
 def test_outputs_in_discussion_are_not_execution_obligations(store,action):
-    backend=Backend([response(calls=[tool('plan_request',action=action,outputs=['chart','archive'],tools=['plot_components','export_project'])]),response('Обсудим способы представления.')])
+    backend=Backend([response(calls=[tool('plan_request',action=action,work=[{'tool':'plot_components','required':False},{'tool':'export_project','required':False}])]),response('Обсудим способы представления.')])
     result=ac.run_agent('Какие способы представления результатов можно выбрать? Пока ничего не делай.',brain=ac.LlamaBrain(backend),store=store,verbose=False)
     assert result['ok'] and not result['tool_calls'] and not result['plots']
     assert result['request_plan']['available']==[]
@@ -148,7 +152,7 @@ def test_export_repair_inventory_is_project_relative_bounded_and_session_local(s
 def test_multitool_envelope_couples_each_name_to_unchanged_arguments_and_stays_bounded(store):
     import jsonschema
     flow=nf.Flow(nf.prepare_contract('Нужна сводка и картинка.',store),store)
-    schemas,_=flow.select({'action':'execute','outputs':['statistics','chart'],'tools':['get_statistics','plot_components']},ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
+    schemas,_=flow.select({'action': 'execute', 'work': [{'tool': 'get_statistics', 'required': True}, {'tool': 'plot_components', 'required': True}]},ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
     saved=copy.deepcopy(schemas)
     schema=nf.operation_response_format(None,schemas)['schema']
     jsonschema.validate({'name':'get_statistics','arguments':{'df_descriptor':'raw:irt:2024-09-10','components':['X']}},schema)

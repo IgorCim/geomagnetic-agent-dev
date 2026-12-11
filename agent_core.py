@@ -8408,6 +8408,8 @@ def run_agent(
             else:
                 try:
                     mismatch = contract.check_call(name, args, store) if contract is not None else None
+                    if not mismatch and native_flow is not None:
+                        mismatch = native_flow.station_argument_error(name,args)
                     if mismatch:
                         payload = _error("request_mismatch", mismatch,
                                          hint="Follow the confirmed request context; do not substitute a date, station or table.")

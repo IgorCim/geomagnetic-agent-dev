@@ -9,7 +9,7 @@ from test_native_protocol_regressions import Backend,response,tool,store
 
 
 def decision(tools,action='execute',outputs=None):
-    return response(calls=[tool('plan_request',tools=tools,action=action,outputs=outputs or ([{'get_statistics':'statistics','plot_components':'chart','export_project':'archive','fetch_many':'table'}[t] for t in tools] if action=='execute' else ['text']))])
+    return response(calls=[tool('plan_request',action=action,work=[{'tool':t,'required':action=='execute'} for t in tools])])
 
 
 def test_executor_chooses_operation_using_full_call_envelopes_not_arguments_only(store):
@@ -54,9 +54,9 @@ def test_prohibition_blocks_first_action_before_it_can_be_forced(store):
 
 def test_schema_recovery_cannot_change_user_intent(store):
     flow=nf.Flow(nf.prepare_contract('Дай медиану X.',store),store)
-    flow.select({'tools':['get_statistics'],'action':'execute','outputs':['statistics']},ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
+    flow.select({'action': 'execute', 'work': [{'tool': 'get_statistics', 'required': True}]},ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
     with pytest.raises(ValueError,match='cannot change'):
-        flow.select({'tools':[],'action':'plan','outputs':['text']},ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
+        flow.select({'action': 'plan', 'work': []},ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
     flow.select({'tools':['get_statistics'],'answer':'plan'},ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
     assert flow.action=='execute' and flow.answer=='facts'
 
@@ -150,5 +150,5 @@ def test_context_budget_keeps_paths_complete_without_hashes_or_duplicate_state(s
     assert len(text)<=nf.MAX_CONTEXT_CHARS and data['verified_files']
     for row in data['verified_files']:
         assert set(row)=={'kind','path','inputs'} and Path(row['path']).is_file()
-    schemas=flow.select({'tools':['get_statistics','plot_components'],'action':'execute','outputs':['statistics']},ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)[0]
+    schemas=flow.select({'action': 'execute', 'work': [{'tool': 'get_statistics', 'required': True}, {'tool': 'plot_components', 'required': False}]},ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)[0]
     assert ac.prompt_budget(ac.SYSTEM_PROMPT,schemas)['est_tokens']<=4000

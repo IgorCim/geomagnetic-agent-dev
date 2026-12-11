@@ -1,0 +1,706 @@
+{
+  "discovery": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "execute",
+          "explain",
+          "plan"
+        ]
+      },
+      "work": {
+        "type": "array",
+        "maxItems": 8,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tool": {
+              "type": "string",
+              "enum": [
+                "fetch_observatory_data",
+                "fetch_solar_wind",
+                "fetch_geomagnetic_indices",
+                "fetch_supermag_data",
+                "get_noaa_space_weather_context",
+                "get_iswa_forecast",
+                "get_iswa_perturbation_map",
+                "calculate_derived_components",
+                "get_statistics",
+                "calculate_baseline",
+                "calculate_derived_math",
+                "evaluate_custom_formula",
+                "detect_anomalies",
+                "apply_physics_formula",
+                "calculate_eej_index",
+                "calculate_local_time",
+                "calculate_mlt",
+                "get_station_geomagnetic_coords",
+                "group_stations_by_mlt",
+                "plot_components",
+                "plot_comparison",
+                "plot_overlay",
+                "plot_space_weather_comparison",
+                "create_project",
+                "list_projects",
+                "fetch_many",
+                "export_project",
+                "create_task_matrix",
+                "process_matrix_batch"
+              ]
+            },
+            "required": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "tool",
+            "required"
+          ]
+        }
+      }
+    },
+    "required": [
+      "action",
+      "work"
+    ]
+  },
+  "chart_helpers": {
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "const": "calculate_derived_components"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "df_descriptor": {
+                "type": "string",
+                "description": "A descriptor from a previous tool, copied EXACTLY from its 'frame_handle': a slot like 'raw:irt:2024-09-10' or a family name 'raw' / 'derived' / 'anomalies'. Never invent one; see 'available_handles' in the last result."
+              },
+              "components": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "H",
+                    "D",
+                    "I"
+                  ]
+                },
+                "description": "Subset to compute. Default all three."
+              }
+            },
+            "required": [
+              "df_descriptor"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "arguments"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "const": "get_statistics"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "df_descriptor": {
+                "type": "string",
+                "description": "A descriptor from a previous tool, copied EXACTLY from its 'frame_handle': a slot like 'raw:irt:2024-09-10' or a family name 'raw' / 'derived' / 'anomalies'. Never invent one; see 'available_handles' in the last result."
+              },
+              "components": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Numeric columns, case-insensitive. H/D/I can be derived."
+              },
+              "digits": {
+                "type": "integer",
+                "description": "Decimal places. Default 2."
+              }
+            },
+            "required": [
+              "df_descriptor"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "arguments"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "const": "plot_components"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "df_descriptor": {
+                "type": "string",
+                "description": "A descriptor from a previous tool, copied EXACTLY from its 'frame_handle': a slot like 'raw:irt:2024-09-10' or a family name 'raw' / 'derived' / 'anomalies'. Never invent one; see 'available_handles' in the last result."
+              },
+              "components": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "X",
+                    "Y",
+                    "Z",
+                    "F",
+                    "H",
+                    "D",
+                    "I",
+                    "dst_proxy",
+                    "Dst",
+                    "Kp"
+                  ]
+                },
+                "description": "Components/columns to plot, e.g. ['Dst','Kp'] for the Kyoto indices frame or ['H','dst_proxy'] for a derived observatory frame."
+              },
+              "layout": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "stacked",
+                  "overlay"
+                ],
+                "description": "auto by units; stacked separate panels in one HTML; overlay shared axis."
+              },
+              "title": {
+                "type": "string",
+                "description": "Chart title."
+              },
+              "filename": {
+                "type": "string",
+                "description": "Output file name, .html."
+              }
+            },
+            "required": [
+              "df_descriptor",
+              "components"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "arguments"
+        ]
+      }
+    ]
+  },
+  "archive": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "name": {
+        "const": "export_project"
+      },
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Project to export. Defaults to the open project."
+          },
+          "archive_name": {
+            "type": "string",
+            "description": "Optional ZIP name, only when the user explicitly asks; '.zip' is added if absent."
+          },
+          "folders": {
+            "type": "object",
+            "description": "Folders (A/B, '.'=root) to project_chart_paths, dirs or globs.",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "folder_layout": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "direct",
+              "tree"
+            ],
+            "description": "auto(default): files directly, dirs/globs as tree; direct: all directly; tree: source paths."
+          },
+          "sort_by": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Index order, e.g. ['source','station','date'] or ['date','source']. Default station,date,components,source,file."
+          },
+          "source_order": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Custom source order for the index, e.g. ['OMNI','INTERMAGNET','KYOTO','SUPERMAG']."
+          },
+          "include_index": {
+            "type": "boolean",
+            "description": "Write index.csv and index.html. Default true."
+          }
+        },
+        "required": []
+      }
+    },
+    "required": [
+      "name",
+      "arguments"
+    ]
+  },
+  "largest_budgeted_selection": {
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "const": "create_project"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Short human-readable project name, e.g. 'Boreal storm 2024'. Letters, digits, spaces, '-' and '_' only; the name is normalised into a folder name."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "arguments"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "const": "fetch_many"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "stations": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Three-letter IAGA codes."
+              },
+              "start_date": {
+                "type": "string",
+                "description": "Start date, YYYY-MM-DD."
+              },
+              "end_date": {
+                "type": "string",
+                "description": "End date, YYYY-MM-DD (inclusive)."
+              },
+              "data_type": {
+                "type": "string",
+                "enum": [
+                  "definitive",
+                  "quasi-def",
+                  "adjusted",
+                  "reported",
+                  "best-avail",
+                  "auto"
+                ],
+                "description": "Publication state. 'auto' walks a fallback chain. Default 'definitive'."
+              },
+              "samples_per_day": {
+                "type": "string",
+                "enum": [
+                  "Minute",
+                  "Second"
+                ],
+                "description": "Temporal resolution. Default 'Minute'."
+              },
+              "max_downloads": {
+                "type": "integer",
+                "description": "Ceiling on downloads for this call, shared by all stations. Defaults to 8. Windows beyond the ceiling are refused and listed under 'refused' rather than fetched."
+              },
+              "project": {
+                "type": "string",
+                "description": "Project to file the data under. Defaults to the open project."
+              }
+            },
+            "required": [
+              "stations",
+              "start_date",
+              "end_date"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "arguments"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "const": "export_project"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Project to export. Defaults to the open project."
+              },
+              "archive_name": {
+                "type": "string",
+                "description": "Optional ZIP name, only when the user explicitly asks; '.zip' is added if absent."
+              },
+              "folders": {
+                "type": "object",
+                "description": "Folders (A/B, '.'=root) to project_chart_paths, dirs or globs.",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "folder_layout": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "direct",
+                  "tree"
+                ],
+                "description": "auto(default): files directly, dirs/globs as tree; direct: all directly; tree: source paths."
+              },
+              "sort_by": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Index order, e.g. ['source','station','date'] or ['date','source']. Default station,date,components,source,file."
+              },
+              "source_order": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Custom source order for the index, e.g. ['OMNI','INTERMAGNET','KYOTO','SUPERMAG']."
+              },
+              "include_index": {
+                "type": "boolean",
+                "description": "Write index.csv and index.html. Default true."
+              }
+            },
+            "required": []
+          }
+        },
+        "required": [
+          "name",
+          "arguments"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "const": "calculate_derived_components"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "df_descriptor": {
+                "type": "string",
+                "description": "A descriptor from a previous tool, copied EXACTLY from its 'frame_handle': a slot like 'raw:irt:2024-09-10' or a family name 'raw' / 'derived' / 'anomalies'. Never invent one; see 'available_handles' in the last result."
+              },
+              "components": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "H",
+                    "D",
+                    "I"
+                  ]
+                },
+                "description": "Subset to compute. Default all three."
+              }
+            },
+            "required": [
+              "df_descriptor"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "arguments"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "const": "get_statistics"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "df_descriptor": {
+                "type": "string",
+                "description": "A descriptor from a previous tool, copied EXACTLY from its 'frame_handle': a slot like 'raw:irt:2024-09-10' or a family name 'raw' / 'derived' / 'anomalies'. Never invent one; see 'available_handles' in the last result."
+              },
+              "components": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Numeric columns, case-insensitive. H/D/I can be derived."
+              },
+              "digits": {
+                "type": "integer",
+                "description": "Decimal places. Default 2."
+              }
+            },
+            "required": [
+              "df_descriptor"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "arguments"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "const": "calculate_derived_math"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "df_descriptor": {
+                "type": "string",
+                "description": "A descriptor from a previous tool, copied EXACTLY from its 'frame_handle': a slot like 'raw:irt:2024-09-10' or a family name 'raw' / 'derived' / 'anomalies'. Never invent one; see 'available_handles' in the last result."
+              },
+              "metric": {
+                "type": "string",
+                "enum": [
+                  "delta",
+                  "anomaly",
+                  "dH_dt"
+                ],
+                "description": "'delta' = max - min over the window; 'dH_dt' = rate of change in nT/min; 'anomaly' = value minus baseline_value."
+              },
+              "component": {
+                "type": "string",
+                "enum": [
+                  "X",
+                  "Y",
+                  "Z",
+                  "F",
+                  "H",
+                  "D",
+                  "I"
+                ],
+                "description": "Component to measure. H is the usual choice."
+              },
+              "window": {
+                "type": "integer",
+                "description": "Optional block size in samples for metric='delta'. Omit it to get one variation for the whole day; set it to get the largest excursion within any block."
+              },
+              "baseline_value": {
+                "type": "number",
+                "description": "Required for metric='anomaly'. The quiet reference to subtract, e.g. the 'baseline' from calculate_baseline."
+              }
+            },
+            "required": [
+              "df_descriptor",
+              "metric"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "arguments"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "const": "calculate_baseline"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "df_descriptor": {
+                "type": "string",
+                "description": "A descriptor from a previous tool, copied EXACTLY from its 'frame_handle': a slot like 'raw:irt:2024-09-10' or a family name 'raw' / 'derived' / 'anomalies'. Never invent one; see 'available_handles' in the last result."
+              },
+              "component": {
+                "type": "string",
+                "enum": [
+                  "X",
+                  "Y",
+                  "Z",
+                  "F",
+                  "H",
+                  "D",
+                  "I"
+                ]
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "night",
+                  "full"
+                ],
+                "description": "'night' = mean over the quiet night window (default). 'full' = mean over every sample, which includes the storm and so is a poor quiet reference."
+              },
+              "night_hours": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "description": "Night window as [start_hour, end_hour] UTC, default [0, 4]."
+              }
+            },
+            "required": [
+              "df_descriptor"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "arguments"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "const": "evaluate_custom_formula"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "df_descriptor": {
+                "type": "string",
+                "description": "A descriptor from a previous tool, copied EXACTLY from its 'frame_handle': a slot like 'raw:irt:2024-09-10' or a family name 'raw' / 'derived' / 'anomalies'. Never invent one; see 'available_handles' in the last result."
+              },
+              "formula": {
+                "type": "string",
+                "description": "The expression, e.g. 'sqrt(X**2 + Y**2) + Z/10'. Column names must be upper case."
+              }
+            },
+            "required": [
+              "df_descriptor",
+              "formula"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "arguments"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "const": "plot_components"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "df_descriptor": {
+                "type": "string",
+                "description": "A descriptor from a previous tool, copied EXACTLY from its 'frame_handle': a slot like 'raw:irt:2024-09-10' or a family name 'raw' / 'derived' / 'anomalies'. Never invent one; see 'available_handles' in the last result."
+              },
+              "components": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "X",
+                    "Y",
+                    "Z",
+                    "F",
+                    "H",
+                    "D",
+                    "I",
+                    "dst_proxy",
+                    "Dst",
+                    "Kp"
+                  ]
+                },
+                "description": "Components/columns to plot, e.g. ['Dst','Kp'] for the Kyoto indices frame or ['H','dst_proxy'] for a derived observatory frame."
+              },
+              "layout": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "stacked",
+                  "overlay"
+                ],
+                "description": "auto by units; stacked separate panels in one HTML; overlay shared axis."
+              },
+              "title": {
+                "type": "string",
+                "description": "Chart title."
+              },
+              "filename": {
+                "type": "string",
+                "description": "Output file name, .html."
+              }
+            },
+            "required": [
+              "df_descriptor",
+              "components"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "arguments"
+        ]
+      }
+    ]
+  }
+}

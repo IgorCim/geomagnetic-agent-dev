@@ -16,7 +16,7 @@ OBSERVED=[(['fetch_many'],'facts'),(['fetch_many'],'facts'),
 @pytest.mark.parametrize('index',range(6))
 def test_production_keeps_function_transport_and_frozen_catalogue_with_explicit_intent_fields(store,index):
     case=FRESH['inputs']()[index];selected,answer=OBSERVED[index]
-    backend=Backend([response(calls=[tool('plan_request',tools=selected,action='execute',outputs=([['table'],['table'],['calculation'],['calculation'],['statistics','chart'],['statistics','chart']][index]))])])
+    backend=Backend([response(calls=[tool('plan_request',action='execute',work=[{'tool':n,'required':True} for n in selected])])])
     flow=nf.Flow(nf.prepare_contract(case['prompt'],store),store)
     offered=flow.initial_schemas(ac.LlamaBrain(backend),case['prompt'],ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
     expected=FRESH['CORE']['alternative'](case['arguments'])
@@ -44,7 +44,7 @@ def test_wrong_or_extra_discovery_calls_cannot_execute_science(store,bad,monkeyp
 
 
 def test_default_qwen_tagged_tool_call_is_parsed_like_native_function_calls(store):
-    value={'name':'plan_request','arguments':{'tools':['get_statistics'],'action':'execute','outputs':['statistics']}}
+    value={'name':'plan_request','arguments':{'action': 'execute', 'work': [{'tool': 'get_statistics', 'required': True}]}}
     backend=Backend([response('<tool_call>'+json.dumps(value)+'</tool_call>')])
     flow=nf.Flow(nf.prepare_contract('Дай медиану X.',store),store)
     offered=flow.initial_schemas(ac.LlamaBrain(backend),'Дай медиану X.',ac.TOOL_SCHEMAS,ac.SYSTEM_PROMPT,ac.prompt_budget)
@@ -53,7 +53,7 @@ def test_default_qwen_tagged_tool_call_is_parsed_like_native_function_calls(stor
 
 def test_execution_intent_keeps_statistics_and_plot_as_real_operations(store):
     backend=Backend([
-        response(calls=[tool('plan_request',tools=['get_statistics','plot_components'],action='execute',outputs=['statistics','chart'])]),
+        response(calls=[tool('plan_request',action='execute',work=[{'tool': 'get_statistics', 'required': True}, {'tool': 'plot_components', 'required': True}])]),
         response(calls=[tool('get_statistics',df_descriptor='raw:irt:2024-09-10',components=['X']),
                         tool('plot_components',df_descriptor='raw:irt:2024-09-10',components=['X'])]),
         response('Результаты вычисления приведены ниже.')])

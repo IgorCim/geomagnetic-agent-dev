@@ -9,7 +9,7 @@ ROOT=Path(__file__).parent
 PROBE=runpy.run_path(str(ROOT/'tools/probe_executor_envelope.py'))
 
 
-def decision(name):return response(calls=[tool('plan_request',tools=[name],action='execute',outputs=[{'create_project':'project','export_project':'archive'}[name]])])
+def decision(name):return response(calls=[tool('plan_request',action='execute',work=[{'tool':name,'required':True}])])
 def envelope(tool_name,**args):return response(json.dumps({'name':tool_name,'arguments':args},ensure_ascii=False))
 
 

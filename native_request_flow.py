@@ -24,13 +24,22 @@ def enabled(brain):
             and callable(getattr(brain, 'chat', None)))
 
 
-OUTPUTS = ('table', 'statistics', 'calculation', 'chart', 'archive', 'project', 'validation', 'text')
+# Output kinds are derived from registered operations, never a second model label.
+def result_kinds(names):
+    plots={'plot_components','plot_comparison','plot_overlay','plot_space_weather_comparison'}
+    tables={'fetch_observatory_data','fetch_many','fetch_solar_wind','fetch_geomagnetic_indices','fetch_supermag_data','get_iswa_forecast'}
+    projects={'create_project','list_projects','create_task_matrix','process_matrix_batch'}
+    return tuple(dict.fromkeys('chart' if n in plots else 'table' if n in tables else
+        'project' if n in projects else 'statistics' if n=='get_statistics' else
+        'archive' if n=='export_project' else 'validation' if n=='evaluate_custom_formula' else
+        'calculation' if n.startswith(('calculate_','apply_','detect_','group_')) or n=='get_station_geomagnetic_coords'
+        else 'text' for n in names))
 
 
 def discovery_schema(catalogue=True):
-    description = ('Identify action (execute/explain/plan) and outputs requested by the user, then select tools. '
-                   'outputs are deliverables, NOT intermediate helpers; tools are available capabilities, NOT mandatory actions. '
-                   'explain/plan execute nothing. This selection executes nothing.')
+    description = ('Select action execute/explain/plan and registered work for the current request. '
+                   'required=true identifies requested results; false identifies optional helpers. '
+                   'explain/plan execute nothing. Selection executes nothing.')
     if catalogue:
         description += '\n' + '\n'.join(k + ': ' + v for k, v in registry.CAPABILITIES.items())
         description += '\nPhysical result definitions:\n'
@@ -38,10 +47,11 @@ def discovery_schema(catalogue=True):
     return dict(type='function', function=dict(name=NAME, description=description, parameters={
         'type':'object', 'additionalProperties':False, 'properties':{
             'action':{'type':'string','enum':['execute','explain','plan']},
-            'outputs':{'type':'array','minItems':1,'maxItems':8,
-                       'items':{'type':'string','enum':list(OUTPUTS)}},
-            'tools':{'type':'array','maxItems':8,'items':{'type':'string','enum':list(registry.CAPABILITIES)}},
-        },'required':['action','outputs','tools']}))
+            'work':{'type':'array','maxItems':8,'items':{
+                'type':'object','additionalProperties':False,'properties':{
+                    'tool':{'type':'string','enum':list(registry.CAPABILITIES)},
+                    'required':{'type':'boolean'}},'required':['tool','required']}},
+        },'required':['action','work']}))
 
 
 def operation_response_format(name, schemas):
@@ -67,7 +77,7 @@ def prepare_contract(question, store):
     """Preserve identity/effect constraints; do not invent natural-language goals.
 
 Explicitly named API operations retain their method requirements. Native
-selection supplies requested output kinds separately from available helpers.
+selection marks requested registered operations separately from optional helpers.
 Known table, component, expression, folder and effect checks remain active.
 """
     # Mask values in a project-name role before interpreting data bindings.
@@ -168,11 +178,39 @@ class Flow:
         self.answer = None
         self.action = None
         self.outputs = None
+        self.required_tools = None
         self.first_action_requested = False
         self.revisions = 0
         self.offered = []
         self.discovery_calls = []
         self.context_chars = 0
+
+    def station_names(self, catalogue=None):
+        import agent_core as core
+        from request_bindings import station_name_matches
+        if catalogue is None:
+            try:catalogue=core.loader._load_station_cache() or {}
+            except (OSError,ValueError,TypeError,AttributeError):catalogue={}
+        aliases=dict(re.findall(r'([A-Z]{3})=([^,]+)',core.STATION_HINT))
+        return station_name_matches(registry.unquoted(self.contract.query),catalogue,aliases)
+
+    def station_argument_error(self, name, args):
+        # These coordinate operations require the source catalogue themselves.
+        # Validate an ungrounded guessed code before invoking scientific work;
+        # never silently replace it with a different station.
+        if name not in {'group_stations_by_mlt','calculate_mlt','get_station_geomagnetic_coords'}:return None
+        import agent_core as core
+        try:catalogue=core.loader.get_available_stations()
+        except (OSError,ValueError,TypeError,RuntimeError):return None
+        names=self.station_names(catalogue)
+        if not names:return None
+        codes=args.get('stations',[]) if name=='group_stations_by_mlt' else [args.get('station_code')]
+        if not isinstance(codes,list):return None
+        unknown=[c for c in codes if isinstance(c,str) and c.upper() not in catalogue
+                 and not re.search(r'(?<!\w)'+re.escape(c)+r'(?!\w)',self.contract.query,re.I)]
+        if unknown:
+            return 'Unknown inferred station codes: '+repr(unknown)+'. Source catalogue names in this request: '+json.dumps(names,ensure_ascii=False)+'. Use the verified code for the requested name; do not substitute another station.'
+        return None
 
     def reference_context(self):
         """Identities for resolving this turn, without past tasks or numerical prose."""
@@ -182,10 +220,12 @@ class Flow:
               'last_inputs':[h for h in memory.last_inputs[-4:] if self.store.get(h) is not None and len(h)<=200],
               'resolved_reference':self.contract.handle,
               'current_project':getattr(self.store.workspace,'project',None),
+              'station_names':self.station_names(),
               'recent_results':(['statistics'] if memory.last_stats else []) + (['chart'] if memory.last_plot else [])}
         while len(json.dumps(data,ensure_ascii=False))>MAX_REFERENCE_CHARS:
             if data['available_handles']:data['available_handles'].pop(0)
             elif data['last_inputs']:data['last_inputs'].pop(0)
+            elif data['station_names']:data['station_names'].pop()
             else:raise ValueError('reference context exceeds budget')
         return json.dumps(data,ensure_ascii=False) if any(data.values()) else ''
 
@@ -217,7 +257,8 @@ class Flow:
                     recent_handles=[h for h in (memory.recent or self.store.names())[-6:] if len(h)<=200 and self.store.get(h) is not None],
                     prior_requested_targets=list(memory.requested_targets[-2:]),
                     previous_observations=json.loads(memory.evidence_context() or "{}"),
-                    verified_files=memory.file_context(self.store))
+                    verified_files=memory.file_context(self.store),
+                    station_names=self.station_names())
         if project:
             import project_store
             rows=project_store.project_tree(project,root=self.store.workspace.root)
@@ -234,6 +275,7 @@ class Flow:
                 data['previous_observations']['records'].pop(0)
                 data['previous_observations']['omitted_records']=data['previous_observations'].get('omitted_records',0)+1
             elif data['verified_files']:data['verified_files'].pop()
+            elif data['station_names']:data['station_names'].pop()
             else:
                 data['first_successful_table']=None
                 encoded=json.dumps(data,ensure_ascii=False)
@@ -281,8 +323,8 @@ class Flow:
         if len(calls)!=1 or calls[0].get('name')!=NAME:
             raise ValueError('exactly one plan_request discovery call required')
         arguments = calls[0]['arguments']
-        if set(arguments)!={'tools','action','outputs'}:
-            raise ValueError('current action and requested outputs are required before execution')
+        if set(arguments)!={'action','work'}:
+            raise ValueError('current action and registered work are required before execution')
         schemas, payload = self.select(arguments, all_schemas, prompt, budget)
         self.discovery_calls.append(dict(tool=NAME, args=arguments, ok=True,
                                          executed=False, result=payload,
@@ -291,31 +333,34 @@ class Flow:
         return schemas
 
     def select(self, arguments, all_schemas, prompt, budget):
-        if not isinstance(arguments,dict) or set(arguments) not in ({'tools','answer'},{'tools','action','outputs'}):
-            raise ValueError('tools with action/outputs are required')
-        names=arguments['tools']
-        if (not isinstance(names,list) or len(names)>8
-                or any(not isinstance(n,str) or n not in registry.CAPABILITIES for n in names)):
-            raise ValueError('unregistered capability or selection limit')
+        if not isinstance(arguments,dict) or set(arguments) not in ({'tools','answer'},{'action','work'}):
+            raise ValueError('action and registered work are required')
         modern='action' in arguments
         action=arguments.get('action',self.action)
+        required=()
         if modern:
             if action not in ('execute','explain','plan'):raise ValueError('invalid action')
-            outputs=arguments['outputs']
-            if (not isinstance(outputs,list) or not 1<=len(outputs)<=8
-                    or any(not isinstance(v,str) or v not in OUTPUTS for v in outputs)
-                    or len(outputs)!=len(set(outputs))):
-                raise ValueError('invalid requested outputs')
-            if self.action is not None and (action!=self.action or set(outputs)!=set(self.outputs)):
-                raise ValueError('schema discovery cannot change current request intent or outputs')
-        if not modern and arguments['answer'] not in ('facts','explanation','plan'):
-            raise ValueError('invalid answer presentation')
-        # Dependencies are available alternatives, never additional requirements.
-        wanted = set(names) if action not in ('explain','plan') else set()
-        if modern and action=='execute':
-            # Mechanical capabilities for result types, not another language router.
-            for output, capability in (('statistics','get_statistics'),('chart','plot_components'),('archive','export_project')):
-                if output in outputs:wanted.add(capability)
+            work=arguments['work']
+            if not isinstance(work,list) or len(work)>8:raise ValueError('invalid work list')
+            if any(not isinstance(w,dict) or set(w)!={'tool','required'}
+                   or not isinstance(w['tool'],str) or w['tool'] not in registry.CAPABILITIES
+                   or type(w['required']) is not bool for w in work):
+                raise ValueError('invalid registered work item')
+            names=[w['tool'] for w in work]
+            if len(names)!=len(set(names)):raise ValueError('duplicate work item')
+            required=tuple(w['tool'] for w in work if w['required'])
+            if action=='execute' and not required:raise ValueError('execution needs a requested result')
+            if action!='execute' and required:raise ValueError('discussion cannot require execution')
+            if self.action is not None and (action!=self.action or set(required)!=set(self.required_tools)):
+                raise ValueError('schema discovery cannot change current request intent or requested work')
+        else:
+            names=arguments['tools']
+            if (not isinstance(names,list) or len(names)>8 or any(not isinstance(n,str) or n not in registry.CAPABILITIES for n in names)
+                    or arguments['answer'] not in ('facts','explanation','plan')):
+                raise ValueError('invalid adapter capability selection')
+        # Only helper availability is expanded. No independent output label can
+        # introduce another goal such as a plot during a coordinate calculation.
+        wanted=set(names) if action not in ('explain','plan') else set()
         blocked = []
         if wanted & {'get_statistics','plot_components','calculate_derived_math','calculate_baseline'}:
             wanted.add('calculate_derived_components')
@@ -335,11 +380,13 @@ class Flow:
         self.offered = offered
         if modern:
             self.action=action
-            self.outputs=tuple(outputs)
+            self.required_tools=required
+            self.outputs=result_kinds(required)
             self.contract.requested_outputs=self.outputs if action=='execute' else ()
             if action=='execute':
-                self.contract.wants_plot |= 'chart' in outputs
-                self.contract.wants_stats |= 'statistics' in outputs
+                self.contract.required_operations=tuple(dict.fromkeys((*self.contract.required_operations,*required)))
+                self.contract.wants_plot |= 'chart' in self.outputs
+                self.contract.wants_stats |= 'statistics' in self.outputs
         self.answer = ({'execute':'facts','explain':'explanation','plan':'plan'}[self.action]
                        if self.action is not None else arguments['answer'])
         self.revisions += int(changed)
@@ -364,7 +411,7 @@ class Flow:
         # A refused unoffered call may request its real schema, never execution.
         names=list(dict.fromkeys(self.offered+[name]))
         presentation = self.answer
-        decision=(dict(tools=names,action=self.action,outputs=list(self.outputs)) if self.action is not None
+        decision=(dict(action=self.action,work=[{'tool':n,'required':n in self.required_tools} for n in names]) if self.action is not None
                   else dict(tools=names,answer=presentation or 'facts'))
         schemas, result = self.select(decision,all_schemas,prompt,budget)
         self.answer = presentation  # schema availability does not determine answer intent
@@ -372,7 +419,7 @@ class Flow:
 
     def result(self):
         return dict(transport='native_capabilities', available=list(self.offered), presentation=self.answer,
-                    action=self.action,outputs=list(self.outputs or ()),
+                    action=self.action,outputs=list(self.outputs or ()),required_tools=list(self.required_tools or ()),
                     discovery_calls=copy.deepcopy(self.discovery_calls),session_context_chars=self.context_chars,
                     schema_revisions=self.revisions,
                     requirements_origin='explicit_api_and_bindings',

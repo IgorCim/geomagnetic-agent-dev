@@ -337,6 +337,13 @@ class Request:
                     return (f'Сохрани запрошенные папки в folders: {sorted(requested_folders)!r}. '
                             'После ошибки нельзя заменять пользовательскую структуру обычным экспортом. '
                             'Используй фактические project_chart_paths из результатов построения графиков.')
+            from request_bindings import unquoted_folder_prefixes, folder_has_prefix
+            prefixes=unquoted_folder_prefixes(self.query)
+            if prefixes:
+                folders=args.get('folders')
+                if not isinstance(folders,dict) or any(not any(folder_has_prefix(key,wanted)
+                        for key in folders if isinstance(key,str)) for wanted in prefixes):
+                    return 'Сохрани буквальное написание имён папок из текущего запроса: '+repr(sorted(prefixes))+'. Регистр букв имеет значение; передай нужную структуру в folders.'
         if self.no_derive and name == 'calculate_derived_components':
             return 'Повторный расчёт компонентов запрещён текущим запросом; используй готовую таблицу.'
         if name == "evaluate_custom_formula" and self.requested_formula:
@@ -445,7 +452,8 @@ class Request:
                 missing.append(f'включить в архив графики запрошенных пар: {sorted(absent)}')
         for tool in self.required_operations:
             if tool in self.waived_methods or (validation and tool=='evaluate_custom_formula'):continue
-            if tool not in self.calculation_tools and not any(e.get('ok') and e.get('tool') == tool for e in log):
+            if tool not in self.calculation_tools and not any(e.get('ok') and e.get('tool') == tool
+                    and not (e.get('coordinate_result') or {}).get('partial') for e in log):
                 missing.append(f'выполнить {tool} и получить фактический результат')
         for metric in (self.intent or {}).get('required_metrics', []):
             if not any(e.get('ok') and (e.get('calculation') or {}).get('metric')==metric for e in log):
@@ -565,7 +573,7 @@ class Request:
                     lines.append(f"- MLT {coordinate.get('station_code')}: {coordinate['mlt_hours']} h; "
                                  f"UTC: {coordinate.get('timestamp')}; модель: {coordinate.get('model')}.")
                 elif 'stations_mlt' in coordinate:
-                    lines.append(f"- Секторы MLT, ширина {coordinate.get('bin_hours')} h; UTC: {coordinate.get('timestamp')}.")
+                    lines.append(f"- Секторы MLT, ширина {coordinate.get('bin_hours')} h; UTC: {coordinate.get('timestamp')}; модель: {coordinate.get('model')}.")
                     for item in coordinate['stations_mlt']:
                         code, value = item.get('code'), item.get('mlt_hours')
                         bins = [key for key, members in (coordinate.get('bins') or {}).items() if code in members]
