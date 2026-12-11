@@ -1,4 +1,4 @@
-# Existing dev brain only. Requested-output candidate; frozen historical triplets; compact console.
+# Existing dev brain only. Registered requested work; frozen historical triplets; compact console.
 from pathlib import Path
 from urllib.request import urlopen
 import hashlib
@@ -14,9 +14,9 @@ assert 'brain' in globals() and isinstance(brain, ac.LlamaBrain), 'Сначал�
 qa_pair_root = Path(ac.__file__).resolve().parent
 qa_pair_remote = subprocess.check_output(['git', '-C', str(qa_pair_root), 'remote', 'get-url', 'origin'], text=True).strip()
 assert qa_pair_remote == 'https://github.com/IgorCim/geomagnetic-agent-dev.git', 'Нужен dev-checkout; оригинал не используем.'
-qa_pair_revision = '2e5c88eefbba4fb82b367910fcfe49407213dddb'
+qa_pair_revision = '406a24ad62fa664a23e0066570afc5eb5f5c3eab'
 qa_pair_candidate = qa_pair_revision
-qa_pair_files = {'tools/run_paired_language_review.py': '5f312bb4b46475c872f23f44e68d945bc0c8ac1b54be79c4be0fc08de48e8737', 'tools/paired_language_cases.py': '5a0ca7b7e59681959990165d52e752dc61cf7175aa5d0c243b0cca30c6adf4e5', 'tools/paired_language_worker.py': '1696630aeabbdb0a0835e434ed24d79b201f08cc3daf7d96398df02089ab388b', 'tools/run_native_acceptance.py': '2ef3e5817ebd99c7b10d5da2960778b0fbe92987c89777d6a6a0acb1fbde0c50', 'tools/testing_md_cases.py': '81ff691c3f1f07e4eb40e732013ed38a72747fa0749b8cb054a084bd1b4e7ed3', 'tools/reassess_paired_review.py': 'b29b17cdad639976877177b8034524b2fd01f98fb2bc63ce3b6bcf5e3fbcebf5', 'tests/fixtures/paired_language_v1.json': '32d7c2f2b281724d4b4d04388eb6fd703796990de3a00b2116b676490e138986', 'tests/fixtures/testing_md_triplets_v2.json': '85e7b04b074a225b44d09d3fa9bd0dc2544c3bc9b491b109e37664413bf270da', 'tools/check_review_grammar.py': '10715bc523b17529986717b8bbf88dce339b2634d78867e2e22533295d085334', 'test_executor_envelope_probe.py': 'd374d8dfe58055c044e56b5e7bbd1539ebf984c9210c75e1cdbefe10b8ae5209', 'tools/probe_executor_envelope.py': 'e2dbca963a89972f3bd1f4eba85834c22ea742bedeaa769dc2e28a27d625ee09', 'tests/fixtures/executor_envelope_v1.json': 'a026a803b2536e796f27a7d217932894a93958e4e2f6d0f19fd83aea15f69b42', 'docs/evidence/requested_outputs_20261205/runtime_schemas.json': '20c7dfc0e1e41d9369afca4ef7d2a83ae042286d668304dc5566d0ee22e84ee2'}
+qa_pair_files = {'tools/run_paired_language_review.py': '5f312bb4b46475c872f23f44e68d945bc0c8ac1b54be79c4be0fc08de48e8737', 'tools/paired_language_cases.py': '5a0ca7b7e59681959990165d52e752dc61cf7175aa5d0c243b0cca30c6adf4e5', 'tools/paired_language_worker.py': '1696630aeabbdb0a0835e434ed24d79b201f08cc3daf7d96398df02089ab388b', 'tools/run_native_acceptance.py': '2ef3e5817ebd99c7b10d5da2960778b0fbe92987c89777d6a6a0acb1fbde0c50', 'tools/testing_md_cases.py': '81ff691c3f1f07e4eb40e732013ed38a72747fa0749b8cb054a084bd1b4e7ed3', 'tools/reassess_paired_review.py': 'b29b17cdad639976877177b8034524b2fd01f98fb2bc63ce3b6bcf5e3fbcebf5', 'tests/fixtures/paired_language_v1.json': '32d7c2f2b281724d4b4d04388eb6fd703796990de3a00b2116b676490e138986', 'tests/fixtures/testing_md_triplets_v2.json': '85e7b04b074a225b44d09d3fa9bd0dc2544c3bc9b491b109e37664413bf270da', 'tools/check_review_grammar.py': '10715bc523b17529986717b8bbf88dce339b2634d78867e2e22533295d085334', 'test_executor_envelope_probe.py': 'd374d8dfe58055c044e56b5e7bbd1539ebf984c9210c75e1cdbefe10b8ae5209', 'tools/probe_executor_envelope.py': 'e2dbca963a89972f3bd1f4eba85834c22ea742bedeaa769dc2e28a27d625ee09', 'tests/fixtures/executor_envelope_v1.json': 'a026a803b2536e796f27a7d217932894a93958e4e2f6d0f19fd83aea15f69b42', 'tests/fixtures/registered_work_runtime_schemas.json': '59a2c8de68891e0355db2298eeff97b4c5d73a0aa5f17a76c84cd04a9395cb60'}
 # Fetch Git objects only; do not checkout or replace loaded Python files.
 if subprocess.run(['git','-C',str(qa_pair_root),'cat-file','-e',qa_pair_candidate+'^{commit}'],
                   capture_output=True).returncode:
@@ -43,7 +43,7 @@ import xml.etree.ElementTree as qa_xml
 import zipfile as qa_zip
 qa_runtime_dir = Path(tempfile.mkdtemp(prefix='requested_outputs_runtime_', dir=qa_pair_parent))
 qa_native_probe = runpy.run_path(str(qa_pair_components / 'tools/check_review_grammar.py'))['probe']
-qa_grammar_schemas = json.loads((qa_pair_components / 'docs/evidence/requested_outputs_20261205/runtime_schemas.json').read_text(encoding='utf-8'))
+qa_grammar_schemas = json.loads((qa_pair_components / 'tests/fixtures/registered_work_runtime_schemas.json').read_text(encoding='utf-8'))
 qa_runtime_report = {'candidate': qa_pair_candidate, 'scope': 'Native parser and frozen formatter controls; zero model calls.', 'grammars': {}}
 for qa_grammar_name, qa_grammar_schema in qa_grammar_schemas.items():
     qa_grammar_result = qa_native_probe(qa_grammar_schema, timeout=30)
@@ -74,7 +74,7 @@ for qa_pair_ui_name in ('demo', 'qa_download'):
         print('Закрываю интерфейс:', qa_pair_ui_name, flush=True)
         qa_pair_ui.close()
 qa_pair_module = runpy.run_path(str(qa_pair_components / 'tools/run_paired_language_review.py'))
-print('Полное сравнение восьми пар по TESTING.md: 84 сообщения, 32 целевых. Текущая просьба отделена от истории; системный промпт и схемы прежние. Точные прежние запросы и разговорный эквивалент; эталон и новый кандидат.', flush=True)
+print('Полное сравнение восьми пар по TESTING.md: 84 сообщения, 32 целевых. Текущая просьба отделена от истории; обязательные результаты связаны с операциями. Системный промпт и научные схемы прежние. Точные прежние запросы и разговорный эквивалент; эталон и новый кандидат.', flush=True)
 qa_pair_result = qa_pair_module['run'](brain, repository=qa_pair_root, corpus_kind='testing_md', candidate_revision=qa_pair_candidate, compact=True)
 print('Все результаты:', qa_pair_result['run_dir'], flush=True)
 print('ZIP журналов, HTML и проектных архивов:', qa_pair_result['archive'], flush=True)
@@ -119,7 +119,7 @@ for qa_job in qa_pair_result['report'].get('jobs', []):
             if qa_turn.get('role') != 'target':
                 continue
             qa_engines = [(e.get('result') or {}) for e in qa_turn.get('engine_results', [])]
-            print('Результат:', json.dumps({'source': qa_job['source'], 'wording': qa_job['wording'], 'case': qa_turn.get('id'), 'outputs': [(e.get('request_plan') or {}).get('outputs') for e in qa_engines], 'actual_tools': [[c.get('tool') for c in e.get('tool_calls', []) if c.get('executed', True)] for e in qa_engines], 'check': qa_turn.get('check')}, ensure_ascii=False), flush=True)
+            print('Результат:', json.dumps({'source': qa_job['source'], 'wording': qa_job['wording'], 'case': qa_turn.get('id'), 'required_tools': [(e.get('request_plan') or {}).get('required_tools') for e in qa_engines], 'outputs': [(e.get('request_plan') or {}).get('outputs') for e in qa_engines], 'actual_tools': [[c.get('tool') for c in e.get('tool_calls', []) if c.get('executed', True)] for e in qa_engines], 'check': qa_turn.get('check')}, ensure_ascii=False), flush=True)
 
 # Preparation is visible when a target fails, so a missed plot cannot be
 # mistaken for a ZIP-writer failure. This changes console diagnostics only.
@@ -133,6 +133,6 @@ for qa_job in qa_pair_result['report'].get('jobs', []):
             if qa_turn.get('role') != 'setup':
                 continue
             qa_engines = [(e.get('result') or {}) for e in qa_turn.get('engine_results', [])]
-            qa_setup.append({'case': qa_turn.get('id'), 'ok': [e.get('ok') for e in qa_engines], 'outputs': [(e.get('request_plan') or {}).get('outputs') for e in qa_engines], 'actual_tools': [[c.get('tool') for c in e.get('tool_calls', []) if c.get('executed', True)] for e in qa_engines], 'plot_count': sum(len(e.get('plots') or []) for e in qa_engines)})
+            qa_setup.append({'case': qa_turn.get('id'), 'ok': [e.get('ok') for e in qa_engines], 'required_tools': [(e.get('request_plan') or {}).get('required_tools') for e in qa_engines], 'outputs': [(e.get('request_plan') or {}).get('outputs') for e in qa_engines], 'actual_tools': [[c.get('tool') for c in e.get('tool_calls', []) if c.get('executed', True)] for e in qa_engines], 'plot_count': sum(len(e.get('plots') or []) for e in qa_engines)})
         if qa_setup:
             print('Подготовка:', json.dumps({'source': qa_job['source'], 'wording': qa_job['wording'], 'phase': qa_phase.get('id'), 'steps': qa_setup}, ensure_ascii=False), flush=True)
