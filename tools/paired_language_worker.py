@@ -107,6 +107,12 @@ def run_job(job):
     import agent_core as ac
     import gradio_app as ga
     import project_store as ps
+    experiment=job.get('experiment')
+    if experiment not in (None,'single_executor_v1'):raise ValueError('unknown worker experiment')
+    if experiment:
+        if job['source']=='accepted':raise ValueError('accepted baseline cannot be modified')
+        from tools.single_executor_experiment import as_agent
+        ga.run_agent=as_agent  # process-local, disposable worker only
     helper=runpy.run_path(str(snapshot/'tools/run_chat_acceptance.py'))
     criteria=runpy.run_path(job['criteria'])
     archive_check=runpy.run_path(job['archive_checker'])['archive_check']
@@ -118,6 +124,8 @@ def run_job(job):
     redact=helper['Redactor']([os.environ.get('SUPERMAG_LOGON','')])
     report=dict(source=job['source'],revision=job['revision'],wording=job['wording'],status='RUNNING',
                 scope=job['scope'],metadata_override=['code_revision','agent_commit'],phases=[])
+    report['experiment']=experiment
+    report['semantic_completion']='EXTERNAL_REVIEW_REQUIRED' if experiment else 'UNCHANGED'
     def save():helper['_write'](output/'report.json',report,redact)
     save()
     try:

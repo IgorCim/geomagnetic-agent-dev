@@ -196,8 +196,10 @@ def bundle_evidence(directory, archive):
             ensure_ascii=False,indent=2))
 
 
-def run(brain, *, repository=None, output_parent=None, corpus_kind='video', candidate_revision=None, only_pairs=None, compact=False):
+def run(brain, *, repository=None, output_parent=None, corpus_kind='video', candidate_revision=None, only_pairs=None, compact=False, experiment=None):
     """Compare immutable baseline/candidate sources with both frozen wordings."""
+    if experiment not in (None, 'single_executor_v1'):raise ValueError('unknown experiment')
+    if experiment and candidate_revision is None:raise ValueError('experiment needs an explicit immutable candidate')
     candidate_name = 'candidate' if candidate_revision is not None else 'failed_native'
     compared_revision = FAILED_NATIVE if candidate_revision is None else candidate_revision
     if not isinstance(compared_revision,str) or not __import__('re').fullmatch(r'[0-9a-f]{40}', compared_revision):raise ValueError('full candidate revision required')
@@ -242,6 +244,9 @@ def run(brain, *, repository=None, output_parent=None, corpus_kind='video', cand
     components={name:hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in (
         'tools/run_paired_language_review.py','tools/paired_language_cases.py','tools/paired_language_worker.py',
         'tools/run_native_acceptance.py','tools/testing_md_cases.py','tests/fixtures/testing_md_triplets_v2.json','tests/fixtures/paired_language_v1.json')}
+    if experiment:
+        name='tools/single_executor_experiment.py'
+        components[name]=hashlib.sha256((ROOT/name).read_bytes()).hexdigest()
     model=dict(temperature=brain._temperature,max_tokens=brain._max_tokens,n_ctx=brain._n_ctx,
                name=(getattr(brain._llm,'metadata',{}) or {}).get('general.name'))
     versions={}
@@ -254,6 +259,8 @@ def run(brain, *, repository=None, output_parent=None, corpus_kind='video', cand
         source_snapshots={k:dict(revision=v['revision'],source_sha256=v['hashes']) for k,v in snapshots.items()},
         console_mode='compact' if compact else 'full',
         candidate=('Unaccepted candidate '+compared_revision if candidate_revision else 'Previously rejected native control; NOT A NEW FIX'),science='NOT_EVALUATED')
+    report['experiment']=experiment
+    report['acceptance']='NOT_GRANTED'
     write_json(directory/'report.json',report,redact)
     targets=len(selected_ids) if selected_ids else len(corpus['pairs'])
     print('Парное сравнение:',targets,'точных запросов и их естественные эквиваленты × 2 снимка. Подготовка учитывается отдельно.',flush=True)
@@ -267,6 +274,9 @@ def run(brain, *, repository=None, output_parent=None, corpus_kind='video', cand
                         output=str(output),endpoint=server['endpoint'],model=model,source_sha256=snapshot['hashes'],
                         criteria=str(criteria_path),archive_checker=str(ROOT/'tools/run_native_acceptance.py'),
                         plan=[p for p in criteria['plan'](wording) if selected_ids is None or p['id'] in {i.lower() for i in selected_ids}],scope='Real existing Qwen through model RPC; isolated complete Git source; unmodified production Gradio Python handler; no browser click.')
+                    if experiment and source!='accepted':
+                        job['experiment']=experiment
+                        job['scope']+='; experimental advisory selection, no semantic completion certificate'
                     row=launch_worker(job,directory/'jobs'/(source+'_'+wording+'.json'),server['token'],redact,compact=compact)
                     report['jobs'].append(row);write_json(directory/'report.json',report,redact)
             report.update(criteria['summarize'](report['jobs'],only_ids=selected_ids) if selected_ids is not None
