@@ -45,3 +45,31 @@ def test_wrong_hash_refuses_analysis(tmp_path):
 def test_original_cannot_be_overwritten(tmp_path):
     p=tmp_path/'run.zip';bundle(p)
     with pytest.raises(ValueError):copy_with_review(p,p)
+
+def reuse_block():
+    import ast
+    source=Path('tools/kaggle_single_executor_review.py').read_text(encoding='utf-8-sig')
+    tree=ast.parse(source)
+    start=next(i for i,n in enumerate(tree.body) if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and n.targets[0].id=='qa_existing')
+    return compile(ast.Module(body=tree.body[start:start+2],type_ignores=[]),'launcher_reuse','exec')
+
+
+def test_launcher_reuses_saved_run_without_model(tmp_path):
+    p=tmp_path/'saved.zip'
+    with zipfile.ZipFile(p,'w') as z:z.writestr('report.json',json.dumps({'source_snapshots':{'candidate':{'revision':'pinned'}},'selected_pairs':['TOOL-09','TOOL-14']}))
+    env={'qa_pair_result':{'archive':str(p)},'Path':Path,'json':json,'REVISION':'pinned'}
+    # No brain/runpy/executor is provided: any attempt to rerun must fail.
+    exec(reuse_block(),env)
+    assert env['qa_pair_result']['archive']==str(p)
+
+
+def test_missing_saved_run_never_silently_reexecutes(tmp_path):
+    env={'qa_pair_result':{'archive':str(tmp_path/'missing.zip')},'Path':Path,'json':json,'REVISION':'pinned'}
+    with pytest.raises(FileNotFoundError):exec(reuse_block(),env)
+
+
+def test_wrong_candidate_saved_run_is_not_substituted(tmp_path):
+    p=tmp_path/'saved.zip'
+    with zipfile.ZipFile(p,'w') as z:z.writestr('report.json',json.dumps({'source_snapshots':{'candidate':{'revision':'other'}},'selected_pairs':['TOOL-09','TOOL-14']}))
+    env={'qa_pair_result':{'archive':str(p)},'Path':Path,'json':json,'REVISION':'pinned'}
+    with pytest.raises(ValueError):exec(reuse_block(),env)
