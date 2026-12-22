@@ -4,6 +4,30 @@ import hashlib,json,zipfile
 from collections import Counter
 
 
+def failure_details(report):
+    lines = []
+    for job in report['jobs']:
+        for phase in job.get('phases', []):
+            for turn in phase.get('turns', []):
+                check = turn.get('check') or {}
+                if turn.get('role') != 'target' or check.get('status') == 'CHECKED':
+                    continue
+                lines.append(f"{job['source']}/{job['wording']} {turn['id']} {check}")
+                lines.append(str(turn.get('prompt', '')))
+                for item in turn.get('engine_results', []):
+                    result = item.get('result') or {}
+                    plan = result.get('request_plan') or {}
+                    keys = ('action', 'answer', 'available', 'required_tools', 'proposal')
+                    trace = {k: plan[k] for k in keys if k in plan} if isinstance(plan, dict) else {}
+                    calls = [{k: c[k] for k in ('tool', 'ok', 'error') if k in c}
+                             for c in result.get('tool_calls', [])]
+                    lines.append(json.dumps(dict(plan=trace, stop=result.get('stop_reason'),
+                                                 rounds=result.get('rounds'), calls=calls,
+                                                 plots=result.get('plots')), ensure_ascii=False))
+                lines.append(str(turn.get('answer', '')))
+    return '\n'.join(lines)
+
+
 def analyze(archive, *, display=True):
     archive=Path(archive)
     with zipfile.ZipFile(archive) as z:
@@ -67,6 +91,9 @@ def analyze(archive, *, display=True):
         if row['intermediate_errors']:lines.append('Промежуточных отказов: '+str(len(row['intermediate_errors']))+'; сами по себе не считаются неправильным итогом.')
     lines.append('\nОбщий PASS не выдан. CHECKED — результат сохранённых проверок; окончательный текст требует просмотра.')
     if issues:lines.append('Замечания: '+json.dumps(issues,ensure_ascii=False))
+    details = failure_details(report)
+    if details:
+        lines.extend(['ДИАГНОСТИКА НЕПРОШЕДШИХ ЗАДАНИЙ', details])
     text='\n'.join(lines)
     output=archive.parent/(archive.stem+'_auto_review');output.mkdir(exist_ok=True)
     (output/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding='utf-8')

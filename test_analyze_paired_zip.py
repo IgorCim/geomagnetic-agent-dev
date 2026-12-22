@@ -34,7 +34,10 @@ def test_incomplete_arm_not_reported_as_success(tmp_path):
 
 def test_failed_target_is_retained(tmp_path):
     p=tmp_path/'run.zip';bundle(p,status='FAIL')
-    assert len(analyze(p,display=False)['summary']['issues'])==4
+    review=analyze(p,display=False)
+    assert len(review['summary']['issues'])==4
+    assert 'ДИАГНОСТИКА НЕПРОШЕДШИХ ЗАДАНИЙ' in review['text']
+    assert 'retry' in review['text']
 
 
 def test_wrong_hash_refuses_analysis(tmp_path):
