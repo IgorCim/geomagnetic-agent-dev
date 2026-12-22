@@ -75,6 +75,8 @@ def inspect_artifacts(card, result, store, ga, archive_check):
         chart['days']=sorted(dates);chart['source_matches']=bool(matches) and all(matches)
     if expected['kind'] in ('archive','project_archive'):
         errors,details=archive_check(result,expected if expected['kind']=='project_archive' else expected['nested'])
+        if 'manifest_sort_by' in details:
+            artifacts['manifest_sort_by'] = details['manifest_sort_by']
         artifacts['archive_errors']=errors
         artifacts['archive_members']=[row['member'] for row in details.get('graphs',[])]
     return artifacts

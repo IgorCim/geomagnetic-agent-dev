@@ -208,6 +208,19 @@ class Flow:
         if not isinstance(codes,list):return None
         unknown=[c for c in codes if isinstance(c,str) and c.upper() not in catalogue
                  and not re.search(r'(?<!\w)'+re.escape(c)+r'(?!\w)',self.contract.query,re.I)]
+        # A complete, contiguous list of named observatories also constrains
+        # group membership when the proposed codes are valid catalogue entries.
+        if name == 'group_stations_by_mlt' and len(names) == len(codes) and len(names) > 1:
+            separator = r'(?:\s*,\s*(?:(?:and|и)\s+)?|\s+(?:and|и)\s+)'
+            enumeration = separator.join(re.escape(row['text']) for row in names)
+            requested = {row['station_code'] for row in names}
+            if (not unknown and all(isinstance(code, str) for code in codes)
+                    and re.search(r'(?<!\w)' + enumeration + r'(?!\w)', self.contract.query, re.I)
+                    and {code.upper() for code in codes} != requested
+                    and any(code.upper() not in requested and not re.search(
+                        r'(?<!\w)' + re.escape(code) + r'(?!\w)', self.contract.query, re.I
+                    ) for code in codes)):
+                return 'Station codes differ from the named group: ' + json.dumps(names, ensure_ascii=False)
         if unknown:
             return 'Unknown inferred station codes: '+repr(unknown)+'. Source catalogue names in this request: '+json.dumps(names,ensure_ascii=False)+'. Use the verified code for the requested name; do not substitute another station.'
         return None

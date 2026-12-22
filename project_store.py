@@ -1414,6 +1414,7 @@ def export_project(
         "files": len(written),
         "charts": len(index_rows),
         "archive_members": planned,
+        "sort_by": export_manifest["sort_by"],
         "source_files": export_manifest['source_files'],
         "stations": sorted(stations),
         "dates": sorted(dates),

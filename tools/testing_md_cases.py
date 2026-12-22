@@ -46,7 +46,7 @@ def inspect_project_archive(result,expected):
         if not graphs:errors.append('project graph absent from archive')
         for graph in graphs:
             if graph not in source_files:errors.append('graph lacks canonical provenance')
-        return errors,dict(archive=str(path),members=names,graphs=[dict(member=n) for n in graphs])
+        return errors,dict(archive=str(path),members=names,manifest_sort_by=manifest.get('sort_by'),graphs=[dict(member=n) for n in graphs])
 
 
 def assess(card,record,artifacts):

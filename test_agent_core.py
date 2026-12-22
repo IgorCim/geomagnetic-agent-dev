@@ -3608,6 +3608,8 @@ def test_process_matrix_batch_run_until_complete_processes_everything_in_one_cal
     assert "Полностью пустых: 0." in payload["summary"]
     assert "Список пустых станций: []." in payload["summary"]
     assert "Больше не нужно вызывать никакие инструменты." in payload["summary"]
+    assert "СЛЕДУЮЩИЙ ШАГ" not in payload["user_summary"]
+    assert all(handle in payload["user_summary"] for handle in store.names() if handle.startswith("raw:"))
 
     # The tool now collects the archive itself -- the model must not export.
     archive = payload["archive"]
@@ -4066,7 +4068,7 @@ def test_run_agent_short_circuits_a_completed_matrix(monkeypatch, tmp_path):
     # The model was asked only twice: create, then process. No final rephrase.
     assert brain.calls == 2
     # The completed matrix actually produced an archive on disk.
-    found = re.search(r"собран:\s*(\S+?)\.\s*СЛЕДУЮЩИЙ", result["text"])
+    found = re.search(r"собран:\s*([^\r\n]+?\.zip)\.(?:\r?\n|$)", result["text"])
     assert found, result["text"]
     assert Path(found.group(1)).is_file()
     assert Path(found.group(1)).suffix == ".zip"

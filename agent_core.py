@@ -464,8 +464,7 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
                         "type": "array",
                         "items": {"type": "string"},
                         "description": (
-                            "Index order, e.g. ['source','station','date'] or "
-                            "['date','source']. Default station,date,components,source,file."
+                            "Index sort keys in the requested priority order. Omit for the default."
                         ),
                     },
                     "source_order": {
@@ -5319,6 +5318,7 @@ def _handle_export_project(args: dict[str, Any], store: FrameStore) -> tuple[Any
         "source_files": result.get("source_files", {}),
         "archive_members": result.get("archive_members", []),
         "index": result["index"],
+        "index_sort_by": result.get("sort_by") if result["index"] else None,
         "tree": store.workspace.tree_markdown(name),
     }, f"Exported project {result['project']!r} to {result['path']} ({result['size']})."
 
@@ -6093,6 +6093,18 @@ def _handle_process_matrix_batch(args: dict[str, Any], store: FrameStore) -> tup
                 f"Частичных: {partial}. Полностью пустых: {empty}. "
                 f"Список пустых станций: [{', '.join(empty_stations)}]. "
                 f"Архив с данными и графиками успешно собран: {archive}. "
+            )
+            handles = [
+                handle
+                for task in tasks
+                for event in task.get("events_ok", [])
+                for kind in ("raw", "derived")
+                if store.get(handle := f"{kind}:{task['station_code'].lower()}:{event}") is not None
+            ]
+            user_summary = summary.rstrip()
+            if handles:
+                user_summary += "\nТаблицы в текущей сессии: " + ", ".join(dict.fromkeys(handles))
+            summary += (
                 f"СЛЕДУЮЩИЙ ШАГ: Просто напиши пользователю краткий итоговый "
                 f"отчет на основе этих данных. Больше не нужно вызывать никакие "
                 f"инструменты."
@@ -6146,6 +6158,7 @@ def _handle_process_matrix_batch(args: dict[str, Any], store: FrameStore) -> tup
         "export": export_payload,
         "matrix_path": str(path),
         "results": processed,
+        "user_summary": user_summary if run_until_complete and archive and job_ok else None,
         "summary": summary,
     }, summary
 
@@ -8455,7 +8468,7 @@ def run_agent(
                     entry["statistics"] = {k: v for k, v in payload.items()
                                            if isinstance(v, dict) and "median" in v and "count" in v}
                 if name == 'export_project' and isinstance(payload, dict):
-                    entry['export_result'] = {k: payload[k] for k in ('project', 'path', 'filename', 'folders', 'source_files') if k in payload}
+                    entry['export_result'] = {k: payload[k] for k in ('project', 'path', 'filename', 'folders', 'source_files', 'index_sort_by') if k in payload}
             # Keep every live handle, not just the active one. A wind fetch is
             # auxiliary and never becomes active, yet a second coupling metric
             # needs its exact name; the registry is what carries it to the next
@@ -8589,7 +8602,7 @@ def run_agent(
                 and payload.get("job_ok", True)
                 and (payload.get("completed_run") is True or payload.get("archive"))
             ):
-                text = str(payload.get("summary") or "").strip()
+                text = str(payload.get("user_summary") or payload.get("summary") or "").strip()
                 if not text and isinstance(payload.get("export"), dict):
                     text = str(payload["export"].get("message") or "").strip()
                 if not text:

@@ -584,6 +584,8 @@ class Request:
                     lines.append(f"  Не обработана станция {failure.get('station_code')}: {failure.get('error')}; {failure.get('message')}.")
             exported = entry.get('export_result')
             if exported:
+                if exported.get('index_sort_by'):
+                    lines.append('Порядок строк в индексе ZIP: ' + ' → '.join(exported['index_sort_by']) + '.')
                 members = list((exported.get('source_files') or {}).keys())
                 lines.append(f"- ZIP: `{exported.get('filename')}`; файлы внутри архива:")
                 lines.extend(f"  - `{member}`" for member in members[:30])

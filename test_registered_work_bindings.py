@@ -142,3 +142,18 @@ def test_partial_coordinate_success_is_not_full_completion(store, monkeypatch):
     complete, _ = ac.HANDLERS['group_stations_by_mlt']({**args, 'stations': ['IRT', 'BOU', 'ABG']}, store)
     capture_calculation(entry, entry['tool'], complete)
     assert not flow.contract.missing([entry], store)
+
+def test_valid_catalogue_code_cannot_replace_a_named_group_member(store, monkeypatch):
+    monkeypatch.setattr(ac.loader, 'get_available_stations', lambda: CATALOGUE)
+    flow = nf.Flow(nf.prepare_contract('Group Boulder and Irkutsk by MLT.', store), store)
+    check = lambda codes: flow.station_argument_error('group_stations_by_mlt', {'stations': codes})
+    assert check(['API', 'IRT'])
+    assert check(['IRT', 'BOU']) is None
+
+def test_group_rejects_the_two_valid_substitutions_from_live_run(store, monkeypatch):
+    catalogue = dict(CATALOGUE, BOX=('Borok', 58, 38), ARS=('Arti', 56, 58))
+    monkeypatch.setattr(ac.loader, 'get_available_stations', lambda: catalogue)
+    query = next(pair['natural'] for pair in CORPUS['pairs'] if pair['id'] == 'TOOL-18')
+    flow = nf.Flow(nf.prepare_contract(query, store), store)
+    assert flow.station_argument_error('group_stations_by_mlt', {'stations': ['IRT', 'BOX', 'ARS']})
+    assert flow.station_argument_error('group_stations_by_mlt', {'stations': ['IRT', 'BOU', 'ABG']}) is None

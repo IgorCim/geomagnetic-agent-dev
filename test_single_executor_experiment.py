@@ -87,7 +87,7 @@ def test_download_ban_still_blocks_attempt(store,monkeypatch):
     assert result['completion']=='NOT_ASSESSED'
 
 @pytest.mark.parametrize('wording',['original','natural'])
-@pytest.mark.parametrize('sorting',[['date','station'],['date','source','station']])
+@pytest.mark.parametrize('sorting',[['date','station'],['station','date'],['source','date'],['date','source','station']])
 def test_real_archive_is_assessed_independently_for_sorting(store,monkeypatch,tmp_path,wording,sorting):
     monkeypatch.setattr(ac.projects,'EXPORTS_ROOT',tmp_path/'exports')
     store.workspace.create('qa_tools_round2')
@@ -99,7 +99,10 @@ def test_real_archive_is_assessed_independently_for_sorting(store,monkeypatch,tm
     backend=Backend([choice('export_project','fetch_many'),response(calls=[tool('export_project',name='qa_tools_round2',archive_name='qa_report.zip',folders={'Stations':['irt','bou']},sort_by=sorting,include_index=True)]),response('Архив готов.')])
     result=run(pair[wording],ac.LlamaBrain(backend),store)
     checker=runpy.run_path('tools/testing_md_cases.py')['inspect_project_archive']
-    errors,_=checker(result['engine_result'],pair['expected'])
+    errors,details=checker(result['engine_result'],pair['expected'])
+    assert details['manifest_sort_by'] == ['start_date' if key=='date' else key for key in sorting]
+    export = next(call['export_result'] for call in result['engine_result']['tool_calls'] if call.get('export_result'))
+    assert export['index_sort_by'] == details['manifest_sort_by']
     assert bool(errors) is (sorting!=['date','station']),errors
     if errors:assert 'wrong sorting' in errors
     assert 'выполнить fetch_many' not in result['answer']

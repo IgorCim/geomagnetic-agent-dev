@@ -57,6 +57,12 @@ def analyze(archive, *, display=True):
         successful=Counter(c['tool'] for c in row['successful_calls'])
         lines.append('\n'+label+' — '+row['status']+'; вызовы: '+json.dumps(dict(successful),ensure_ascii=False))
         answer=row['answer'];lines.append(answer[:900]+(' … [полный ответ в summary.json]' if len(answer)>900 else ''))
+        if 'wrong sorting' in row['errors']:
+            exports = [call for call in row['successful_calls'] if call['tool'] == 'export_project']
+            args = exports[-1]['arguments'] if exports else None
+            submitted = args.get('sort_by', 'параметр пропущен') if isinstance(args, dict) else 'нет записи'
+            recorded = row['artifacts'].get('manifest_sort_by', 'нет записи в отчёте')
+            lines.append(f'Сортировка при вызове: {submitted}. В манифесте: {recorded}.')
         if row['errors']:lines.append('Ошибки проверки: '+str(row['errors']))
         if row['intermediate_errors']:lines.append('Промежуточных отказов: '+str(len(row['intermediate_errors']))+'; сами по себе не считаются неправильным итогом.')
     lines.append('\nОбщий PASS не выдан. CHECKED — результат сохранённых проверок; окончательный текст требует просмотра.')
