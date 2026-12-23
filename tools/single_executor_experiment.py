@@ -33,6 +33,23 @@ class AdvisoryFlow(nf.Flow):
         # experiment records that change rather than claiming transport identity.
         return selected,result
 
+    def missing_chart_delivery(self, draft, log, retry_pending):
+        """Check an execution draft that presents a filesystem path as its result."""
+        import re
+        from pathlib import Path
+
+        proposal = getattr(self, 'proposal', {})
+        if proposal.get('action') != 'execute':
+            return False
+        requested = [item['tool'] for item in proposal['work'] if item['required']]
+        if 'chart' not in nf.result_kinds(requested):
+            return False
+        # Also catches a truncated absolute path without an HTML extension.
+        if not retry_pending and not re.search(r"(?:^|[\s`(])(?:/[\w.-]+/|[A-Za-z]:[\\/])", draft or ""):
+            return False
+        return not any(entry.get('ok') and entry.get('plot') and Path(entry['plot']).is_file()
+                       for entry in log)
+
     def add(self,name,schemas,prompt,budget):
         names=list(dict.fromkeys(self.offered+[name]))
         return self.select({'action':'execute','work':[{'tool':n,'required':False} for n in names]},schemas,prompt,budget)

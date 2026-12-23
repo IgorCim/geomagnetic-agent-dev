@@ -123,3 +123,30 @@ def test_real_gradio_handler_records_experimental_calls_and_restores_flow(store,
     assert records[-1]['result']['tool_calls'][0]['statistics']['Y']['median']==2
     assert records[-1]['result']['request_plan']['experiment']=='single-executor-v1'
     assert nf.Flow is previous
+
+@pytest.mark.parametrize('recover', [True, False])
+def test_unverified_chart_path_in_first_draft(store, recover):
+    h_setup(store)
+    question = next(p['natural'] for p in CORPUS['pairs'] if p['id'] == 'CONTEXT-19')
+    draft = response('График доступен: /some/workspace/unfinished')
+    messages = [choice('get_statistics', 'plot_components'), draft]
+    if recover:
+        args = dict(df_descriptor='derived:irt:2024-09-10', components=['H'])
+        messages += [response(calls=[tool('get_statistics', **args), tool('plot_components', **args)]),
+                     response('Готово.')]
+    else:
+        messages.append(response('Готово.'))
+    result = run(question, ac.LlamaBrain(Backend(messages)), store)['engine_result']
+    assert '/some/workspace/unfinished' not in result['text']
+    if recover:
+        assert any(c.get('statistics') for c in result['tool_calls'])
+        assert any(Path(c['plot']).is_file() for c in result['tool_calls'] if c.get('plot'))
+    else:
+        assert not result['ok'] and result['error'] == 'chart_unconfirmed'
+
+def test_explaining_an_existing_chart_does_not_request_a_new_plot(store):
+    answer = 'По горизонтали показано время. Вы указали путь /saved/old.html.'
+    messages = [choice('plot_components', action='explain'), response(answer)]
+    result = run('Объясни оси на прежнем графике /saved/old.html.', ac.LlamaBrain(Backend(messages)), store)
+    assert result['answer'] == answer
+    assert not result['engine_result']['tool_calls']

@@ -7972,6 +7972,7 @@ def run_agent(
     ]
     goal_retries = 0
     plot_goal_retries = 0
+    chart_delivery_retried = False
     contract_retries = 0
     needs_space_plot = bool((selection or {}).get("space_comparison"))
 
@@ -8048,6 +8049,18 @@ def run_agent(
         calls, leftover = parse_tool_calls(reply)
 
         if not calls:
+            chart_check = getattr(native_flow, "missing_chart_delivery", None)
+            if chart_check and chart_check(content, log, chart_delivery_retried):
+                if not chart_delivery_retried and round_no < max_rounds:
+                    chart_delivery_retried = True
+                    messages.append({"role": "tool", "content": _dumps({
+                        "status": "incomplete", "missing": "No chart file produced for this request.",
+                        "instruction": "Complete the requested work using available inputs or report the limitation."
+                    })})
+                    continue
+                return {"ok": False, "error": "chart_unconfirmed", "stop_reason": "chart_unconfirmed",
+                        "text": "Для этого запроса создание графика не подтверждено.",
+                        "plots": plots, "tool_calls": log, "rounds": round_no}
             if contract is not None:
                 missing = contract.missing(log, store)
                 if missing:
